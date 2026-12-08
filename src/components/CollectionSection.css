@@ -1,6 +1,6 @@
 .collection {
   position: relative;
-  background-color: var(--vinow-ivory);
+  background-color: #ffffff;
   color: var(--vinow-espresso);
   padding-block: clamp(5rem, 9vw, 8.5rem) clamp(3.5rem, 6vw, 5.5rem);
 }
@@ -23,7 +23,7 @@
 }
 
 .collection__lead {
-  color: var(--vinow-mocha);
+  color: rgba(48, 41, 37, 0.76);
   justify-self: end;
 }
 
@@ -58,7 +58,7 @@
   font-weight: 400;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--vinow-mocha);
+  color: rgba(48, 41, 37, 0.68);
   transition: color var(--dur-fast) var(--ease-soft);
 }
 

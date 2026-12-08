@@ -9,7 +9,7 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
-  background-color: var(--vinow-espresso);
+  background-color: var(--vinow-ivory);
   color: var(--vinow-espresso);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -19,9 +19,14 @@ body {
   font-family: var(--font-body);
   font-weight: 400;
   line-height: 1.6;
-  background-color: var(--vinow-ivory);
+  background-color: transparent;
   color: var(--vinow-espresso);
   overflow-x: hidden;
+}
+
+.site-main {
+  position: relative;
+  z-index: 1;
 }
 
 ::selection {

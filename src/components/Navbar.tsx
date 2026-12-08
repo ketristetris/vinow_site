@@ -35,7 +35,7 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
         <a href="#hero" className="navbar__brand" aria-label="VINOW JEWELRY — на главную">
           <VinowLogo
             layout="horizontal"
-            tone={isLightBar ? 'espresso' : 'ivory'}
+            tone="espresso"
             className="navbar__logo"
           />
         </a>

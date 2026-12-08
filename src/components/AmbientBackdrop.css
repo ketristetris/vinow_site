@@ -1,0 +1,151 @@
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 66% at 50% 48%,
+    #c6dce4 0%,
+    #d4e5eb 55%,
+    #e2ecee 100%
+  );
+}
+
+.ambient-backdrop__blue-heart {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 78vmax;
+  height: 70vmax;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(186, 214, 224, 0.72) 0%,
+    rgba(205, 226, 234, 0.34) 48%,
+    rgba(205, 226, 234, 0) 74%
+  );
+  animation: blueHeartBreath 28s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ambient-backdrop__orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+/* Lighter rosy-beige silk gradient #1 — sweeps from top-left across entire area */
+.ambient-backdrop__orb--1 {
+  top: -18vmax;
+  left: -16vmax;
+  width: 68vmax;
+  height: 62vmax;
+  background: radial-gradient(
+    ellipse 58% 54% at 50% 50%,
+    rgba(246, 225, 218, 0.94) 0%,
+    rgba(250, 237, 232, 0.56) 44%,
+    rgba(246, 225, 218, 0) 74%
+  );
+  animation: orbDriftOne 40s ease-in-out infinite;
+}
+
+/* Lighter rosy-beige silk gradient #2 — glides diagonally from top-right to bottom-left */
+.ambient-backdrop__orb--2 {
+  top: -14vmax;
+  right: -18vmax;
+  width: 64vmax;
+  height: 64vmax;
+  background: radial-gradient(
+    ellipse 54% 58% at 50% 50%,
+    rgba(242, 219, 212, 0.9) 0%,
+    rgba(248, 233, 228, 0.52) 44%,
+    rgba(242, 219, 212, 0) 74%
+  );
+  animation: orbDriftTwo 48s ease-in-out infinite;
+}
+
+/* Lighter rosy-beige silk gradient #3 — orbits from bottom across upper canvas */
+.ambient-backdrop__orb--3 {
+  bottom: -22vmax;
+  left: 16vw;
+  width: 74vmax;
+  height: 58vmax;
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 50%,
+    rgba(248, 229, 222, 0.96) 0%,
+    rgba(252, 241, 237, 0.58) 46%,
+    rgba(248, 229, 222, 0) 76%
+  );
+  animation: orbDriftThree 56s ease-in-out infinite;
+}
+
+@keyframes blueHeartBreath {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(-48%, -52%) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes orbDriftOne {
+  0% {
+    transform: translate3d(0vw, 0vh, 0) scale(1);
+  }
+  28% {
+    transform: translate3d(52vw, 18vh, 0) scale(1.08);
+  }
+  56% {
+    transform: translate3d(34vw, 56vh, 0) scale(0.95);
+  }
+  82% {
+    transform: translate3d(-4vw, 44vh, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(0vw, 0vh, 0) scale(1);
+  }
+}
+
+@keyframes orbDriftTwo {
+  0% {
+    transform: translate3d(0vw, 0vh, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(-50vw, 32vh, 0) scale(1.1);
+  }
+  66% {
+    transform: translate3d(-16vw, 58vh, 0) scale(0.96);
+  }
+  100% {
+    transform: translate3d(0vw, 0vh, 0) scale(1);
+  }
+}
+
+@keyframes orbDriftThree {
+  0% {
+    transform: translate3d(0vw, 0vh, 0) scale(1);
+  }
+  30% {
+    transform: translate3d(-28vw, -44vh, 0) scale(1.06);
+  }
+  62% {
+    transform: translate3d(26vw, -48vh, 0) scale(0.94);
+  }
+  85% {
+    transform: translate3d(20vw, -8vh, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(0vw, 0vh, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-backdrop__blue-heart,
+  .ambient-backdrop__orb {
+    animation: none;
+  }
+}

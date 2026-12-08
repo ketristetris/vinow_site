@@ -25,15 +25,11 @@ export function HeroSlide({ featuredItems, onSelectItem }: HeroSlideProps) {
 
   return (
     <section id="hero" className="hero">
-      {/* Ambient refined warmth & subtle brand wave */}
-      <div className="hero__glow" aria-hidden="true" />
-      <ButterflyWave tone="mist" className="hero__wave" />
-
       <div className="container hero__grid">
         {/* Left: Editorial brand statement */}
         <div className="hero__copy">
           <div className="hero__kicker">
-            <span className="section-kicker section-kicker--light">
+            <span className="section-kicker hero__kicker-text">
               Ювелирная коллекция · Серебро 925°
             </span>
           </div>
@@ -49,11 +45,11 @@ export function HeroSlide({ featuredItems, onSelectItem }: HeroSlideProps) {
           </p>
 
           <div className="hero__actions">
-            <a href="#collection" className="btn btn--primary-light">
+            <a href="#collection" className="btn btn--primary-dark">
               <span>Смотреть изделия</span>
               <ArrowDownRight size={15} strokeWidth={1.5} />
             </a>
-            <a href="#map" className="btn btn--ghost-light">
+            <a href="#map" className="btn btn--ghost-dark">
               <span>Бутик в Москве</span>
             </a>
           </div>
@@ -74,6 +70,8 @@ export function HeroSlide({ featuredItems, onSelectItem }: HeroSlideProps) {
               <span className="hero__meta-val">{BOUTIQUE_INFO.established}</span>
             </div>
           </div>
+
+          <ButterflyWave tone="gold-bronze" className="hero__wave" />
         </div>
 
         {/* Right: Framed interactive lookbook portrait */}

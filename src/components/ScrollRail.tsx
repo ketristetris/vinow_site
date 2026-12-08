@@ -14,12 +14,11 @@ const SLIDES: { id: SectionId; num: string; label: string }[] = [
 ];
 
 export function ScrollRail({ activeSection, scrollProgress }: ScrollRailProps) {
-  const isDarkSlide = activeSection === 'hero' || activeSection === 'contacts';
   const activeIndex = SLIDES.findIndex((s) => s.id === activeSection);
 
   return (
     <aside
-      className={`scroll-rail ${isDarkSlide ? 'scroll-rail--light' : 'scroll-rail--dark'}`}
+      className="scroll-rail scroll-rail--dark"
       aria-label="Навигация по разделам"
     >
       <div className="scroll-rail__counter">

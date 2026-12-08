@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { JEWELRY_ITEMS, JewelryItem } from './data/products';
 import { Navbar, SectionId } from './components/Navbar';
 import { ScrollRail } from './components/ScrollRail';
+import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { HeroSlide } from './components/HeroSlide';
 import { CollectionSection } from './components/CollectionSection';
 import { MapSection } from './components/MapSection';
@@ -158,6 +159,8 @@ export default function App() {
 
   return (
     <>
+      <AmbientBackdrop />
+
       <Navbar
         activeSection={activeSection}
         scrolled={scrolled}
@@ -167,7 +170,7 @@ export default function App() {
 
       <ScrollRail activeSection={activeSection} scrollProgress={scrollProgress} />
 
-      <main>
+      <main className="site-main">
         <HeroSlide featuredItems={heroItems} onSelectItem={setSelectedItem} />
 
         <CollectionSection

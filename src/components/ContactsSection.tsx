@@ -51,11 +51,11 @@ export function ContactsSection({
 
       <div className="container contacts__container">
         <header className="contacts__header reveal">
-          <span className="section-kicker section-kicker--light">04 / Контакты</span>
+          <span className="section-kicker">04 / Контакты</span>
           <h2 className="section-title contacts__title">Свяжитесь с нами</h2>
         </header>
 
-        <div className="brand-rule brand-rule--light contacts__rule" />
+        <div className="brand-rule contacts__rule" />
 
         <div className="contacts__grid reveal">
           {/* Left: Direct boutique contact coordinates */}
@@ -127,7 +127,7 @@ export function ContactsSection({
                 )}
                 <button
                   type="button"
-                  className="btn btn--ghost-light"
+                  className="btn btn--ghost-dark"
                   onClick={handleReset}
                 >
                   Отправить ещё один запрос
@@ -187,7 +187,7 @@ export function ContactsSection({
                   />
                 </div>
 
-                <button type="submit" className="btn btn--primary-light contacts__submit">
+                <button type="submit" className="btn btn--primary-dark contacts__submit">
                   Отправить запрос
                 </button>
               </form>
@@ -197,10 +197,10 @@ export function ContactsSection({
 
         {/* Footer Baseline */}
         <footer className="contacts__footer">
-          <div className="brand-rule brand-rule--light" />
+          <div className="brand-rule" />
           <div className="contacts__footer-inner">
             <a href="#hero" className="contacts__footer-brand" aria-label="VINOW JEWELRY">
-              <VinowLogo layout="horizontal" tone="ivory" className="contacts__footer-logo" />
+              <VinowLogo layout="horizontal" tone="espresso" className="contacts__footer-logo" />
             </a>
 
             <div className="contacts__footer-copy">

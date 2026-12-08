@@ -1,21 +1,21 @@
 .contacts {
   position: relative;
-  background: linear-gradient(180deg, var(--vinow-espresso) 0%, var(--vinow-espresso-deep) 100%);
-  color: var(--vinow-ivory);
+  background-color: #ffffff;
+  color: var(--vinow-espresso);
   padding-top: clamp(5rem, 9vw, 8.5rem);
   padding-bottom: clamp(2.5rem, 4vw, 3.5rem);
-  overflow: hidden;
 }
 
 .contacts__pattern {
   position: absolute;
   top: 0;
   right: 0;
-  width: min(440px, 42vw);
-  height: 100%;
-  color: var(--vinow-bronze-light);
-  opacity: 0.055;
+  bottom: 0;
+  width: min(420px, 40vw);
+  color: var(--vinow-bronze-mid);
+  opacity: 0.06;
   pointer-events: none;
+  overflow: hidden;
   mask-image: linear-gradient(90deg, transparent 0%, black 42%);
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 42%);
 }
@@ -32,7 +32,7 @@
 }
 
 .contacts__title {
-  color: var(--vinow-ivory);
+  color: var(--vinow-espresso);
 }
 
 .contacts__rule {
@@ -64,7 +64,7 @@
   font-size: 0.66rem;
   letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--vinow-bronze-light);
+  color: var(--vinow-bronze-deep);
 }
 
 .contacts__phone {
@@ -72,13 +72,13 @@
   font-size: clamp(1.9rem, 3.6vw, 3rem);
   letter-spacing: 0.08em;
   line-height: 1.15;
-  color: var(--vinow-ivory);
+  color: var(--vinow-espresso);
   transition: color var(--dur-fast) var(--ease-soft);
   width: fit-content;
 }
 
 .contacts__phone:hover {
-  color: var(--vinow-gold-light);
+  color: var(--vinow-bronze-deep);
 }
 
 .contacts__details {
@@ -86,8 +86,8 @@
   flex-direction: column;
   gap: 1.5rem;
   padding-block: 1.75rem;
-  border-top: 1px solid var(--hairline-light);
-  border-bottom: 1px solid var(--hairline-light);
+  border-top: 1px solid var(--hairline-dark);
+  border-bottom: 1px solid var(--hairline-dark);
 }
 
 .contacts__detail-row {
@@ -99,13 +99,13 @@
 .contacts__value {
   font-size: 0.98rem;
   font-weight: 400;
-  color: var(--vinow-ivory);
+  color: var(--vinow-espresso);
 }
 
 .contacts__sub {
-  font-size: 0.8rem;
-  font-weight: 300;
-  color: rgba(243, 237, 232, 0.62);
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--vinow-mocha);
 }
 
 .contacts__messengers {
@@ -120,11 +120,11 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.62rem 1.15rem;
-  border: 1px solid rgba(243, 237, 232, 0.24);
+  border: 1px solid var(--hairline-dark-strong);
   font-size: 0.74rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--vinow-ivory);
+  color: var(--vinow-espresso);
   transition:
     border-color var(--dur-fast) var(--ease-soft),
     background-color var(--dur-fast) var(--ease-soft),
@@ -132,25 +132,25 @@
 }
 
 .contacts__messenger-link:hover {
-  border-color: var(--vinow-mist);
-  background: var(--vinow-mist);
-  color: var(--vinow-espresso);
+  border-color: var(--vinow-espresso);
+  background: var(--vinow-espresso);
+  color: var(--vinow-ivory);
 }
 
 .contacts__quote {
   font-weight: 300;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   line-height: 1.8;
-  color: rgba(243, 237, 232, 0.68);
+  color: var(--vinow-mocha);
   max-width: 46ch;
 }
 
 /* Concierge Form Card */
 .contacts__form-card {
-  background: rgba(250, 247, 244, 0.04);
-  border: 1px solid rgba(243, 237, 232, 0.16);
+  background: var(--vinow-paper);
+  border: 1px solid rgba(48, 41, 37, 0.12);
   padding: clamp(1.85rem, 3.5vw, 3rem);
-  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-card);
 }
 
 .contacts__form {
@@ -171,14 +171,14 @@
   font-size: 1.45rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--vinow-ivory);
+  color: var(--vinow-espresso);
 }
 
 .contacts__form-sub {
-  font-size: 0.84rem;
+  font-size: 0.85rem;
   font-weight: 300;
   line-height: 1.65;
-  color: rgba(243, 237, 232, 0.66);
+  color: var(--vinow-mocha);
 }
 
 .contacts__field {
@@ -191,28 +191,28 @@
   font-size: 0.66rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(243, 237, 232, 0.64);
+  color: var(--vinow-mocha);
 }
 
 .contacts__input {
   width: 100%;
   background: transparent;
   border: none;
-  border-bottom: 1px solid rgba(243, 237, 232, 0.28);
+  border-bottom: 1px solid rgba(48, 41, 37, 0.26);
   padding: 0.65rem 0;
   font-size: 0.94rem;
-  font-weight: 300;
-  color: var(--vinow-ivory);
+  font-weight: 400;
+  color: var(--vinow-espresso);
   outline: none;
   transition: border-color var(--dur-fast) var(--ease-soft);
 }
 
 .contacts__input::placeholder {
-  color: rgba(243, 237, 232, 0.32);
+  color: rgba(129, 113, 104, 0.55);
 }
 
 .contacts__input:focus {
-  border-bottom-color: var(--vinow-bronze-light);
+  border-bottom-color: var(--vinow-espresso);
 }
 
 .contacts__textarea {
@@ -236,7 +236,7 @@
 }
 
 .contacts__success-icon {
-  color: var(--vinow-gold-light);
+  color: var(--vinow-bronze-deep);
 }
 
 .contacts__success-title {
@@ -245,25 +245,26 @@
   font-size: 1.65rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  color: var(--vinow-espresso);
 }
 
 .contacts__success-text {
   font-size: 0.92rem;
   font-weight: 300;
   line-height: 1.75;
-  color: rgba(243, 237, 232, 0.8);
+  color: var(--vinow-mocha);
 }
 
 .contacts__success-text strong {
   font-weight: 500;
-  color: var(--vinow-ivory);
+  color: var(--vinow-espresso);
 }
 
 .contacts__success-note {
-  font-size: 0.8rem;
-  color: var(--vinow-bronze-light);
+  font-size: 0.82rem;
+  color: var(--vinow-bronze-deep);
   padding-left: 0.9rem;
-  border-left: 1px solid var(--vinow-bronze-light);
+  border-left: 1px solid var(--vinow-bronze-mid);
 }
 
 /* Footer */
@@ -293,7 +294,7 @@
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(243, 237, 232, 0.56);
+  color: var(--vinow-mocha);
 }
 
 .contacts__footer-dot {
@@ -307,13 +308,13 @@
   font-size: 0.7rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(243, 237, 232, 0.78);
+  color: var(--vinow-espresso);
   padding: 0.45rem 0;
   transition: color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft);
 }
 
 .contacts__top-btn:hover {
-  color: var(--vinow-gold-light);
+  color: var(--vinow-bronze-deep);
   transform: translateY(-2px);
 }
 

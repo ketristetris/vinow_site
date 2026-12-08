@@ -14,8 +14,9 @@
 }
 
 .navbar--hero {
-  background: linear-gradient(180deg, rgba(48, 41, 37, 0.72) 0%, rgba(48, 41, 37, 0) 100%);
-  color: var(--vinow-ivory);
+  background: transparent;
+  color: var(--vinow-espresso);
+  border-bottom-color: rgba(48, 41, 37, 0.12);
 }
 
 .navbar--scrolled {
@@ -127,7 +128,7 @@
 }
 
 .navbar--hero .navbar__saved-btn {
-  border-color: rgba(243, 237, 232, 0.32);
+  border-color: rgba(48, 41, 37, 0.26);
 }
 
 .navbar__saved-btn:hover {
