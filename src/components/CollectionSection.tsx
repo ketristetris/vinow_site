@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Heart, LayoutGrid, Rows3 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Heart, LayoutGrid, Rows3 } from 'lucide-react';
 import { CATEGORIES, JEWELRY_ITEMS, JewelryCategory, JewelryItem } from '../data/products';
 import { ButterflyWave } from './BrandMarks';
 import './CollectionSection.css';
@@ -17,6 +17,9 @@ export function CollectionSection({
 }: CollectionSectionProps) {
   const [activeCategory, setActiveCategory] = useState<JewelryCategory>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'ribbon'>('grid');
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+  const [ribbonProgress, setRibbonProgress] = useState(0);
   const ribbonRef = useRef<HTMLDivElement | null>(null);
 
   const filteredItems = useMemo(() => {
@@ -38,10 +41,36 @@ export function CollectionSection({
     return map;
   }, []);
 
+  const updateRibbonState = useCallback(() => {
+    const node = ribbonRef.current;
+    if (!node || viewMode !== 'ribbon') return;
+    const maxScroll = Math.max(0, node.scrollWidth - node.clientWidth);
+    setCanScrollLeft(node.scrollLeft > 8);
+    setCanScrollRight(node.scrollLeft < maxScroll - 8);
+    setRibbonProgress(maxScroll > 0 ? Math.min(1, Math.max(0, node.scrollLeft / maxScroll)) : 1);
+  }, [viewMode]);
+
+  useEffect(() => {
+    const node = ribbonRef.current;
+    if (!node || viewMode !== 'ribbon') return;
+
+    node.scrollTo({ left: 0 });
+    const raf = window.requestAnimationFrame(updateRibbonState);
+    node.addEventListener('scroll', updateRibbonState, { passive: true });
+    window.addEventListener('resize', updateRibbonState, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      node.removeEventListener('scroll', updateRibbonState);
+      window.removeEventListener('resize', updateRibbonState);
+    };
+  }, [viewMode, activeCategory, updateRibbonState]);
+
   const scrollRibbon = (direction: -1 | 1) => {
     const node = ribbonRef.current;
     if (!node) return;
-    const step = Math.min(node.clientWidth * 0.8, 720);
+    const firstCard = node.querySelector<HTMLElement>('.jewelry-card');
+    const step = firstCard ? firstCard.offsetWidth + 28 : Math.min(node.clientWidth * 0.75, 420);
     node.scrollBy({ left: direction * step, behavior: 'smooth' });
   };
 
@@ -81,27 +110,6 @@ export function CollectionSection({
           </div>
 
           <div className="collection__view-controls">
-            {viewMode === 'ribbon' && (
-              <div className="collection__ribbon-arrows">
-                <button
-                  type="button"
-                  className="collection__icon-btn"
-                  onClick={() => scrollRibbon(-1)}
-                  aria-label="Предыдущие изделия"
-                >
-                  <ArrowLeft size={15} strokeWidth={1.4} />
-                </button>
-                <button
-                  type="button"
-                  className="collection__icon-btn"
-                  onClick={() => scrollRibbon(1)}
-                  aria-label="Следующие изделия"
-                >
-                  <ArrowRight size={15} strokeWidth={1.4} />
-                </button>
-              </div>
-            )}
-
             <div className="collection__mode-switch" role="group" aria-label="Режим отображения">
               <button
                 type="button"
@@ -127,72 +135,107 @@ export function CollectionSection({
           </div>
         </div>
 
-        {/* Product Showcase (Grid or Horizontal Lookbook Ribbon) */}
-        <div
-          ref={ribbonRef}
-          className={`collection__list ${
-            viewMode === 'ribbon' ? 'collection__list--ribbon' : 'collection__list--grid'
-          }`}
-        >
-          {filteredItems.map((item, idx) => {
-            const isSaved = savedIds.has(item.id);
-            return (
-              <article
-                key={item.id}
-                className="jewelry-card"
-                style={{ '--stagger': `${Math.min(idx, 8) * 55}ms` } as React.CSSProperties}
+        {/* Product Showcase (Grid or Horizontal Lookbook Ribbon with Side Arrows) */}
+        <div className={`collection__stage ${viewMode === 'ribbon' ? 'collection__stage--ribbon' : ''}`}>
+          {viewMode === 'ribbon' && (
+            <>
+              <button
+                type="button"
+                className="collection__side-arrow collection__side-arrow--prev"
+                onClick={() => scrollRibbon(-1)}
+                disabled={!canScrollLeft}
+                aria-label="Предыдущее изделие"
               >
-                <div className="jewelry-card__media-wrap">
-                  <button
-                    type="button"
-                    className="jewelry-card__media"
-                    onClick={() => onSelectItem(item)}
-                    aria-label={`Открыть ${item.name}`}
-                  >
-                    <img
-                      src={item.image}
-                      alt={`${item.name} — ${item.metal}`}
-                      width={900}
-                      height={1200}
-                      loading="lazy"
-                      decoding="async"
-                      className="jewelry-card__img"
-                    />
-                  </button>
+                <ChevronLeft size={20} strokeWidth={1.4} />
+              </button>
 
-                  <button
-                    type="button"
-                    className={`jewelry-card__save ${isSaved ? 'is-saved' : ''}`}
-                    onClick={() => onToggleSave(item.id)}
-                    aria-label={isSaved ? 'Убрать из избранного' : 'Добавить в избранное'}
-                    aria-pressed={isSaved}
-                  >
-                    <Heart
-                      size={15}
-                      strokeWidth={1.5}
-                      fill={isSaved ? 'currentColor' : 'none'}
-                    />
-                  </button>
-                </div>
+              <button
+                type="button"
+                className="collection__side-arrow collection__side-arrow--next"
+                onClick={() => scrollRibbon(1)}
+                disabled={!canScrollRight}
+                aria-label="Следующее изделие"
+              >
+                <ChevronRight size={20} strokeWidth={1.4} />
+              </button>
+            </>
+          )}
 
-                <button
-                  type="button"
-                  className="jewelry-card__info"
-                  onClick={() => onSelectItem(item)}
+          <div
+            ref={ribbonRef}
+            className={`collection__list ${
+              viewMode === 'ribbon' ? 'collection__list--ribbon' : 'collection__list--grid'
+            }`}
+          >
+            {filteredItems.map((item, idx) => {
+              const isSaved = savedIds.has(item.id);
+              return (
+                <article
+                  key={item.id}
+                  className="jewelry-card"
+                  style={{ '--stagger': `${Math.min(idx, 8) * 55}ms` } as React.CSSProperties}
                 >
-                  <div className="jewelry-card__text">
-                    <h3 className="jewelry-card__name">{item.name}</h3>
-                    <span className="jewelry-card__meta">
-                      {item.categoryLabel} · Серебро 925°
-                    </span>
+                  <div className="jewelry-card__media-wrap">
+                    <button
+                      type="button"
+                      className="jewelry-card__media"
+                      onClick={() => onSelectItem(item)}
+                      aria-label={`Открыть ${item.name}`}
+                    >
+                      <img
+                        src={item.image}
+                        alt={`${item.name} — ${item.metal}`}
+                        width={900}
+                        height={1200}
+                        loading="lazy"
+                        decoding="async"
+                        className="jewelry-card__img"
+                      />
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`jewelry-card__save ${isSaved ? 'is-saved' : ''}`}
+                      onClick={() => onToggleSave(item.id)}
+                      aria-label={isSaved ? 'Убрать из избранного' : 'Добавить в избранное'}
+                      aria-pressed={isSaved}
+                    >
+                      <Heart
+                        size={15}
+                        strokeWidth={1.5}
+                        fill={isSaved ? 'currentColor' : 'none'}
+                      />
+                    </button>
                   </div>
-                  <span className="jewelry-card__arrow" aria-hidden="true">
-                    <ArrowUpRight size={15} strokeWidth={1.4} />
-                  </span>
-                </button>
-              </article>
-            );
-          })}
+
+                  <button
+                    type="button"
+                    className="jewelry-card__info"
+                    onClick={() => onSelectItem(item)}
+                  >
+                    <div className="jewelry-card__text">
+                      <h3 className="jewelry-card__name">{item.name}</h3>
+                      <span className="jewelry-card__meta">
+                        {item.categoryLabel} · Серебро 925°
+                      </span>
+                    </div>
+                    <span className="jewelry-card__arrow" aria-hidden="true">
+                      <ArrowUpRight size={15} strokeWidth={1.4} />
+                    </span>
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+
+          {viewMode === 'ribbon' && filteredItems.length > 1 && (
+            <div className="collection__ribbon-progress" aria-hidden="true">
+              <div
+                className="collection__ribbon-progress-fill"
+                style={{ width: `${Math.max(12, ribbonProgress * 100)}%` }}
+              />
+            </div>
+          )}
         </div>
 
         {/* Delicate Brand Wave Closing Ornament */}

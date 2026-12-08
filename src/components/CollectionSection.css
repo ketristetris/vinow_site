@@ -95,31 +95,6 @@
   gap: 0.85rem;
 }
 
-.collection__ribbon-arrows {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.collection__icon-btn {
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--hairline-dark);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--vinow-espresso);
-  transition:
-    background-color var(--dur-fast) var(--ease-soft),
-    border-color var(--dur-fast) var(--ease-soft);
-}
-
-.collection__icon-btn:hover {
-  background: var(--vinow-espresso);
-  border-color: var(--vinow-espresso);
-  color: var(--vinow-ivory);
-}
-
 .collection__mode-switch {
   display: inline-flex;
   border: 1px solid var(--hairline-dark);
@@ -145,6 +120,57 @@
   color: var(--vinow-ivory);
 }
 
+/* Stage Wrapper & Side Arrows for Ribbon */
+.collection__stage {
+  position: relative;
+}
+
+.collection__side-arrow {
+  position: absolute;
+  top: 41%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(48, 41, 37, 0.18);
+  color: var(--vinow-espresso);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 28px -12px rgba(48, 41, 37, 0.28);
+  transition:
+    background-color var(--dur-fast) var(--ease-luxury),
+    border-color var(--dur-fast) var(--ease-luxury),
+    color var(--dur-fast) var(--ease-luxury),
+    opacity var(--dur-fast) var(--ease-soft),
+    transform var(--dur-fast) var(--ease-luxury);
+}
+
+.collection__side-arrow--prev {
+  left: -24px;
+}
+
+.collection__side-arrow--next {
+  right: -24px;
+}
+
+.collection__side-arrow:hover:not(:disabled) {
+  background: var(--vinow-espresso);
+  border-color: var(--vinow-espresso);
+  color: var(--vinow-ivory);
+  transform: translateY(-50%) scale(1.05);
+}
+
+.collection__side-arrow:disabled {
+  opacity: 0.28;
+  cursor: default;
+  box-shadow: none;
+}
+
 /* Product Grid & Ribbon */
 .collection__list--grid {
   display: grid;
@@ -157,14 +183,32 @@
   gap: 1.75rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding-bottom: 1.5rem;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(129, 113, 104, 0.45) transparent;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.collection__list--ribbon::-webkit-scrollbar {
+  display: none;
 }
 
 .collection__list--ribbon .jewelry-card {
-  flex: 0 0 clamp(270px, 28vw, 355px);
+  flex: 0 0 clamp(265px, 28vw, 355px);
   scroll-snap-align: start;
+}
+
+.collection__ribbon-progress {
+  margin-top: 1.65rem;
+  width: 100%;
+  height: 1.5px;
+  background: rgba(129, 113, 104, 0.22);
+  overflow: hidden;
+}
+
+.collection__ribbon-progress-fill {
+  height: 100%;
+  background: var(--vinow-espresso);
+  transition: width 220ms var(--ease-luxury);
 }
 
 /* Jewelry Card */
@@ -334,6 +378,16 @@
   opacity: 0.42;
 }
 
+@media (max-width: 1280px) {
+  .collection__side-arrow--prev {
+    left: 10px;
+  }
+
+  .collection__side-arrow--next {
+    right: 10px;
+  }
+}
+
 @media (max-width: 1024px) {
   .collection__header {
     grid-template-columns: 1fr;
@@ -356,8 +410,9 @@
     margin-inline: auto;
   }
 
-  .collection__mode-switch {
-    display: none;
+  .collection__side-arrow {
+    width: 40px;
+    height: 40px;
   }
 
   .jewelry-card__save {
