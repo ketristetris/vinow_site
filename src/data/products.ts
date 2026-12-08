@@ -33,7 +33,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · зеркальная полировка',
     description:
       'Знаковый силуэт бабочки VINOW на тончайшей серебряной цепи. Невесомый акцент, который деликатно подчёркивает линию ключиц.',
-    image: '/products/2045194123.png',
+    image: './products/2045194123.png',
     featuredInHero: true,
     heroCaption: 'Знаковый символ дома VINOW',
   },
@@ -47,7 +47,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · скульптурная волна',
     description:
       'Плавная серебряная линия и пара миниатюрных бабочек создают ощущение лёгкого полёта при каждом движении.',
-    image: '/products/2045194117.png',
+    image: './products/2045194117.png',
     featuredInHero: true,
     heroCaption: 'Плавность линий и невесомое движение',
   },
@@ -61,7 +61,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Сочетание матовой и глянцевой фактур',
     description:
       'Геометрический круг и изящная бабочка с деликатным сатинированием крыла — гармоничное украшение для цепи любого плетения.',
-    image: '/products/2045194127.png',
+    image: './products/2045194127.png',
     featuredInHero: true,
     heroCaption: 'Игра сатина и зеркального серебра',
   },
@@ -75,7 +75,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · ручная полировка',
     description:
       'Тонкая цепь с миниатюрными подвесками звёзд и полумесяца. Поэтичное украшение для многослойных и сольных образов.',
-    image: '/products/2045194125.png',
+    image: './products/2045194125.png',
     featuredInHero: true,
     heroCaption: 'Небесная геометрия для вечерних и дневных образов',
   },
@@ -89,7 +89,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · зеркальный блеск',
     description:
       'Лаконичный кулон в форме сердца с мягким сиянием полированного серебра. Идеально сочетается в двухслойной посадке.',
-    image: '/products/2045194128.png',
+    image: './products/2045194128.png',
   },
   {
     id: 'earrings-studs-butterfly',
@@ -101,7 +101,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Деликатное сатинирование · надёжный замок',
     description:
       'Миниатюрные пусеты в форме фирменной бабочки. Созданы для повседневного комфорта и сдержанной элегантности.',
-    image: '/products/2045194129.png',
+    image: './products/2045194129.png',
   },
   {
     id: 'earrings-studs-butterfly-ring',
@@ -113,7 +113,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · архитектурная форма',
     description:
       'Утончённое серебряное кольцо, дополненное силуэтом бабочки — безупречный парный акцент к подвеске «Бабочка».',
-    image: '/products/2045194130.png',
+    image: './products/2045194130.png',
   },
   {
     id: 'bracelet-butterflies',
@@ -125,7 +125,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · изящная цепь',
     description:
       'Тонкий браслет с ритмично расположенными бабочками, мягко повторяющий контур запястья.',
-    image: '/products/2045194126.png',
+    image: './products/2045194126.png',
   },
   {
     id: 'necklace-flowers',
@@ -137,7 +137,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · асимметричный акцент',
     description:
       'Три соединённых цветочных силуэта в деликатной асимметрии. Нежное украшение с характером современной классики.',
-    image: '/products/2045194124.png',
+    image: './products/2045194124.png',
   },
   {
     id: 'bracelet-flowers',
@@ -149,7 +149,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · зеркальная поверхность',
     description:
       'Центральная композиция из трёх гладких цветочных звеньев на тонкой цепи. Гармоничная пара к колье с цветами.',
-    image: '/products/2045194122.png',
+    image: './products/2045194122.png',
   },
   {
     id: 'earrings-butterfly-contour',
@@ -161,7 +161,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · воздушный контур',
     description:
       'Длинные нити серебряной цепи с ажурным контуром бабочки — визуально вытягивают силуэт и добавляют лёгкости.',
-    image: '/products/2045194120.png',
+    image: './products/2045194120.png',
   },
   {
     id: 'necklace-cross',
@@ -173,7 +173,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · чистая геометрия',
     description:
       'Строгий вытянутый крест минималистичных пропорций на деликатной цепи. Сдержанная классика вне времени.',
-    image: '/products/2045194116.png',
+    image: './products/2045194116.png',
   },
   {
     id: 'earrings-cross',
@@ -185,7 +185,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · графичный силуэт',
     description:
       'Удлинённые серьги-протяжки со строгим тонким крестом. Архитектурная точность и чистота линий.',
-    image: '/products/2045194115.png',
+    image: './products/2045194115.png',
   },
   {
     id: 'earrings-star',
@@ -197,7 +197,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · деликатное сияние',
     description:
       'Изящная серебряная нить с миниатюрной звездой, мягко ловящей свет при повороте головы.',
-    image: '/products/2045194118.png',
+    image: './products/2045194118.png',
   },
   {
     id: 'earrings-moon',
@@ -209,7 +209,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · ручная полировка',
     description:
       'Утончённые серьги-протяжки с подвеской-полумесяцем — романтичный штрих в минималистичной эстетике VINOW.',
-    image: '/products/2045194119.png',
+    image: './products/2045194119.png',
   },
   {
     id: 'bracelet-stars',
@@ -221,7 +221,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · сквозная графика',
     description:
       'Миниатюрные звёзды с геометрическим просветом по центру, соединённые невесомой серебряной цепью.',
-    image: '/products/2045194121.png',
+    image: './products/2045194121.png',
   },
   {
     id: 'necklace-stars',
@@ -233,7 +233,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · невесомая посадка',
     description:
       'Пять сияющих звёзд с деликатным просветом, рассыпанных по линии шеи. Образует гармоничный сет с браслетом со звёздами.',
-    image: '/products/2045194112.png',
+    image: './products/2045194112.png',
   },
   {
     id: 'chain-anchor',
@@ -245,7 +245,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · алмазная грань',
     description:
       'Классическое якорное плетение с тонкой огранкой звеньев. Безупречная основа для подвесок или самостоятельное украшение.',
-    image: '/products/2045194113.png',
+    image: './products/2045194113.png',
   },
   {
     id: 'chain-snake',
@@ -257,7 +257,7 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
     finish: 'Родирование · шёлковый блеск',
     description:
       'Гладкая гибкая цепь плетения снейк с эффектом жидкого серебра. Идеально ложится по контуру шеи.',
-    image: '/products/2045194114.png',
+    image: './products/2045194114.png',
   },
 ];
 
