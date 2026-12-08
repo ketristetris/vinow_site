@@ -1,0 +1,188 @@
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(
+      ellipse 56% 52% at 10% 14%,
+      rgba(246, 225, 218, 0.92) 0%,
+      rgba(246, 225, 218, 0) 72%
+    ),
+    radial-gradient(
+      ellipse 52% 54% at 92% 84%,
+      rgba(244, 221, 214, 0.9) 0%,
+      rgba(244, 221, 214, 0) 72%
+    ),
+    radial-gradient(
+      ellipse 68% 64% at 50% 50%,
+      #c6dce4 0%,
+      #d4e5eb 56%,
+      #e2ecee 100%
+    );
+  transition:
+    opacity 460ms var(--ease-luxury),
+    transform 460ms var(--ease-luxury),
+    visibility 460ms;
+}
+
+.preloader--leaving {
+  opacity: 0;
+  transform: scale(1.025);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader__stage {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preloader__rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Circumference for r=84 is 2 * pi * 84 ≈ 527.8 */
+.preloader__arc {
+  stroke-dasharray: 528;
+  stroke-dashoffset: 528;
+  animation: preloaderArc 1.48s cubic-bezier(0.37, 0, 0.25, 1) forwards;
+}
+
+.preloader__orbit {
+  position: absolute;
+  inset: 0;
+  animation: butterflyOrbit 1.48s cubic-bezier(0.37, 0, 0.25, 1) forwards;
+  will-change: transform;
+}
+
+/* Placed right on top of the r=84 circle (110 - 84 = 26px from top) */
+.preloader__butterfly-wrap {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.preloader__butterfly {
+  width: 34px;
+  height: 30px;
+  filter: drop-shadow(0 4px 8px rgba(141, 88, 43, 0.24));
+  animation: butterflyHover 0.36s ease-in-out infinite alternate;
+}
+
+.preloader__wing-left {
+  transform-origin: 31px 29px;
+  animation: wingFlapLeft 0.36s ease-in-out infinite alternate;
+}
+
+.preloader__wing-right {
+  transform-origin: 33px 29px;
+  animation: wingFlapRight 0.36s ease-in-out infinite alternate;
+}
+
+.preloader__center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  animation: preloaderTextIn 520ms var(--ease-luxury) 80ms both;
+}
+
+.preloader__wordmark {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  color: var(--vinow-espresso);
+}
+
+.preloader__sub {
+  font-family: var(--font-body);
+  font-size: 0.58rem;
+  font-weight: 400;
+  letter-spacing: 0.42em;
+  padding-left: 0.42em;
+  color: #7d5b44;
+}
+
+@keyframes butterflyOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes preloaderArc {
+  from {
+    stroke-dashoffset: 528;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wingFlapLeft {
+  from {
+    transform: scaleX(1) rotate(0deg);
+  }
+  to {
+    transform: scaleX(0.68) rotate(8deg);
+  }
+}
+
+@keyframes wingFlapRight {
+  from {
+    transform: scaleX(1) rotate(0deg);
+  }
+  to {
+    transform: scaleX(0.68) rotate(-8deg);
+  }
+}
+
+@keyframes butterflyHover {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes preloaderTextIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader__orbit,
+  .preloader__arc,
+  .preloader__butterfly,
+  .preloader__wing-left,
+  .preloader__wing-right {
+    animation: none;
+  }
+
+  .preloader__arc {
+    stroke-dashoffset: 0;
+  }
+}

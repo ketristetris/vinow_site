@@ -94,6 +94,11 @@ export function HeroSlide({ featuredItems, onSelectItem }: HeroSlideProps) {
                   key={item.id}
                   src={item.image}
                   alt={item.name}
+                  width={900}
+                  height={1200}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={idx === 0 ? 'high' : 'low'}
+                  decoding="async"
                   className={`hero__portrait-img ${idx === activeIndex ? 'is-active' : ''}`}
                 />
               ))}

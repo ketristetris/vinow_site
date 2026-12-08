@@ -152,7 +152,10 @@ export function CollectionSection({
                     <img
                       src={item.image}
                       alt={`${item.name} — ${item.metal}`}
+                      width={900}
+                      height={1200}
                       loading="lazy"
+                      decoding="async"
                       className="jewelry-card__img"
                     />
                   </button>

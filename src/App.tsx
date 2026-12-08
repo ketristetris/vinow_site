@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { JEWELRY_ITEMS, JewelryItem } from './data/products';
+import { Preloader } from './components/Preloader';
 import { Navbar, SectionId } from './components/Navbar';
 import { ScrollRail } from './components/ScrollRail';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
@@ -7,8 +8,13 @@ import { HeroSlide } from './components/HeroSlide';
 import { CollectionSection } from './components/CollectionSection';
 import { MapSection } from './components/MapSection';
 import { ContactsSection } from './components/ContactsSection';
-import { ItemModal } from './components/ItemModal';
-import { SavedDrawer } from './components/SavedDrawer';
+
+const ItemModal = lazy(() =>
+  import('./components/ItemModal').then((m) => ({ default: m.ItemModal })),
+);
+const SavedDrawer = lazy(() =>
+  import('./components/SavedDrawer').then((m) => ({ default: m.SavedDrawer })),
+);
 
 const SAVED_STORAGE_KEY = 'vinow-jewelry-saved';
 
@@ -159,6 +165,7 @@ export default function App() {
 
   return (
     <>
+      <Preloader durationMs={1500} />
       <AmbientBackdrop />
 
       <Navbar
@@ -187,24 +194,30 @@ export default function App() {
         />
       </main>
 
-      <ItemModal
-        item={selectedItem}
-        isSaved={selectedItem ? savedIds.has(selectedItem.id) : false}
-        onClose={() => setSelectedItem(null)}
-        onPrev={() => handleStepModal(-1)}
-        onNext={() => handleStepModal(1)}
-        onToggleSave={toggleSave}
-        onInquire={handleInquireItem}
-      />
+      <Suspense fallback={null}>
+        {selectedItem && (
+          <ItemModal
+            item={selectedItem}
+            isSaved={savedIds.has(selectedItem.id)}
+            onClose={() => setSelectedItem(null)}
+            onPrev={() => handleStepModal(-1)}
+            onNext={() => handleStepModal(1)}
+            onToggleSave={toggleSave}
+            onInquire={handleInquireItem}
+          />
+        )}
 
-      <SavedDrawer
-        open={savedDrawerOpen}
-        items={savedItems}
-        onClose={() => setSavedDrawerOpen(false)}
-        onRemove={toggleSave}
-        onSelectItem={setSelectedItem}
-        onBookSelection={handleBookSelection}
-      />
+        {savedDrawerOpen && (
+          <SavedDrawer
+            open={savedDrawerOpen}
+            items={savedItems}
+            onClose={() => setSavedDrawerOpen(false)}
+            onRemove={toggleSave}
+            onSelectItem={setSelectedItem}
+            onBookSelection={handleBookSelection}
+          />
+        )}
+      </Suspense>
     </>
   );
 }
