@@ -1,0 +1,285 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background-color: var(--vinow-espresso);
+  color: var(--vinow-espresso);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.6;
+  background-color: var(--vinow-ivory);
+  color: var(--vinow-espresso);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--vinow-mist);
+  color: var(--vinow-espresso);
+}
+
+/* Custom thin luxury scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--vinow-ivory);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(129, 113, 104, 0.45);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vinow-mocha);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+section[id] {
+  scroll-margin-top: var(--header-height);
+}
+
+/* Shared editorial container */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+/* Section numbering eyebrow (mirrors VINOW Brandbook page headers) */
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--vinow-mocha);
+}
+
+.section-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 36px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+}
+
+.section-kicker--light {
+  color: var(--vinow-bronze-light);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 4.1vw, 3.35rem);
+  line-height: 1.16;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.section-lead {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+  line-height: 1.75;
+  max-width: 48ch;
+}
+
+/* Signature horizontal hairline from VINOW guideline */
+.brand-rule {
+  width: 100%;
+  height: 1px;
+  background: var(--hairline-dark);
+}
+
+.brand-rule--light {
+  background: var(--hairline-light);
+}
+
+/* Buttons — Laconic Architectural Style */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.95rem 2rem;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-luxury),
+    color var(--dur-fast) var(--ease-luxury),
+    border-color var(--dur-fast) var(--ease-luxury),
+    transform var(--dur-fast) var(--ease-luxury),
+    box-shadow var(--dur-fast) var(--ease-luxury);
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--primary-light {
+  background: var(--vinow-ivory);
+  color: var(--vinow-espresso);
+  border-color: var(--vinow-ivory);
+}
+
+.btn--primary-light:hover {
+  background: var(--vinow-mist);
+  border-color: var(--vinow-mist);
+}
+
+.btn--ghost-light {
+  background: transparent;
+  color: var(--vinow-ivory);
+  border-color: rgba(243, 237, 232, 0.36);
+}
+
+.btn--ghost-light:hover {
+  border-color: var(--vinow-bronze-light);
+  color: var(--vinow-bronze-light);
+  background: rgba(209, 169, 129, 0.08);
+}
+
+.btn--primary-dark {
+  background: var(--vinow-espresso);
+  color: var(--vinow-ivory);
+  border-color: var(--vinow-espresso);
+}
+
+.btn--primary-dark:hover {
+  background: #463c36;
+  border-color: #463c36;
+}
+
+.btn--ghost-dark {
+  background: transparent;
+  color: var(--vinow-espresso);
+  border-color: var(--hairline-dark-strong);
+}
+
+.btn--ghost-dark:hover {
+  border-color: var(--vinow-espresso);
+  background: rgba(48, 41, 37, 0.05);
+}
+
+.btn--gold {
+  background: var(--gradient-gold-bronze);
+  color: var(--vinow-paper);
+  border-color: transparent;
+}
+
+.btn--gold:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 28px -12px rgba(176, 128, 84, 0.6);
+}
+
+/* Scroll reveal utility */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity var(--dur-slow) var(--ease-luxury),
+    transform var(--dur-slow) var(--ease-luxury);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle animations */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes scrollPulse {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+    opacity: 0;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+    opacity: 1;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

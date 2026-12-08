@@ -1,0 +1,48 @@
+/* VINOW Brandbook Design System Tokens (GAIDLINE VINOW A4, pp. 26-29) */
+:root {
+  /* Core Brand Palette */
+  --vinow-ivory: #f3ede8;        /* PANTONE P 8-9 C */
+  --vinow-paper: #faf7f4;        /* Soft gallery highlight */
+  --vinow-mist: #d6e4e9;         /* PANTONE 552 CP */
+  --vinow-mist-deep: #c4d5dc;
+  --vinow-olive: #978a6c;        /* PANTONE 5845 CP */
+  --vinow-mocha: #817168;        /* PANTONE 7531 CP */
+  --vinow-espresso: #302925;     /* PANTONE 7533 CP */
+  --vinow-espresso-deep: #241f1c;
+
+  /* Signature Brand Gold Gradients */
+  --vinow-gold-light: #f1e785;
+  --vinow-gold-mid: #dfaa39;
+  --vinow-bronze-light: #d1a981;
+  --vinow-bronze-mid: #b08054;
+  --vinow-bronze-deep: #8d582b;
+
+  --gradient-gold-champagne: linear-gradient(120deg, #dfaa39 0%, #e6c763 55%, #f1e785 100%);
+  --gradient-gold-bronze: linear-gradient(120deg, #d1a981 0%, #b08054 50%, #8d582b 100%);
+
+  /* Semantic Surfaces & Hairlines */
+  --hairline-dark: rgba(129, 113, 104, 0.28);
+  --hairline-dark-strong: rgba(48, 41, 37, 0.35);
+  --hairline-light: rgba(243, 237, 232, 0.22);
+  --hairline-gold: rgba(209, 169, 129, 0.42);
+
+  /* Typography — Exact Brandbook Pairing */
+  --font-display: 'Tenor Sans', Georgia, serif;
+  --font-body: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Layout Rhythm */
+  --container-max: 1180px;
+  --container-pad: clamp(1.25rem, 4vw, 3.25rem);
+  --header-height: 76px;
+
+  /* Motion */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 240ms;
+  --dur-med: 480ms;
+  --dur-slow: 820ms;
+
+  /* Elevation */
+  --shadow-editorial: 0 24px 60px -24px rgba(48, 41, 37, 0.22);
+  --shadow-card: 0 14px 36px -20px rgba(48, 41, 37, 0.16);
+}

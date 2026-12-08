@@ -1,0 +1,117 @@
+.scroll-rail {
+  position: fixed;
+  right: 1.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1rem;
+  pointer-events: none;
+  transition: color var(--dur-med) var(--ease-luxury);
+}
+
+.scroll-rail--light {
+  color: rgba(243, 237, 232, 0.85);
+}
+
+.scroll-rail--dark {
+  color: rgba(48, 41, 37, 0.82);
+}
+
+.scroll-rail__counter {
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+
+.scroll-rail__slash {
+  opacity: 0.4;
+  margin-block: 1px;
+}
+
+.scroll-rail__total {
+  opacity: 0.45;
+}
+
+.scroll-rail__track {
+  width: 1px;
+  height: 54px;
+  background: currentColor;
+  opacity: 0.25;
+  position: relative;
+  overflow: hidden;
+}
+
+.scroll-rail__fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: var(--vinow-bronze-light);
+  transition: height 140ms linear;
+}
+
+.scroll-rail--dark .scroll-rail__fill {
+  background: var(--vinow-espresso);
+}
+
+.scroll-rail__dots {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.7rem;
+}
+
+.scroll-rail__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-block: 3px;
+  pointer-events: auto;
+}
+
+.scroll-rail__tooltip {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity var(--dur-fast) var(--ease-soft),
+    transform var(--dur-fast) var(--ease-soft);
+  pointer-events: none;
+}
+
+.scroll-rail__item:hover .scroll-rail__tooltip {
+  opacity: 0.9;
+  transform: translateX(0);
+}
+
+.scroll-rail__tick {
+  display: block;
+  height: 1px;
+  width: 14px;
+  background: currentColor;
+  opacity: 0.36;
+  transition:
+    width var(--dur-med) var(--ease-luxury),
+    opacity var(--dur-fast) var(--ease-soft);
+}
+
+.scroll-rail__item:hover .scroll-rail__tick,
+.scroll-rail__item.is-active .scroll-rail__tick {
+  width: 26px;
+  opacity: 1;
+}
+
+@media (max-width: 1360px) {
+  .scroll-rail {
+    display: none;
+  }
+}

@@ -1,0 +1,367 @@
+.collection {
+  position: relative;
+  background-color: var(--vinow-ivory);
+  color: var(--vinow-espresso);
+  padding-block: clamp(5rem, 9vw, 8.5rem) clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.collection__header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: 2rem;
+}
+
+.collection__header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.collection__title {
+  color: var(--vinow-espresso);
+}
+
+.collection__lead {
+  color: var(--vinow-mocha);
+  justify-self: end;
+}
+
+.collection__rule {
+  margin-block: clamp(2rem, 4vw, 3rem) clamp(1.5rem, 3vw, 2.25rem);
+}
+
+/* Filter Bar */
+.collection__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem 2rem;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+
+.collection__tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.85rem;
+}
+
+.collection__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding-block: 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--vinow-mocha);
+  transition: color var(--dur-fast) var(--ease-soft);
+}
+
+.collection__tab::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--vinow-espresso);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-med) var(--ease-luxury);
+}
+
+.collection__tab:hover,
+.collection__tab.is-active {
+  color: var(--vinow-espresso);
+}
+
+.collection__tab.is-active::after {
+  transform: scaleX(1);
+}
+
+.collection__tab-count {
+  font-size: 0.65rem;
+  opacity: 0.6;
+}
+
+.collection__view-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.collection__ribbon-arrows {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.collection__icon-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--hairline-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vinow-espresso);
+  transition:
+    background-color var(--dur-fast) var(--ease-soft),
+    border-color var(--dur-fast) var(--ease-soft);
+}
+
+.collection__icon-btn:hover {
+  background: var(--vinow-espresso);
+  border-color: var(--vinow-espresso);
+  color: var(--vinow-ivory);
+}
+
+.collection__mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--hairline-dark);
+  background: var(--vinow-paper);
+}
+
+.collection__mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.9rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--vinow-mocha);
+  transition:
+    background-color var(--dur-fast) var(--ease-soft),
+    color var(--dur-fast) var(--ease-soft);
+}
+
+.collection__mode-btn.is-active {
+  background: var(--vinow-espresso);
+  color: var(--vinow-ivory);
+}
+
+/* Product Grid & Ribbon */
+.collection__list--grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.75rem, 3vw, 2.75rem) clamp(1.25rem, 2.2vw, 2rem);
+}
+
+.collection__list--ribbon {
+  display: flex;
+  gap: 1.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 1.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(129, 113, 104, 0.45) transparent;
+}
+
+.collection__list--ribbon .jewelry-card {
+  flex: 0 0 clamp(270px, 28vw, 355px);
+  scroll-snap-align: start;
+}
+
+/* Jewelry Card */
+.jewelry-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  animation: cardFadeIn 520ms var(--ease-luxury) both;
+  animation-delay: var(--stagger, 0ms);
+}
+
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.jewelry-card__media-wrap {
+  position: relative;
+  overflow: hidden;
+  background: #2b2420;
+  border: 1px solid rgba(129, 113, 104, 0.18);
+  transition:
+    border-color var(--dur-med) var(--ease-luxury),
+    box-shadow var(--dur-med) var(--ease-luxury);
+}
+
+.jewelry-card:hover .jewelry-card__media-wrap {
+  border-color: rgba(176, 128, 84, 0.48);
+  box-shadow: var(--shadow-card);
+}
+
+.jewelry-card__media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+}
+
+.jewelry-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 760ms var(--ease-luxury);
+}
+
+.jewelry-card:hover .jewelry-card__img {
+  transform: scale(1.035);
+}
+
+.jewelry-card__save {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(48, 41, 37, 0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(243, 237, 232, 0.25);
+  color: var(--vinow-ivory);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity var(--dur-fast) var(--ease-soft),
+    transform var(--dur-fast) var(--ease-soft),
+    background-color var(--dur-fast) var(--ease-soft),
+    color var(--dur-fast) var(--ease-soft);
+}
+
+.jewelry-card:hover .jewelry-card__save,
+.jewelry-card__save:focus-visible,
+.jewelry-card__save.is-saved {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.jewelry-card__save.is-saved {
+  background: var(--vinow-ivory);
+  color: var(--vinow-bronze-deep);
+  border-color: var(--vinow-ivory);
+}
+
+.jewelry-card__save:hover {
+  background: var(--vinow-ivory);
+  color: var(--vinow-espresso);
+}
+
+.jewelry-card__info {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: left;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--hairline-dark);
+  transition: border-color var(--dur-fast) var(--ease-soft);
+}
+
+.jewelry-card:hover .jewelry-card__info {
+  border-bottom-color: var(--vinow-espresso);
+}
+
+.jewelry-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.jewelry-card__name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.04rem;
+  letter-spacing: 0.06em;
+  color: var(--vinow-espresso);
+}
+
+.jewelry-card__meta {
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--vinow-mocha);
+}
+
+.jewelry-card__arrow {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--hairline-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vinow-mocha);
+  transition:
+    background-color var(--dur-fast) var(--ease-luxury),
+    border-color var(--dur-fast) var(--ease-luxury),
+    color var(--dur-fast) var(--ease-luxury),
+    transform var(--dur-fast) var(--ease-luxury);
+}
+
+.jewelry-card:hover .jewelry-card__arrow {
+  background: var(--vinow-espresso);
+  border-color: var(--vinow-espresso);
+  color: var(--vinow-ivory);
+  transform: translate(2px, -2px);
+}
+
+/* Signature Butterfly Wave Divider */
+.collection__ornament {
+  margin-top: clamp(3rem, 6vw, 5rem);
+  display: flex;
+  justify-content: center;
+}
+
+.collection__wave {
+  width: min(560px, 82%);
+  opacity: 0.42;
+}
+
+@media (max-width: 1024px) {
+  .collection__header {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .collection__lead {
+    justify-self: start;
+  }
+
+  .collection__list--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .collection__list--grid {
+    grid-template-columns: 1fr;
+    max-width: 400px;
+    margin-inline: auto;
+  }
+
+  .collection__mode-switch {
+    display: none;
+  }
+
+  .jewelry-card__save {
+    opacity: 1;
+    transform: none;
+  }
+}
