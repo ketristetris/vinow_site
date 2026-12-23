@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { ArrowUp, ArrowUpRight, CheckCircle2, Mail, MapPin, MessageCircle, Send } from 'lucide-react';
 import { BOUTIQUE_INFO } from '../data/products';
 import { AmbientBackdrop } from './AmbientBackdrop';
+import { RobertoBravoLogo } from './BrandMarks';
 import './ContactsSection.css';
 
 interface ContactsSectionProps {
@@ -135,8 +136,8 @@ export function ContactsSection({
                     <CheckCircle2 size={34} strokeWidth={1.25} className="contacts__success-icon" />
                     <h3 className="contacts__success-title">Запрос отправлен</h3>
                     <p className="contacts__success-text">
-                      Благодарим, {name}. Консультант VINOW JEWELRY свяжется с вами в ближайшее
-                      время по номеру <strong>{phone}</strong>.
+                      Благодарим, {name}. Консультант {BOUTIQUE_INFO.brandName} свяжется с вами в
+                      ближайшее время по номеру <strong>{phone}</strong>.
                     </p>
                     {message && (
                       <p className="contacts__success-note">Ваш запрос: {message}</p>
@@ -217,9 +218,8 @@ export function ContactsSection({
 
         <footer className="contacts__footer">
           <div className="contacts__footer-inner">
-            <a href="#hero" className="contacts__footer-wordmark" aria-label="VINOW JEWELRY">
-              <span>VINOW</span>
-              <span className="contacts__footer-sub">JEWELRY</span>
+            <a href="#hero" className="contacts__footer-wordmark" aria-label="ROBERTO BRAVO">
+              <RobertoBravoLogo layout="wordmark" className="contacts__footer-logo" />
             </a>
 
             <div className="contacts__footer-copy">
@@ -227,7 +227,7 @@ export function ContactsSection({
               <span className="contacts__footer-dot">·</span>
               <span>Золото и бриллианты</span>
               <span className="contacts__footer-dot">·</span>
-              <span>{BOUTIQUE_INFO.established}</span>
+              <span>{BOUTIQUE_INFO.complex}</span>
             </div>
 
             <button

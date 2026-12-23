@@ -154,7 +154,7 @@ export default function App() {
   );
 
   const handleInquireBoutique = useCallback(() => {
-    scrollToContactsWithInquiry('Индивидуальная примерка коллекции VINOW JEWELRY в бутике');
+    scrollToContactsWithInquiry('Индивидуальная примерка коллекции ROBERTO BRAVO в салоне');
   }, [scrollToContactsWithInquiry]);
 
   return (

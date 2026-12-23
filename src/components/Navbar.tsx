@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Heart, Menu, Phone, X } from 'lucide-react';
 import { BOUTIQUE_INFO } from '../data/products';
-import { VinowLogo } from './BrandMarks';
+import { RobertoBravoLogo } from './BrandMarks';
 import './Navbar.css';
 
 export type SectionId = 'hero' | 'catalog' | 'map' | 'contacts';
@@ -30,8 +30,8 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
   return (
     <header className={`navbar ${scrolled ? 'navbar--scrolled' : 'navbar--hero'}`}>
       <div className="container navbar__inner">
-        <a href="#hero" className="navbar__brand" aria-label="VINOW JEWELRY — на главную">
-          <VinowLogo layout="horizontal" tone="ivory" className="navbar__logo" />
+        <a href="#hero" className="navbar__brand" aria-label="ROBERTO BRAVO — на главную">
+          <RobertoBravoLogo layout="horizontal" className="navbar__logo" />
         </a>
 
         <nav className="navbar__nav" aria-label="Основная навигация">

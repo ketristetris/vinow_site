@@ -62,7 +62,7 @@ export function MapSection() {
                 <div>
                   <span className="map-card__row-title">{BOUTIQUE_INFO.hours}</span>
                   <span className="map-card__row-sub">
-                    Примерка и фирменная упаковка VINOW
+                    Примерка и фирменная упаковка {BOUTIQUE_INFO.brandName}
                   </span>
                 </div>
               </div>

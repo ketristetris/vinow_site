@@ -316,19 +316,18 @@
 
 .contacts__footer-wordmark {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.65rem;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  letter-spacing: 0.24em;
-  color: var(--ink-primary);
+  align-items: center;
+  transition: opacity var(--dur-fast) var(--ease-soft);
 }
 
-.contacts__footer-sub {
-  font-family: var(--font-body);
-  font-size: 0.62rem;
-  letter-spacing: 0.34em;
-  color: var(--tiffany);
+.contacts__footer-wordmark:hover {
+  opacity: 0.82;
+}
+
+.contacts__footer-logo {
+  height: 16px;
+  width: auto;
+  display: block;
 }
 
 .contacts__footer-copy {

@@ -296,9 +296,9 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
 ];
 
 export const BOUTIQUE_INFO = {
-  brandName: 'VINOW JEWELRY',
+  brandName: 'ROBERTO BRAVO',
   salonName: 'Ювелирный салон ROBERTO BRAVO',
-  slogan: 'Фокус на Вас и Вашу красоту',
+  slogan: 'Уникальные ювелирные украшения ручной работы',
   established: 'ESTD 2024',
   phoneDisplay: '+7 926 233 04 52',
   phoneHref: 'tel:+79262330452',

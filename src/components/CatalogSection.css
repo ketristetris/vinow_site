@@ -260,11 +260,6 @@
   border-right: 1px solid rgba(215, 185, 130, 0.16);
   border-bottom: 1px solid rgba(215, 185, 130, 0.16);
   background: #0c1113;
-  transition: background-color var(--dur-med) var(--ease-luxury);
-}
-
-.pa-card:hover {
-  background: #10171a;
 }
 
 .pa-card__btn {
@@ -343,7 +338,7 @@
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--ink-primary);
-  transition: color var(--dur-fast) var(--ease-soft);
+  transition: color 520ms var(--ease-luxury);
 }
 
 .pa-card:hover .pa-card__title {
@@ -357,10 +352,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.65rem;
-  opacity: 0.52;
+  opacity: 0.58;
   transition:
-    opacity var(--dur-fast) var(--ease-soft),
-    color var(--dur-fast) var(--ease-soft);
+    opacity 520ms var(--ease-luxury),
+    color 520ms var(--ease-luxury);
 }
 
 .pa-card:hover .pa-card__hover-row {
@@ -375,7 +370,7 @@
 
 .pa-card__arrow {
   flex-shrink: 0;
-  transition: transform var(--dur-fast) var(--ease-luxury);
+  transition: transform 640ms var(--ease-luxury);
 }
 
 .pa-card:hover .pa-card__arrow {
@@ -392,7 +387,7 @@
   background: linear-gradient(90deg, var(--tiffany) 0%, var(--gold-champagne) 100%);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 420ms var(--ease-luxury);
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pa-card:hover .pa-card__bottom-line {
