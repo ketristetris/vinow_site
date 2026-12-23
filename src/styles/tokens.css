@@ -1,32 +1,50 @@
-/* VINOW Brandbook Design System Tokens (GAIDLINE VINOW A4, pp. 26-29) */
+/* VINOW JEWELRY — Deep Emerald-Obsidian, Tiffany Blue & Filigree Gold Tokens */
 :root {
-  /* Core Brand Palette */
-  --vinow-ivory: #f3ede8;        /* PANTONE P 8-9 C */
-  --vinow-paper: #faf7f4;        /* Soft gallery highlight */
-  --vinow-mist: #d6e4e9;         /* PANTONE 552 CP */
-  --vinow-mist-deep: #c4d5dc;
-  --vinow-olive: #978a6c;        /* PANTONE 5845 CP */
-  --vinow-mocha: #817168;        /* PANTONE 7531 CP */
-  --vinow-espresso: #302925;     /* PANTONE 7533 CP */
-  --vinow-espresso-deep: #241f1c;
+  /* Deep Velvet Emerald-Obsidian Surfaces */
+  --bg-obsidian: #080b0c;
+  --bg-noir: #0d1214;
+  --bg-card: #12191c;
+  --bg-card-elevated: #172024;
+  --bg-glass: rgba(11, 16, 18, 0.86);
+  --ink-on-tiffany: #071112;
 
-  /* Signature Brand Gold Gradients */
-  --vinow-gold-light: #f1e785;
-  --vinow-gold-mid: #dfaa39;
-  --vinow-bronze-light: #d1a981;
-  --vinow-bronze-mid: #b08054;
-  --vinow-bronze-deep: #8d582b;
+  /* Iconic Tiffany Blue Accent Scale */
+  --tiffany: #81d8d0;
+  --tiffany-bright: #9fe8e1;
+  --tiffany-muted: #5aa8a1;
+  --tiffany-soft: rgba(129, 216, 208, 0.14);
+  --tiffany-line: rgba(129, 216, 208, 0.34);
 
-  --gradient-gold-champagne: linear-gradient(120deg, #dfaa39 0%, #e6c763 55%, #f1e785 100%);
-  --gradient-gold-bronze: linear-gradient(120deg, #d1a981 0%, #b08054 50%, #8d582b 100%);
+  /* Whisper-Thin 18k Champagne Gold Accents */
+  --gold-pale: #f5e6c8;
+  --gold-champagne: #d7b982;
+  --gold-antique: #9d7d47;
+  --gold-hairline: rgba(215, 185, 130, 0.3);
+  --gold-hairline-soft: rgba(215, 185, 130, 0.16);
 
-  /* Semantic Surfaces & Hairlines */
-  --hairline-dark: rgba(129, 113, 104, 0.28);
-  --hairline-dark-strong: rgba(48, 41, 37, 0.35);
-  --hairline-light: rgba(243, 237, 232, 0.22);
-  --hairline-gold: rgba(209, 169, 129, 0.42);
+  --gradient-gold-fine: linear-gradient(
+    115deg,
+    #b69459 0%,
+    #e5cc9b 36%,
+    #f7ebd1 52%,
+    #cfa96b 72%,
+    #9f7e48 100%
+  );
 
-  /* Typography — Exact Brandbook Pairing */
+  /* Refined Pearl & Silver Inks */
+  --ink-primary: #f3f1ec;
+  --ink-secondary: #a2afb3;
+  --ink-muted: #728185;
+
+  /* Hairlines */
+  --hairline: rgba(243, 241, 236, 0.11);
+  --hairline-strong: rgba(243, 241, 236, 0.24);
+
+  /* Legacy alias safety */
+  --vinow-ivory: var(--ink-primary);
+  --vinow-espresso: var(--bg-obsidian);
+
+  /* Typography — Brandbook Pairing */
   --font-display: 'Tenor Sans', Georgia, serif;
   --font-body: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
 
@@ -43,6 +61,7 @@
   --dur-slow: 820ms;
 
   /* Elevation */
-  --shadow-editorial: 0 24px 60px -24px rgba(48, 41, 37, 0.22);
-  --shadow-card: 0 14px 36px -20px rgba(48, 41, 37, 0.16);
+  --shadow-editorial: 0 28px 70px -28px rgba(0, 0, 0, 0.78);
+  --shadow-card: 0 20px 48px -22px rgba(0, 0, 0, 0.72);
+  --shadow-tiffany: 0 12px 32px -14px rgba(129, 216, 208, 0.38);
 }

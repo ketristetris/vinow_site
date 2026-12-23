@@ -100,7 +100,7 @@ export function SavedDrawer({
           <footer className="saved-drawer__footer">
             <button
               type="button"
-              className="btn btn--primary-dark saved-drawer__cta"
+              className="btn btn--tiffany saved-drawer__cta"
               onClick={() => onBookSelection(items)}
             >
               Записаться на примерку

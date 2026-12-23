@@ -3,9 +3,8 @@ import { JEWELRY_ITEMS, JewelryItem } from './data/products';
 import { Preloader } from './components/Preloader';
 import { Navbar, SectionId } from './components/Navbar';
 import { ScrollRail } from './components/ScrollRail';
-import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { HeroSlide } from './components/HeroSlide';
-import { CollectionSection } from './components/CollectionSection';
+import { CatalogSection } from './components/CatalogSection';
 import { MapSection } from './components/MapSection';
 import { ContactsSection } from './components/ContactsSection';
 
@@ -38,17 +37,11 @@ export default function App() {
   const [savedDrawerOpen, setSavedDrawerOpen] = useState(false);
   const [prefilledInquiry, setPrefilledInquiry] = useState('');
 
-  const heroItems = useMemo(
-    () => JEWELRY_ITEMS.filter((item) => item.featuredInHero),
-    [],
-  );
-
   const savedItems = useMemo(
     () => JEWELRY_ITEMS.filter((item) => savedIds.has(item.id)),
     [savedIds],
   );
 
-  // Persist wishlist
   useEffect(() => {
     try {
       window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(Array.from(savedIds)));
@@ -57,7 +50,6 @@ export default function App() {
     }
   }, [savedIds]);
 
-  // Track scroll progress & active header state
   useEffect(() => {
     const handleScroll = () => {
       const y = window.scrollY;
@@ -69,9 +61,8 @@ export default function App() {
       );
       setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
 
-      // Determine active slide cleanly by viewport midline
       const mid = y + window.innerHeight * 0.42;
-      const ids: SectionId[] = ['hero', 'collection', 'map', 'contacts'];
+      const ids: SectionId[] = ['hero', 'catalog', 'map', 'contacts'];
       let current: SectionId = 'hero';
       for (const id of ids) {
         const el = document.getElementById(id);
@@ -91,7 +82,6 @@ export default function App() {
     };
   }, []);
 
-  // Scroll-reveal observer for refined editorial entrances
   useEffect(() => {
     const elements = document.querySelectorAll('.reveal');
     if (!('IntersectionObserver' in window)) {
@@ -163,10 +153,13 @@ export default function App() {
     [scrollToContactsWithInquiry],
   );
 
+  const handleInquireBoutique = useCallback(() => {
+    scrollToContactsWithInquiry('Индивидуальная примерка коллекции VINOW JEWELRY в бутике');
+  }, [scrollToContactsWithInquiry]);
+
   return (
     <>
       <Preloader durationMs={1500} />
-      <AmbientBackdrop />
 
       <Navbar
         activeSection={activeSection}
@@ -175,15 +168,18 @@ export default function App() {
         onOpenSaved={() => setSavedDrawerOpen(true)}
       />
 
-      <ScrollRail activeSection={activeSection} scrollProgress={scrollProgress} />
+      <ScrollRail
+        activeSection={activeSection}
+        scrollProgress={scrollProgress}
+        hidden={activeSection === 'hero' || activeSection === 'catalog'}
+      />
 
       <main className="site-main">
-        <HeroSlide featuredItems={heroItems} onSelectItem={setSelectedItem} />
+        <HeroSlide />
 
-        <CollectionSection
-          savedIds={savedIds}
-          onToggleSave={toggleSave}
+        <CatalogSection
           onSelectItem={setSelectedItem}
+          onInquireBoutique={handleInquireBoutique}
         />
 
         <MapSection />

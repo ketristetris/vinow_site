@@ -9,8 +9,9 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
-  background-color: var(--vinow-ivory);
-  color: var(--vinow-espresso);
+  background-color: var(--bg-obsidian);
+  color: var(--ink-primary);
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -20,7 +21,7 @@ body {
   font-weight: 400;
   line-height: 1.6;
   background-color: transparent;
-  color: var(--vinow-espresso);
+  color: var(--ink-primary);
   overflow-x: hidden;
 }
 
@@ -30,27 +31,27 @@ body {
 }
 
 ::selection {
-  background: var(--vinow-mist);
-  color: var(--vinow-espresso);
+  background: rgba(129, 216, 208, 0.28);
+  color: var(--ink-primary);
 }
 
-/* Custom thin luxury scrollbar */
+/* Custom thin obsidian & Tiffany scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--vinow-ivory);
+  background: var(--bg-obsidian);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(129, 113, 104, 0.45);
+  background: rgba(129, 216, 208, 0.3);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--vinow-mocha);
+  background: rgba(129, 216, 208, 0.58);
 }
 
 img {
@@ -88,61 +89,98 @@ section[id] {
   padding-inline: var(--container-pad);
 }
 
-/* Section numbering eyebrow (mirrors VINOW Brandbook page headers) */
+/* Section numbering eyebrow */
 .section-kicker {
   display: inline-flex;
   align-items: center;
   gap: 0.9rem;
   font-family: var(--font-body);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 400;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: var(--vinow-mocha);
+  color: var(--tiffany);
 }
 
 .section-kicker::before {
   content: '';
   display: inline-block;
-  width: 36px;
+  width: 34px;
   height: 1px;
-  background: currentColor;
-  opacity: 0.65;
-}
-
-.section-kicker--light {
-  color: var(--vinow-bronze-light);
+  background: linear-gradient(90deg, var(--tiffany) 0%, rgba(215, 185, 130, 0.55) 100%);
 }
 
 .section-title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2rem, 4.1vw, 3.35rem);
+  font-size: clamp(2rem, 4vw, 3.3rem);
   line-height: 1.16;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
+  color: var(--ink-primary);
 }
 
 .section-lead {
   font-family: var(--font-body);
   font-weight: 300;
-  font-size: clamp(0.95rem, 1.15vw, 1.05rem);
-  line-height: 1.75;
+  font-size: clamp(0.94rem, 1.12vw, 1.03rem);
+  line-height: 1.8;
   max-width: 48ch;
+  color: var(--ink-secondary);
 }
 
-/* Signature horizontal hairline from VINOW guideline */
+/* Whisper-thin animated brushed-gold hairline divider */
 .brand-rule {
+  position: relative;
   width: 100%;
   height: 1px;
-  background: var(--hairline-dark);
+  background: linear-gradient(
+    90deg,
+    rgba(215, 185, 130, 0.06) 0%,
+    rgba(215, 185, 130, 0.38) 32%,
+    rgba(245, 230, 200, 0.62) 50%,
+    rgba(129, 216, 208, 0.28) 72%,
+    rgba(215, 185, 130, 0.06) 100%
+  );
+  background-size: 220% 100%;
+  animation: goldRuleSweep 11s ease-in-out infinite alternate;
 }
 
-.brand-rule--light {
-  background: var(--hairline-light);
+/* Full-bleed section seam with ultra-thin gold metallic filament */
+.section-seam {
+  position: relative;
 }
 
-/* Buttons — Laconic Architectural Style */
+.section-seam::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(215, 185, 130, 0.22) 25%,
+    rgba(245, 230, 200, 0.52) 50%,
+    rgba(129, 216, 208, 0.24) 75%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: goldRuleSweep 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes goldRuleSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Buttons — Laconic Haute Joaillerie Style */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -150,9 +188,9 @@ section[id] {
   gap: 0.65rem;
   padding: 0.95rem 2rem;
   font-family: var(--font-body);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.21em;
   text-transform: uppercase;
   border: 1px solid transparent;
   transition:
@@ -168,66 +206,49 @@ section[id] {
   transform: translateY(1px);
 }
 
-.btn--primary-light {
-  background: var(--vinow-ivory);
-  color: var(--vinow-espresso);
-  border-color: var(--vinow-ivory);
+/* Iconic Tiffany Blue primary CTA */
+.btn--tiffany {
+  background: var(--tiffany);
+  color: var(--ink-on-tiffany);
+  border-color: var(--tiffany);
 }
 
-.btn--primary-light:hover {
-  background: var(--vinow-mist);
-  border-color: var(--vinow-mist);
+.btn--tiffany:hover {
+  background: var(--tiffany-bright);
+  border-color: var(--tiffany-bright);
+  box-shadow: var(--shadow-tiffany);
 }
 
-.btn--ghost-light {
+/* Delicate 1px Champagne-Gold Hairline Ghost CTA */
+.btn--gold-outline {
+  background: rgba(215, 185, 130, 0.03);
+  color: var(--ink-primary);
+  border-color: var(--gold-hairline);
+}
+
+.btn--gold-outline:hover {
+  border-color: var(--gold-champagne);
+  color: var(--gold-pale);
+  background: rgba(215, 185, 130, 0.09);
+}
+
+/* Subtle Obsidian Ghost CTA */
+.btn--ghost {
   background: transparent;
-  color: var(--vinow-ivory);
-  border-color: rgba(243, 237, 232, 0.36);
+  color: var(--ink-primary);
+  border-color: var(--hairline-strong);
 }
 
-.btn--ghost-light:hover {
-  border-color: var(--vinow-bronze-light);
-  color: var(--vinow-bronze-light);
-  background: rgba(209, 169, 129, 0.08);
-}
-
-.btn--primary-dark {
-  background: var(--vinow-espresso);
-  color: var(--vinow-ivory);
-  border-color: var(--vinow-espresso);
-}
-
-.btn--primary-dark:hover {
-  background: #463c36;
-  border-color: #463c36;
-}
-
-.btn--ghost-dark {
-  background: transparent;
-  color: var(--vinow-espresso);
-  border-color: var(--hairline-dark-strong);
-}
-
-.btn--ghost-dark:hover {
-  border-color: var(--vinow-espresso);
-  background: rgba(48, 41, 37, 0.05);
-}
-
-.btn--gold {
-  background: var(--gradient-gold-bronze);
-  color: var(--vinow-paper);
-  border-color: transparent;
-}
-
-.btn--gold:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 10px 28px -12px rgba(176, 128, 84, 0.6);
+.btn--ghost:hover {
+  border-color: var(--tiffany);
+  color: var(--tiffany);
+  background: rgba(129, 216, 208, 0.06);
 }
 
 /* Scroll reveal utility */
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(22px);
   transition:
     opacity var(--dur-slow) var(--ease-luxury),
     transform var(--dur-slow) var(--ease-luxury);
@@ -236,16 +257,6 @@ section[id] {
 .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-/* Subtle animations */
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
 }
 
 @keyframes scrollPulse {

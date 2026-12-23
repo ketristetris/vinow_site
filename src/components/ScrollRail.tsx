@@ -4,25 +4,26 @@ import './ScrollRail.css';
 interface ScrollRailProps {
   activeSection: SectionId;
   scrollProgress: number;
+  hidden?: boolean;
 }
 
 const SLIDES: { id: SectionId; num: string; label: string }[] = [
   { id: 'hero', num: '01', label: 'Старт' },
-  { id: 'collection', num: '02', label: 'Изделия' },
+  { id: 'catalog', num: '02', label: 'Каталог' },
   { id: 'map', num: '03', label: 'Карта' },
   { id: 'contacts', num: '04', label: 'Контакты' },
 ];
 
-export function ScrollRail({ activeSection, scrollProgress }: ScrollRailProps) {
+export function ScrollRail({ activeSection, scrollProgress, hidden = false }: ScrollRailProps) {
   const activeIndex = SLIDES.findIndex((s) => s.id === activeSection);
 
   return (
     <aside
-      className="scroll-rail scroll-rail--dark"
+      className={`scroll-rail ${hidden ? 'scroll-rail--hidden' : ''}`}
       aria-label="Навигация по разделам"
     >
       <div className="scroll-rail__counter">
-        <span>{SLIDES[Math.max(0, activeIndex)].num}</span>
+        <span className="scroll-rail__current">{SLIDES[Math.max(0, activeIndex)].num}</span>
         <span className="scroll-rail__slash">/</span>
         <span className="scroll-rail__total">04</span>
       </div>

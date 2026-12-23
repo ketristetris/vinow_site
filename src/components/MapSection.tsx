@@ -1,38 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Check, Clock, Copy, ExternalLink, MapPin, Navigation, TrainFront } from 'lucide-react';
 import { BOUTIQUE_INFO } from '../data/products';
+import { DynamicBoutiqueMap } from './DynamicBoutiqueMap';
 import './MapSection.css';
-
-type MapProvider = 'osm' | 'yandex';
 
 export function MapSection() {
   const [copied, setCopied] = useState(false);
-  const [shouldLoadMap, setShouldLoadMap] = useState(false);
-  const [provider, setProvider] = useState<MapProvider>('osm');
-  const sectionRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || !('IntersectionObserver' in window)) {
-      setShouldLoadMap(true);
-      return;
-    }
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setShouldLoadMap(true);
-          obs.disconnect();
-        }
-      },
-      { rootMargin: '420px 0px' },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
 
   const handleCopyAddress = async () => {
+    const fullText = `${BOUTIQUE_INFO.salonName}, ${BOUTIQUE_INFO.complex}, ${BOUTIQUE_INFO.addressFull}`;
     try {
-      await navigator.clipboard.writeText(BOUTIQUE_INFO.addressFull);
+      await navigator.clipboard.writeText(fullText);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2400);
     } catch {
@@ -42,19 +20,17 @@ export function MapSection() {
   };
 
   const { lat, lon } = BOUTIQUE_INFO.coordinates;
-  const osmEmbedSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${(lon - 0.0085).toFixed(5)}%2C${(lat - 0.0045).toFixed(5)}%2C${(lon + 0.0085).toFixed(5)}%2C${(lat + 0.0045).toFixed(5)}&layer=mapnik&marker=${lat}%2C${lon}`;
-  const yandexWidgetSrc = `https://yandex.ru/map-widget/v1/?ll=${lon}%2C${lat}&z=16&pt=${lon}%2C${lat}%2Cpm2brm`;
 
   return (
-    <section id="map" ref={sectionRef} className="map-section">
+    <section id="map" className="map-section section-seam">
       <div className="container">
         <header className="map-section__header reveal">
           <div className="map-section__header-left">
             <span className="section-kicker">03 / Карта</span>
-            <h2 className="section-title">Ждём вас в бутике</h2>
+            <h2 className="section-title">Ждём вас в салоне</h2>
           </div>
           <p className="section-lead map-section__lead">
-            Уютное пространство VINOW в ЖК «Мосфильмовский» — приходите примерить
+            {BOUTIQUE_INFO.salonName} в {BOUTIQUE_INFO.complex} — приходите примерить
             коллекцию лично и подобрать идеальный подарок.
           </p>
         </header>
@@ -65,7 +41,7 @@ export function MapSection() {
           {/* Left Architectural Info Card */}
           <div className="map-card">
             <div className="map-card__group">
-              <span className="map-card__label">Адрес бутика</span>
+              <span className="map-card__label">{BOUTIQUE_INFO.salonName}</span>
               <p className="map-card__address">{BOUTIQUE_INFO.addressFull}</p>
               <span className="map-card__sub">{BOUTIQUE_INFO.complex}</span>
             </div>
@@ -94,7 +70,7 @@ export function MapSection() {
               <div className="map-card__row">
                 <MapPin size={17} strokeWidth={1.35} className="map-card__icon" />
                 <div>
-                  <span className="map-card__row-title">Удобный подъезд и парковка</span>
+                  <span className="map-card__row-title">Удобный подъезд и парковка ТЦ</span>
                   <span className="map-card__row-sub">
                     Координаты: {lat.toFixed(6)}, {lon.toFixed(6)}
                   </span>
@@ -107,16 +83,16 @@ export function MapSection() {
                 href={BOUTIQUE_INFO.yandexMapsRouteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn--primary-dark map-card__btn-main"
+                className="btn btn--tiffany map-card__btn-main"
               >
                 <Navigation size={14} strokeWidth={1.5} />
-                <span>Построить маршрут</span>
+                <span>Маршрут в Яндекс Картах</span>
               </a>
 
               <div className="map-card__secondary-row">
                 <button
                   type="button"
-                  className="btn btn--ghost-dark map-card__btn-sub"
+                  className="btn btn--gold-outline map-card__btn-sub"
                   onClick={handleCopyAddress}
                 >
                   {copied ? (
@@ -133,65 +109,39 @@ export function MapSection() {
                 </button>
 
                 <a
-                  href={BOUTIQUE_INFO.twoGisUrl}
+                  href={BOUTIQUE_INFO.yandexMapsOpenUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn--ghost-dark map-card__btn-sub"
+                  className="btn btn--gold-outline map-card__btn-sub"
                 >
-                  <span>2ГИС</span>
+                  <span>Яндекс</span>
                   <ExternalLink size={13} strokeWidth={1.4} />
                 </a>
               </div>
             </div>
           </div>
 
-          {/* Right Framed Interactive Map */}
+          {/* Right Ad-Free Interactive Dark Map (supports Yandex JS API 3.0 key + instant free interactive mode) */}
           <div className="map-stage">
             <div className="map-stage__offset" aria-hidden="true" />
+            <div className="map-stage__tiffany-tick" aria-hidden="true" />
             <div className="map-stage__frame">
-              {shouldLoadMap && (
-                <iframe
-                  key={provider}
-                  title="Карта расположения бутика VINOW JEWELRY — Москва, ул. Мосфильмовская, 88 к. 2, стр. 4"
-                  src={provider === 'osm' ? osmEmbedSrc : yandexWidgetSrc}
-                  className={`map-stage__iframe ${provider === 'osm' ? 'map-stage__iframe--toned' : ''}`}
-                  allowFullScreen
-                />
-              )}
+              <DynamicBoutiqueMap />
 
               <div className="map-stage__pill">
                 <span className="map-stage__dot" />
-                <span>VINOW · Мосфильмовская, 88 к. 2, стр. 4</span>
+                <span>ROBERTO BRAVO · просп. Вернадского, 6</span>
               </div>
 
-              <div className="map-stage__controls">
-                <div className="map-stage__switch" role="group" aria-label="Слой карты">
-                  <button
-                    type="button"
-                    className={`map-stage__switch-btn ${provider === 'osm' ? 'is-active' : ''}`}
-                    onClick={() => setProvider('osm')}
-                  >
-                    Схема
-                  </button>
-                  <button
-                    type="button"
-                    className={`map-stage__switch-btn ${provider === 'yandex' ? 'is-active' : ''}`}
-                    onClick={() => setProvider('yandex')}
-                  >
-                    Яндекс
-                  </button>
-                </div>
-
-                <a
-                  href={BOUTIQUE_INFO.yandexMapsOpenUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="map-stage__open-link"
-                >
-                  <span>Открыть карту</span>
-                  <ExternalLink size={12} strokeWidth={1.5} />
-                </a>
-              </div>
+              <a
+                href={BOUTIQUE_INFO.yandexMapsOpenUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="map-stage__open-link"
+              >
+                <span>Открыть в Яндекс Картах</span>
+                <ExternalLink size={12} strokeWidth={1.5} />
+              </a>
             </div>
           </div>
         </div>

@@ -1,7 +1,9 @@
 .map-section {
   position: relative;
-  background: transparent;
-  color: var(--vinow-espresso);
+  background:
+    radial-gradient(ellipse 50% 48% at 78% 30%, rgba(16, 48, 49, 0.34) 0%, transparent 72%),
+    #0a0e10;
+  color: var(--ink-primary);
   padding-block: clamp(5rem, 9vw, 8.5rem);
 }
 
@@ -19,13 +21,12 @@
 }
 
 .map-section__lead {
-  color: rgba(48, 41, 37, 0.76);
+  color: var(--ink-secondary);
   justify-self: end;
 }
 
 .map-section__rule {
   margin-block: clamp(2rem, 4vw, 3rem) clamp(2rem, 4vw, 3.25rem);
-  background: rgba(48, 41, 37, 0.18);
 }
 
 .map-section__grid {
@@ -35,12 +36,12 @@
   align-items: stretch;
 }
 
-/* White Architectural Boutique Card */
+/* Smoked Obsidian Velvet Boutique Card */
 .map-card {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(48, 41, 37, 0.12);
+  background: rgba(15, 21, 24, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(215, 185, 130, 0.24);
   padding: clamp(1.75rem, 3vw, 2.65rem);
   display: flex;
   flex-direction: column;
@@ -56,10 +57,10 @@
 }
 
 .map-card__label {
-  font-size: 0.68rem;
-  letter-spacing: 0.24em;
+  font-size: 0.66rem;
+  letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--vinow-bronze-deep);
+  color: var(--tiffany);
 }
 
 .map-card__address {
@@ -67,12 +68,12 @@
   font-size: clamp(1.25rem, 1.8vw, 1.55rem);
   line-height: 1.35;
   letter-spacing: 0.04em;
-  color: var(--vinow-espresso);
+  color: var(--ink-primary);
 }
 
 .map-card__sub {
   font-size: 0.84rem;
-  color: var(--vinow-mocha);
+  color: var(--ink-muted);
 }
 
 .map-card__rows {
@@ -88,7 +89,7 @@
 }
 
 .map-card__icon {
-  color: var(--vinow-bronze-deep);
+  color: var(--tiffany);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -97,14 +98,14 @@
   display: block;
   font-size: 0.9rem;
   font-weight: 500;
-  color: var(--vinow-espresso);
+  color: var(--ink-primary);
 }
 
 .map-card__row-sub {
   display: block;
   margin-top: 0.18rem;
   font-size: 0.78rem;
-  color: var(--vinow-mocha);
+  color: var(--ink-secondary);
   line-height: 1.5;
 }
 
@@ -127,7 +128,7 @@
 
 .map-card__btn-sub {
   padding-inline: 1rem;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   letter-spacing: 0.15em;
 }
 
@@ -140,7 +141,18 @@
 .map-stage__offset {
   position: absolute;
   inset: 12px -12px -12px 12px;
-  border: 1px solid rgba(48, 41, 37, 0.24);
+  border: 1px solid rgba(215, 185, 130, 0.3);
+  pointer-events: none;
+}
+
+.map-stage__tiffany-tick {
+  position: absolute;
+  bottom: -12px;
+  right: -12px;
+  width: 34px;
+  height: 34px;
+  border-bottom: 1.5px solid var(--tiffany);
+  border-right: 1.5px solid var(--tiffany);
   pointer-events: none;
 }
 
@@ -148,45 +160,266 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 490px;
+  min-height: 510px;
   overflow: hidden;
-  border: 1px solid rgba(48, 41, 37, 0.18);
-  background:
-    linear-gradient(90deg, rgba(129, 113, 104, 0.08) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(rgba(129, 113, 104, 0.08) 1px, transparent 1px) 0 0 / 32px 32px,
-    var(--vinow-ivory);
+  border: 1px solid rgba(215, 185, 130, 0.24);
+  background: #080b0c;
   box-shadow: var(--shadow-editorial);
 }
 
-.map-stage__iframe {
+/* Interactive Ad-Free Dark Map Canvas */
+.bmap {
+  position: relative;
   width: 100%;
   height: 100%;
-  min-height: 490px;
-  border: 0;
-  display: block;
+  min-height: 510px;
+  background: #080b0c;
 }
 
-.map-stage__iframe--toned {
-  filter: saturate(0.72) sepia(0.16) contrast(0.98);
-  transition: filter var(--dur-med) var(--ease-luxury);
+.bmap__canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 510px;
+  background: #090e10;
+  z-index: 1;
 }
 
-.map-stage__frame:hover .map-stage__iframe--toned {
-  filter: saturate(0.92) sepia(0.06) contrast(1);
+/* Luxury obsidian-emerald nocturne palette for OpenStreetMap tiles (zero ads, crisp streets) */
+.bmap__canvas .leaflet-tile-pane {
+  filter: invert(0.93) hue-rotate(174deg) saturate(0.45) brightness(0.82) contrast(1.08);
+}
+
+.bmap__controls {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.bmap__ctrl-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 11, 12, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(215, 185, 130, 0.28);
+  color: var(--ink-primary);
+  transition:
+    border-color var(--dur-fast) var(--ease-soft),
+    color var(--dur-fast) var(--ease-soft),
+    background-color var(--dur-fast) var(--ease-soft);
+}
+
+.bmap__ctrl-btn:hover {
+  border-color: var(--tiffany);
+  color: var(--tiffany);
+  background: rgba(14, 22, 24, 0.96);
+}
+
+.bmap__attrib {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.85rem;
+  z-index: 450;
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(162, 175, 179, 0.45);
+  pointer-events: none;
+}
+
+/* Custom ROBERTO BRAVO Clickable Marker on the Map */
+.bmap-pin-wrap {
+  background: transparent !important;
+  border: none !important;
+}
+
+.bmap-ymaps-anchor {
+  position: relative;
+  transform: translate(-50%, -88%);
+}
+
+.bmap-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bmap-pin__link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bmap-pin__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.18rem;
+  padding: 0.6rem 0.9rem;
+  min-width: 196px;
+  background: rgba(8, 11, 12, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(215, 185, 130, 0.42);
+  border-left: 2.5px solid var(--tiffany);
+  box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.92);
+  transition:
+    border-color var(--dur-fast) var(--ease-soft),
+    transform var(--dur-fast) var(--ease-luxury);
+}
+
+.bmap-pin__link:hover .bmap-pin__card {
+  border-color: var(--tiffany);
+  transform: translateY(-2px);
+}
+
+.bmap-pin__eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.54rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--tiffany);
+  white-space: nowrap;
+}
+
+.bmap-pin__title {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.bmap-pin__cta {
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-champagne);
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-soft);
+}
+
+.bmap-pin__link:hover .bmap-pin__cta {
+  color: var(--tiffany);
+}
+
+.bmap-pin__marker {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bmap-pin__pulse {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 1px solid rgba(129, 216, 208, 0.55);
+  background: rgba(129, 216, 208, 0.12);
+  animation: mapPinPulse 2.6s var(--ease-luxury) infinite;
+}
+
+.bmap-pin__ring {
+  position: relative;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #080b0c;
+  border: 1.5px solid var(--gold-champagne);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px rgba(129, 216, 208, 0.42);
+}
+
+.bmap-pin__diamond {
+  width: 8px;
+  height: 8px;
+  background: var(--tiffany);
+  transform: rotate(45deg);
+}
+
+/* Metro «Университет» subtle reference badge */
+.bmap-metro-wrap {
+  background: transparent !important;
+  border: none !important;
+}
+
+.bmap-metro {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.55rem 0.22rem 0.26rem;
+  background: rgba(8, 11, 12, 0.88);
+  border: 1px solid rgba(215, 185, 130, 0.28);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.bmap-metro__badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(214, 72, 72, 0.24);
+  border: 1px solid #e05a5a;
+  color: #f3f1ec;
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bmap-metro__label {
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-secondary);
+}
+
+@keyframes mapPinPulse {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
 }
 
 .map-stage__pill {
   position: absolute;
   top: 1rem;
-  left: 3.4rem;
-  z-index: 3;
+  left: 1rem;
+  z-index: 450;
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
   padding: 0.55rem 1rem;
-  background: rgba(48, 41, 37, 0.9);
+  background: rgba(8, 11, 12, 0.9);
   backdrop-filter: blur(8px);
-  color: var(--vinow-ivory);
+  border: 1px solid rgba(215, 185, 130, 0.28);
+  color: var(--ink-primary);
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   pointer-events: none;
@@ -196,70 +429,37 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--vinow-gold-light);
-  box-shadow: 0 0 0 4px rgba(241, 231, 133, 0.24);
-}
-
-.map-stage__controls {
-  position: absolute;
-  left: 1rem;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  pointer-events: none;
-}
-
-.map-stage__switch {
-  pointer-events: auto;
-  display: inline-flex;
-  background: rgba(250, 247, 244, 0.95);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(48, 41, 37, 0.22);
-}
-
-.map-stage__switch-btn {
-  padding: 0.45rem 0.85rem;
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--vinow-mocha);
-  transition:
-    background-color var(--dur-fast) var(--ease-soft),
-    color var(--dur-fast) var(--ease-soft);
-}
-
-.map-stage__switch-btn.is-active {
-  background: var(--vinow-espresso);
-  color: var(--vinow-ivory);
+  background: var(--tiffany);
+  box-shadow: 0 0 0 4px rgba(129, 216, 208, 0.26);
 }
 
 .map-stage__open-link {
-  pointer-events: auto;
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 450;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.48rem 0.9rem;
-  background: rgba(250, 247, 244, 0.95);
+  padding: 0.55rem 1rem;
+  background: rgba(10, 14, 16, 0.94);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(48, 41, 37, 0.22);
-  color: var(--vinow-espresso);
-  font-size: 0.66rem;
+  border: 1px solid var(--gold-hairline);
+  color: var(--ink-primary);
+  font-size: 0.65rem;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   transition:
     background-color var(--dur-fast) var(--ease-soft),
+    border-color var(--dur-fast) var(--ease-soft),
     color var(--dur-fast) var(--ease-soft);
 }
 
 .map-stage__open-link:hover {
-  background: var(--vinow-espresso);
-  color: var(--vinow-ivory);
+  background: var(--tiffany);
+  border-color: var(--tiffany);
+  color: #071112;
 }
 
 @media (max-width: 1024px) {
@@ -278,11 +478,13 @@
 
   .map-stage,
   .map-stage__frame,
-  .map-stage__iframe {
+  .bmap,
+  .bmap__canvas {
     min-height: 410px;
   }
 
-  .map-stage__offset {
+  .map-stage__offset,
+  .map-stage__tiffany-tick {
     display: none;
   }
 }

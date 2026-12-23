@@ -2,8 +2,8 @@
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: rgba(36, 31, 28, 0.56);
-  backdrop-filter: blur(5px);
+  background: rgba(4, 7, 8, 0.72);
+  backdrop-filter: blur(6px);
   display: flex;
   justify-content: flex-end;
   animation: modalFade 200ms var(--ease-soft);
@@ -12,11 +12,11 @@
 .saved-drawer__panel {
   width: min(420px, 100%);
   height: 100%;
-  background: var(--vinow-paper);
-  color: var(--vinow-espresso);
+  background: var(--bg-card);
+  color: var(--ink-primary);
   display: flex;
   flex-direction: column;
-  border-left: 1px solid var(--hairline-dark);
+  border-left: 1px solid var(--gold-hairline);
   animation: drawerSlide 320ms var(--ease-luxury);
 }
 
@@ -34,15 +34,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 1.5rem 1.75rem;
-  border-bottom: 1px solid var(--hairline-dark);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .saved-drawer__eyebrow {
   display: block;
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--vinow-mocha);
+  color: var(--tiffany);
   margin-bottom: 0.25rem;
 }
 
@@ -52,22 +52,28 @@
   font-size: 1.35rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  color: var(--ink-primary);
 }
 
 .saved-drawer__close {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid var(--hairline-dark);
+  border: 1px solid var(--gold-hairline);
+  color: var(--ink-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);
+  transition:
+    background-color var(--dur-fast) var(--ease-soft),
+    border-color var(--dur-fast) var(--ease-soft),
+    color var(--dur-fast) var(--ease-soft);
 }
 
 .saved-drawer__close:hover {
-  background: var(--vinow-espresso);
-  color: var(--vinow-ivory);
+  background: var(--tiffany);
+  border-color: var(--tiffany);
+  color: #071112;
 }
 
 .saved-drawer__list {
@@ -85,13 +91,13 @@
   flex-direction: column;
   gap: 0.75rem;
   text-align: center;
-  color: var(--vinow-mocha);
+  color: var(--ink-secondary);
   font-size: 0.88rem;
   line-height: 1.7;
 }
 
 .saved-drawer__empty p {
-  color: var(--vinow-espresso);
+  color: var(--ink-primary);
   font-family: var(--font-display);
   font-size: 1.05rem;
   letter-spacing: 0.05em;
@@ -103,14 +109,14 @@
   align-items: center;
   gap: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid var(--hairline-dark);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .saved-drawer__thumb-btn {
   width: 64px;
   aspect-ratio: 3 / 4;
   overflow: hidden;
-  border: 1px solid var(--hairline-dark);
+  border: 1px solid var(--gold-hairline-soft);
 }
 
 .saved-drawer__thumb {
@@ -130,28 +136,32 @@
   font-family: var(--font-display);
   font-size: 0.96rem;
   letter-spacing: 0.05em;
-  color: var(--vinow-espresso);
+  color: var(--ink-primary);
+}
+
+.saved-drawer__item-name:hover {
+  color: var(--tiffany);
 }
 
 .saved-drawer__item-meta {
   font-size: 0.72rem;
-  color: var(--vinow-mocha);
+  color: var(--ink-muted);
 }
 
 .saved-drawer__remove {
-  color: var(--vinow-mocha);
+  color: var(--ink-muted);
   padding: 0.4rem;
   transition: color var(--dur-fast) var(--ease-soft);
 }
 
 .saved-drawer__remove:hover {
-  color: var(--vinow-espresso);
+  color: var(--tiffany);
 }
 
 .saved-drawer__footer {
   padding: 1.25rem 1.75rem 1.75rem;
-  border-top: 1px solid var(--hairline-dark);
-  background: var(--vinow-ivory);
+  border-top: 1px solid var(--hairline);
+  background: var(--bg-noir);
 }
 
 .saved-drawer__cta {

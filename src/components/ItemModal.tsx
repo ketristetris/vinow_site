@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Heart, Sparkles, X } from 'lucide-react';
-import { JewelryItem } from '../data/products';
+import { BOUTIQUE_INFO, JewelryItem } from '../data/products';
 import './ItemModal.css';
 
 interface ItemModalProps {
@@ -22,6 +22,12 @@ export function ItemModal({
   onToggleSave,
   onInquire,
 }: ItemModalProps) {
+  const [showModel, setShowModel] = useState(false);
+
+  useEffect(() => {
+    setShowModel(false);
+  }, [item?.id]);
+
   useEffect(() => {
     if (!item) return;
 
@@ -43,6 +49,8 @@ export function ItemModal({
 
   if (!item) return null;
 
+  const activeImg = showModel && item.modelImage ? item.modelImage : item.image;
+
   return (
     <div
       className="item-modal"
@@ -62,7 +70,34 @@ export function ItemModal({
         </button>
 
         <div className="item-modal__media">
-          <img src={item.image} alt={item.name} className="item-modal__img" />
+          <img
+            src={activeImg}
+            alt={item.name}
+            className={`item-modal__img ${showModel && item.modelImage ? 'item-modal__img--model' : ''}`}
+          />
+
+          {item.modelImage && (
+            <div className="item-modal__views" role="tablist" aria-label="Ракурс изделия">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!showModel}
+                className={`item-modal__view-btn ${!showModel ? 'is-active' : ''}`}
+                onClick={() => setShowModel(false)}
+              >
+                Изделие
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={showModel}
+                className={`item-modal__view-btn ${showModel ? 'is-active' : ''}`}
+                onClick={() => setShowModel(true)}
+              >
+                На модели
+              </button>
+            </div>
+          )}
 
           <div className="item-modal__nav">
             <button
@@ -86,7 +121,9 @@ export function ItemModal({
 
         <div className="item-modal__body">
           <div className="item-modal__meta-top">
-            <span className="item-modal__cat">{item.categoryLabel}</span>
+            <span className="item-modal__cat">
+              {item.collection} · {item.categoryLabel}
+            </span>
             <span className="item-modal__article">Арт. {item.article}</span>
           </div>
 
@@ -100,23 +137,23 @@ export function ItemModal({
 
           <dl className="item-modal__specs">
             <div className="item-modal__spec-row">
+              <dt>Вставки</dt>
+              <dd>{item.stone}</dd>
+            </div>
+            <div className="item-modal__spec-row">
               <dt>Металл</dt>
               <dd>{item.metal}</dd>
             </div>
             <div className="item-modal__spec-row">
-              <dt>Обработка</dt>
+              <dt>Детали</dt>
               <dd>{item.finish}</dd>
-            </div>
-            <div className="item-modal__spec-row">
-              <dt>Комплектация</dt>
-              <dd>Фирменная упаковка VINOW</dd>
             </div>
           </dl>
 
           <div className="item-modal__actions">
             <button
               type="button"
-              className="btn btn--primary-dark item-modal__cta"
+              className="btn btn--tiffany item-modal__cta"
               onClick={() => onInquire(item)}
             >
               <Sparkles size={14} strokeWidth={1.5} />
@@ -125,7 +162,7 @@ export function ItemModal({
 
             <button
               type="button"
-              className={`btn btn--ghost-dark item-modal__fav ${isSaved ? 'is-saved' : ''}`}
+              className={`btn btn--gold-outline item-modal__fav ${isSaved ? 'is-saved' : ''}`}
               onClick={() => onToggleSave(item.id)}
               aria-pressed={isSaved}
             >
@@ -135,7 +172,8 @@ export function ItemModal({
           </div>
 
           <p className="item-modal__note">
-            Примерка доступна ежедневно в бутике на ул. Мосфильмовская, 88 к. 2, стр. 4.
+            Примерка доступна ежедневно: {BOUTIQUE_INFO.salonName}, {BOUTIQUE_INFO.complex},{' '}
+            {BOUTIQUE_INFO.addressFull}.
           </p>
         </div>
       </div>

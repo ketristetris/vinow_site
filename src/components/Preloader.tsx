@@ -42,7 +42,6 @@ export function Preloader({ durationMs = 1500 }: PreloaderProps) {
       aria-label="Загрузка VINOW JEWELRY"
     >
       <div className="preloader__stage">
-        {/* Circular orbit track & bronze progress arc */}
         <svg
           className="preloader__rings"
           viewBox="0 0 220 220"
@@ -52,45 +51,42 @@ export function Preloader({ durationMs = 1500 }: PreloaderProps) {
         >
           <defs>
             <linearGradient id={arcGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#D1A981" />
-              <stop offset="52%" stopColor="#B08054" />
-              <stop offset="100%" stopColor="#8D582B" />
+              <stop offset="0%" stopColor="#81D8D0" />
+              <stop offset="42%" stopColor="#E6CE9E" />
+              <stop offset="76%" stopColor="#F7EAD0" />
+              <stop offset="100%" stopColor="#A6854C" />
             </linearGradient>
           </defs>
 
-          {/* Subtle outer orbit guide */}
           <circle
             cx="110"
             cy="110"
             r="84"
-            stroke="rgba(48, 41, 37, 0.13)"
-            strokeWidth="1"
+            stroke="rgba(129, 216, 208, 0.16)"
+            strokeWidth="0.9"
           />
 
-          {/* Faint inner architectural halo */}
           <circle
             cx="110"
             cy="110"
             r="68"
-            stroke="rgba(176, 128, 84, 0.22)"
-            strokeWidth="0.75"
-            strokeDasharray="2 5"
+            stroke="rgba(215, 185, 130, 0.24)"
+            strokeWidth="0.7"
+            strokeDasharray="2 6"
           />
 
-          {/* Animated circular path drawn behind the orbiting butterfly */}
           <circle
             cx="110"
             cy="110"
             r="84"
             stroke={`url(#${arcGradId})`}
-            strokeWidth="1.5"
+            strokeWidth="1.35"
             strokeLinecap="round"
             className="preloader__arc"
             transform="rotate(-90 110 110)"
           />
         </svg>
 
-        {/* Orbiting VINOW butterfly flying around the circular track */}
         <div className="preloader__orbit" aria-hidden="true">
           <div className="preloader__butterfly-wrap">
             <svg
@@ -101,12 +97,11 @@ export function Preloader({ durationMs = 1500 }: PreloaderProps) {
             >
               <defs>
                 <linearGradient id={wingGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#DFBC98" />
-                  <stop offset="50%" stopColor="#B08054" />
-                  <stop offset="100%" stopColor="#7A4C25" />
+                  <stop offset="0%" stopColor="#F7EAD0" />
+                  <stop offset="48%" stopColor="#D7B982" />
+                  <stop offset="100%" stopColor="#9C7B45" />
                 </linearGradient>
               </defs>
-              {/* Graceful paired butterfly wings matching VINOW brand motif */}
               <g className="preloader__wing-left">
                 <path
                   d="M31 29 C26 14, 13 6, 4 12 C0 15, 2 24, 12 28 C18 30.5, 25 30.5, 31 29 Z"
@@ -129,17 +124,14 @@ export function Preloader({ durationMs = 1500 }: PreloaderProps) {
                   opacity="0.82"
                 />
               </g>
-              {/* Tiny 4-point sparkle accent */}
               <path
                 d="M32 16 C32.5 21, 33.4 22.5, 36 23.5 C33.4 24.5, 32.5 26, 32 30 C31.5 26, 30.6 24.5, 28 23.5 C30.6 22.5, 31.5 21, 32 16 Z"
-                fill="#302925"
-                opacity="0.72"
+                fill="#81D8D0"
               />
             </svg>
           </div>
         </div>
 
-        {/* Centered brand signature */}
         <div className="preloader__center">
           <span className="preloader__wordmark">VINOW</span>
           <span className="preloader__sub">JEWELRY</span>

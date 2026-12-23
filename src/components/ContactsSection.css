@@ -1,23 +1,10 @@
 .contacts {
   position: relative;
-  background-color: #ffffff;
-  color: var(--vinow-espresso);
+  background-color: #080b0c;
+  color: var(--ink-primary);
   padding-top: clamp(5rem, 9vw, 8.5rem);
   padding-bottom: clamp(2.5rem, 4vw, 3.5rem);
-}
-
-.contacts__pattern {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(420px, 40vw);
-  color: var(--vinow-bronze-mid);
-  opacity: 0.06;
-  pointer-events: none;
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent 0%, black 42%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 42%);
 }
 
 .contacts__container {
@@ -32,11 +19,17 @@
 }
 
 .contacts__title {
-  color: var(--vinow-espresso);
+  color: var(--ink-primary);
 }
 
-.contacts__rule {
-  margin-block: clamp(2rem, 4vw, 3rem) clamp(2.5rem, 5vw, 3.75rem);
+/* Subtle translucent black veil between the upper & lower gold rules for effortless legibility */
+.contacts__band {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  background: rgba(0, 0, 0, 0.46);
+}
+
+.contacts__band-inner {
+  padding: clamp(2.5rem, 5vw, 3.75rem) clamp(1.5rem, 3.5vw, 2.75rem);
 }
 
 .contacts__grid {
@@ -61,10 +54,10 @@
 
 .contacts__label {
   display: block;
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--vinow-bronze-deep);
+  color: var(--tiffany);
 }
 
 .contacts__phone {
@@ -72,13 +65,51 @@
   font-size: clamp(1.9rem, 3.6vw, 3rem);
   letter-spacing: 0.08em;
   line-height: 1.15;
-  color: var(--vinow-espresso);
+  color: var(--ink-primary);
   transition: color var(--dur-fast) var(--ease-soft);
   width: fit-content;
 }
 
 .contacts__phone:hover {
-  color: var(--vinow-bronze-deep);
+  color: var(--tiffany);
+}
+
+.contacts__email {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  transition: color var(--dur-fast) var(--ease-soft);
+}
+
+.contacts__email svg {
+  color: var(--tiffany);
+}
+
+.contacts__email:hover {
+  color: var(--tiffany);
+}
+
+.contacts__map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: fit-content;
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tiffany);
+  transition: color var(--dur-fast) var(--ease-soft);
+}
+
+.contacts__map-link:hover {
+  color: var(--gold-pale);
 }
 
 .contacts__details {
@@ -86,8 +117,8 @@
   flex-direction: column;
   gap: 1.5rem;
   padding-block: 1.75rem;
-  border-top: 1px solid var(--hairline-dark);
-  border-bottom: 1px solid var(--hairline-dark);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .contacts__detail-row {
@@ -99,13 +130,13 @@
 .contacts__value {
   font-size: 0.98rem;
   font-weight: 400;
-  color: var(--vinow-espresso);
+  color: var(--ink-primary);
 }
 
 .contacts__sub {
   font-size: 0.82rem;
-  font-weight: 400;
-  color: var(--vinow-mocha);
+  font-weight: 300;
+  color: var(--ink-secondary);
 }
 
 .contacts__messengers {
@@ -120,11 +151,11 @@
   align-items: center;
   gap: 0.55rem;
   padding: 0.62rem 1.15rem;
-  border: 1px solid var(--hairline-dark-strong);
-  font-size: 0.74rem;
-  letter-spacing: 0.16em;
+  border: 1px solid var(--gold-hairline);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--vinow-espresso);
+  color: var(--ink-primary);
   transition:
     border-color var(--dur-fast) var(--ease-soft),
     background-color var(--dur-fast) var(--ease-soft),
@@ -132,25 +163,27 @@
 }
 
 .contacts__messenger-link:hover {
-  border-color: var(--vinow-espresso);
-  background: var(--vinow-espresso);
-  color: var(--vinow-ivory);
+  border-color: var(--tiffany);
+  background: var(--tiffany);
+  color: var(--ink-on-tiffany);
 }
 
 .contacts__quote {
   font-weight: 300;
-  font-size: 0.92rem;
-  line-height: 1.8;
-  color: var(--vinow-mocha);
+  font-size: 0.91rem;
+  line-height: 1.85;
+  color: var(--ink-secondary);
   max-width: 46ch;
 }
 
 /* Concierge Form Card */
 .contacts__form-card {
-  background: var(--vinow-paper);
-  border: 1px solid rgba(48, 41, 37, 0.12);
+  background: rgba(18, 25, 28, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(215, 185, 130, 0.24);
   padding: clamp(1.85rem, 3.5vw, 3rem);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-editorial);
 }
 
 .contacts__form {
@@ -171,14 +204,14 @@
   font-size: 1.45rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--vinow-espresso);
+  color: var(--ink-primary);
 }
 
 .contacts__form-sub {
   font-size: 0.85rem;
   font-weight: 300;
   line-height: 1.65;
-  color: var(--vinow-mocha);
+  color: var(--ink-secondary);
 }
 
 .contacts__field {
@@ -188,31 +221,31 @@
 }
 
 .contacts__field-label {
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--vinow-mocha);
+  color: var(--tiffany-muted);
 }
 
 .contacts__input {
   width: 100%;
   background: transparent;
   border: none;
-  border-bottom: 1px solid rgba(48, 41, 37, 0.26);
+  border-bottom: 1px solid rgba(243, 241, 236, 0.2);
   padding: 0.65rem 0;
   font-size: 0.94rem;
-  font-weight: 400;
-  color: var(--vinow-espresso);
+  font-weight: 300;
+  color: var(--ink-primary);
   outline: none;
   transition: border-color var(--dur-fast) var(--ease-soft);
 }
 
 .contacts__input::placeholder {
-  color: rgba(129, 113, 104, 0.55);
+  color: rgba(162, 175, 179, 0.44);
 }
 
 .contacts__input:focus {
-  border-bottom-color: var(--vinow-espresso);
+  border-bottom-color: var(--tiffany);
 }
 
 .contacts__textarea {
@@ -236,7 +269,7 @@
 }
 
 .contacts__success-icon {
-  color: var(--vinow-bronze-deep);
+  color: var(--tiffany);
 }
 
 .contacts__success-title {
@@ -245,31 +278,31 @@
   font-size: 1.65rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--vinow-espresso);
+  color: var(--ink-primary);
 }
 
 .contacts__success-text {
   font-size: 0.92rem;
   font-weight: 300;
   line-height: 1.75;
-  color: var(--vinow-mocha);
+  color: var(--ink-secondary);
 }
 
 .contacts__success-text strong {
   font-weight: 500;
-  color: var(--vinow-espresso);
+  color: var(--ink-primary);
 }
 
 .contacts__success-note {
   font-size: 0.82rem;
-  color: var(--vinow-bronze-deep);
+  color: var(--gold-champagne);
   padding-left: 0.9rem;
-  border-left: 1px solid var(--vinow-bronze-mid);
+  border-left: 1px solid var(--tiffany);
 }
 
 /* Footer */
 .contacts__footer {
-  margin-top: clamp(4rem, 7vw, 6.25rem);
+  margin-top: 0;
 }
 
 .contacts__footer-inner {
@@ -281,9 +314,21 @@
   gap: 1.5rem;
 }
 
-.contacts__footer-logo {
-  height: 34px;
-  width: auto;
+.contacts__footer-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.24em;
+  color: var(--ink-primary);
+}
+
+.contacts__footer-sub {
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  letter-spacing: 0.34em;
+  color: var(--tiffany);
 }
 
 .contacts__footer-copy {
@@ -291,34 +336,38 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.65rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--vinow-mocha);
+  color: var(--ink-muted);
 }
 
 .contacts__footer-dot {
-  opacity: 0.45;
+  color: var(--tiffany-muted);
 }
 
 .contacts__top-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.7rem;
-  letter-spacing: 0.22em;
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--vinow-espresso);
+  color: var(--ink-secondary);
   padding: 0.45rem 0;
   transition: color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft);
 }
 
 .contacts__top-btn:hover {
-  color: var(--vinow-bronze-deep);
+  color: var(--tiffany);
   transform: translateY(-2px);
 }
 
 @media (max-width: 960px) {
+  .contacts__band-inner {
+    padding: clamp(1.75rem, 4vw, 2.5rem) clamp(1rem, 3.5vw, 1.75rem);
+  }
+
   .contacts__grid {
     grid-template-columns: 1fr;
     gap: 2.75rem;

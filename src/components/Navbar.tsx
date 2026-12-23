@@ -4,7 +4,7 @@ import { BOUTIQUE_INFO } from '../data/products';
 import { VinowLogo } from './BrandMarks';
 import './Navbar.css';
 
-export type SectionId = 'hero' | 'collection' | 'map' | 'contacts';
+export type SectionId = 'hero' | 'catalog' | 'map' | 'contacts';
 
 interface NavbarProps {
   activeSection: SectionId;
@@ -15,7 +15,7 @@ interface NavbarProps {
 
 const NAV_ITEMS: { id: SectionId; label: string }[] = [
   { id: 'hero', label: 'Главная' },
-  { id: 'collection', label: 'Изделия' },
+  { id: 'catalog', label: 'Каталог' },
   { id: 'map', label: 'Карта' },
   { id: 'contacts', label: 'Контакты' },
 ];
@@ -23,21 +23,15 @@ const NAV_ITEMS: { id: SectionId; label: string }[] = [
 export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isLightBar = scrolled;
-
   const handleNavClick = () => {
     setMobileOpen(false);
   };
 
   return (
-    <header className={`navbar ${isLightBar ? 'navbar--scrolled' : 'navbar--hero'}`}>
+    <header className={`navbar ${scrolled ? 'navbar--scrolled' : 'navbar--hero'}`}>
       <div className="container navbar__inner">
         <a href="#hero" className="navbar__brand" aria-label="VINOW JEWELRY — на главную">
-          <VinowLogo
-            layout="horizontal"
-            tone="espresso"
-            className="navbar__logo"
-          />
+          <VinowLogo layout="horizontal" tone="ivory" className="navbar__logo" />
         </a>
 
         <nav className="navbar__nav" aria-label="Основная навигация">
@@ -54,7 +48,7 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
 
         <div className="navbar__actions">
           <a href={BOUTIQUE_INFO.phoneHref} className="navbar__phone">
-            <Phone size={14} strokeWidth={1.4} />
+            <Phone size={14} strokeWidth={1.35} className="navbar__phone-icon" />
             <span>{BOUTIQUE_INFO.phoneDisplay}</span>
           </a>
 
@@ -66,7 +60,7 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
             title="Избранное"
           >
             <Heart
-              size={16}
+              size={15}
               strokeWidth={1.4}
               fill={savedCount > 0 ? 'currentColor' : 'none'}
             />
