@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, Heart, RotateCcw } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Heart,
+  RotateCcw,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import {
   ASSAY_FILTERS,
   AssayFilterId,
@@ -238,8 +246,23 @@ export function CatalogSection({
   const [selectedAssays, setSelectedAssays] = useState<AssayFilterId[]>([]);
   const [sortMode, setSortMode] = useState<SortMode>('popular');
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const barRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileFiltersOpen(false);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [mobileFiltersOpen]);
 
   useEffect(() => {
     if (!openDropdown) return;
@@ -264,13 +287,15 @@ export function CatalogSection({
   const toggleInList = <T,>(list: T[], value: T): T[] =>
     list.includes(value) ? list.filter((x) => x !== value) : [...list, value];
 
-  const hasActiveFilters =
-    selectedBrands.length > 0 ||
-    selectedCollections.length > 0 ||
-    selectedCategories.length > 0 ||
-    selectedStones.length > 0 ||
-    selectedMetals.length > 0 ||
-    selectedAssays.length > 0;
+  const activeFilterCount =
+    selectedBrands.length +
+    selectedCollections.length +
+    selectedCategories.length +
+    selectedStones.length +
+    selectedMetals.length +
+    selectedAssays.length;
+
+  const hasActiveFilters = activeFilterCount > 0;
 
   const resetFilters = () => {
     setSelectedBrands([]);
@@ -348,6 +373,27 @@ export function CatalogSection({
       {/* Dark Brandbook Sticky Filter & Sort Bar */}
       <div ref={barRef} className="rb-bar">
         <div className="rb-bar__inner">
+          {/* Mobile Compact Trigger Row */}
+          <div className="rb-bar__mobile-row">
+            <button
+              type="button"
+              className={`rb-bar__filter-btn ${activeFilterCount > 0 ? 'has-value' : ''}`}
+              onClick={() => setMobileFiltersOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={mobileFiltersOpen}
+            >
+              <SlidersHorizontal size={15} strokeWidth={1.65} aria-hidden="true" />
+              <span>Фильтры</span>
+              {activeFilterCount > 0 && (
+                <span className="rb-dd__badge">{activeFilterCount}</span>
+              )}
+            </button>
+
+            <div className="rb-bar__count">
+              Подобрано товаров <strong>{filteredItems.length}</strong>
+            </div>
+          </div>
+
           <div className="rb-bar__filters">
             {/* 1. БРЕНД */}
             <div className="rb-dd">
@@ -650,11 +696,220 @@ export function CatalogSection({
             )}
           </div>
 
-          <div className="rb-bar__count">
+          <div className="rb-bar__count rb-bar__count--desktop">
             Подобрано товаров <strong>{filteredItems.length}</strong>
           </div>
         </div>
       </div>
+
+      {/* Mobile Filter Popup */}
+      {mobileFiltersOpen && (
+        <div
+          className="rb-filter-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Фильтры каталога"
+        >
+          <div
+            className="rb-filter-modal__backdrop"
+            onClick={() => setMobileFiltersOpen(false)}
+          />
+          <div className="rb-filter-dialog">
+            <div className="rb-filter-dialog__head">
+              <div className="rb-filter-dialog__head-meta">
+                <h3 className="rb-filter-dialog__title">Фильтры</h3>
+                <span className="rb-filter-dialog__count">
+                  Подобрано товаров: <strong>{filteredItems.length}</strong>
+                </span>
+              </div>
+              <button
+                type="button"
+                className="rb-filter-dialog__close"
+                onClick={() => setMobileFiltersOpen(false)}
+                aria-label="Закрыть фильтры"
+              >
+                <X size={20} strokeWidth={1.55} />
+              </button>
+            </div>
+
+            <div className="rb-filter-dialog__body">
+              {/* 1. БРЕНД */}
+              <div className="rb-filter-group">
+                <span className="rb-filter-group__label">Бренд</span>
+                <div className="rb-filter-group__options">
+                  {BRANDS.map((brand) => {
+                    const active = selectedBrands.includes(brand);
+                    return (
+                      <button
+                        key={brand}
+                        type="button"
+                        aria-pressed={active}
+                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                        onClick={() => setSelectedBrands((prev) => toggleInList(prev, brand))}
+                      >
+                        <span>{brand}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 2. КОЛЛЕКЦИИ */}
+              <div className="rb-filter-group">
+                <span className="rb-filter-group__label">Коллекции</span>
+                <div className="rb-filter-group__options">
+                  {FILTER_COLLECTIONS.map((col) => {
+                    const active = selectedCollections.includes(col.id);
+                    return (
+                      <button
+                        key={col.id}
+                        type="button"
+                        aria-pressed={active}
+                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                        onClick={() =>
+                          setSelectedCollections((prev) => toggleInList(prev, col.id))
+                        }
+                      >
+                        <span>{col.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 3. КАТЕГОРИЯ */}
+              <div className="rb-filter-group">
+                <span className="rb-filter-group__label">Категория</span>
+                <div className="rb-filter-group__options">
+                  {CATEGORIES.map((cat) => {
+                    const active = selectedCategories.includes(cat.id);
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        aria-pressed={active}
+                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                        onClick={() =>
+                          setSelectedCategories((prev) => toggleInList(prev, cat.id))
+                        }
+                      >
+                        <CategoryLineIcon category={cat.id} />
+                        <span>{cat.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 4. КАМЕНЬ */}
+              <div className="rb-filter-group">
+                <span className="rb-filter-group__label">Камень</span>
+                <div className="rb-filter-group__options">
+                  {STONE_FILTERS.map((stone) => {
+                    const active = selectedStones.includes(stone.id);
+                    return (
+                      <button
+                        key={stone.id}
+                        type="button"
+                        aria-pressed={active}
+                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                        onClick={() => setSelectedStones((prev) => toggleInList(prev, stone.id))}
+                      >
+                        <StoneSwatch stone={stone.id} />
+                        <span>{stone.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 5. МЕТАЛЛ */}
+              <div className="rb-filter-group">
+                <span className="rb-filter-group__label">Металл</span>
+                <div className="rb-filter-group__options">
+                  {METAL_FILTERS.map((metal) => {
+                    const active = selectedMetals.includes(metal.id);
+                    return (
+                      <button
+                        key={metal.id}
+                        type="button"
+                        aria-pressed={active}
+                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                        onClick={() => setSelectedMetals((prev) => toggleInList(prev, metal.id))}
+                      >
+                        <MetalSwatch metal={metal.id} />
+                        <span>{metal.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 6. ПРОБА */}
+              <div className="rb-filter-group">
+                <span className="rb-filter-group__label">Проба</span>
+                <div className="rb-filter-group__options">
+                  {ASSAY_FILTERS.map((assay) => {
+                    const active = selectedAssays.includes(assay.id);
+                    return (
+                      <button
+                        key={assay.id}
+                        type="button"
+                        aria-pressed={active}
+                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                        onClick={() => setSelectedAssays((prev) => toggleInList(prev, assay.id))}
+                      >
+                        <span>{assay.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* УПОРЯДОЧИТЬ */}
+              <div className="rb-filter-group">
+                <span className="rb-filter-group__label">Упорядочить</span>
+                <div className="rb-filter-group__options">
+                  {(['popular', 'name-asc', 'article'] as SortMode[]).map((mode) => {
+                    const active = sortMode === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        aria-pressed={active}
+                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                        onClick={() => setSortMode(mode)}
+                      >
+                        <span>{sortLabels[mode]}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="rb-filter-dialog__foot">
+              {(hasActiveFilters || sortMode !== 'popular') && (
+                <button
+                  type="button"
+                  className="rb-filter-dialog__reset"
+                  onClick={resetFilters}
+                >
+                  <RotateCcw size={14} strokeWidth={1.6} />
+                  <span>Сбросить</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn btn--primary rb-filter-dialog__apply"
+                onClick={() => setMobileFiltersOpen(false)}
+              >
+                Применить
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Light Gallery 4-Column Square Grid */}
       <div className="rb-catalog__stage">
@@ -730,7 +985,7 @@ export function CatalogSection({
         )}
       </div>
 
-      {/* Calm Dark Editorial "Загрузить ещё" Button */}
+      {/* Calm Dark Editorial "Показать ещё" Button */}
       {!hasActiveFilters && remainingCount > 0 && (
         <div className="rb-load-more-wrap">
           <button
@@ -738,8 +993,7 @@ export function CatalogSection({
             className="rb-load-more"
             onClick={() => setVisibleCount(filteredItems.length)}
           >
-            <span>Загрузить ещё</span>
-            <span className="rb-load-more__count">+{remainingCount}</span>
+            <span>Показать ещё</span>
           </button>
         </div>
       )}

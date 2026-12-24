@@ -408,6 +408,19 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
+    gap: 1.2rem;
+  }
+
+  .contacts__footer-copy {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0.45rem;
+  }
+
+  .contacts__footer-dot {
+    display: none;
   }
 }
 
