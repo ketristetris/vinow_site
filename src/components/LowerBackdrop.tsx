@@ -29,25 +29,25 @@ const FRAGMENT_SHADER = `
     vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
 
     // Base dark tones per theme (Espresso vs Midnight Ice)
-    vec3 espressoDeep = vec3(0.082, 0.067, 0.059); // #15110f
-    vec3 espressoWarm = vec3(0.125, 0.104, 0.090); // #201a17
-    vec3 espressoMist = vec3(0.105, 0.102, 0.095); // subtle warm olive-ice hint
+    vec3 espressoDeep = vec3(0.080, 0.065, 0.057); // #14100e
+    vec3 espressoWarm = vec3(0.118, 0.098, 0.084); // #1e1915
+    vec3 espressoMist = vec3(0.100, 0.096, 0.088);
 
-    vec3 iceDeep      = vec3(0.035, 0.055, 0.067); // #090e11
-    vec3 iceLift      = vec3(0.067, 0.114, 0.137); // #111d23
-    vec3 iceMist      = vec3(0.055, 0.092, 0.110);
+    vec3 iceDeep      = vec3(0.031, 0.051, 0.063); // #080d10
+    vec3 iceLift      = vec3(0.075, 0.132, 0.160); // #132229 luminous mineral ice behind glass
+    vec3 iceMist      = vec3(0.062, 0.110, 0.134);
 
     vec3 baseDeep = mix(espressoDeep, iceDeep, u_theme);
     vec3 baseLift = mix(espressoWarm, iceLift, u_theme);
     vec3 baseMist = mix(espressoMist, iceMist, u_theme);
 
-    // Very broad, calm, continuous tonal sweep across the viewport (no harsh spots)
-    float diagLift = exp(-dot(p - vec2(0.32 * aspect, 0.24), p - vec2(0.32 * aspect, 0.24)) * 0.72);
-    float sideMist = exp(-dot(p - vec2(-0.34 * aspect, -0.22), p - vec2(-0.34 * aspect, -0.22)) * 0.85);
+    // Broad, calm, continuous tonal sweep (positioned so Midnight Ice glass card refracts soft light)
+    float diagLift = exp(-dot(p - vec2(-0.22 * aspect, 0.12), p - vec2(-0.22 * aspect, 0.12)) * 0.78);
+    float sideMist = exp(-dot(p - vec2(0.32 * aspect, -0.18), p - vec2(0.32 * aspect, -0.18)) * 0.85);
 
     vec3 col = baseDeep;
-    col = mix(col, baseLift, diagLift * 0.78);
-    col = mix(col, baseMist, sideMist * 0.36);
+    col = mix(col, baseLift, diagLift * mix(0.68, 0.88, u_theme));
+    col = mix(col, baseMist, sideMist * mix(0.34, 0.48, u_theme));
 
     // Triangular PDF dither (+/- 1 LSB in 8-bit) to completely eliminate dark gradient banding
     float n1 = ign(gl_FragCoord.xy);
