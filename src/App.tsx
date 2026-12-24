@@ -4,6 +4,7 @@ import { Preloader } from './components/Preloader';
 import { Navbar, SectionId } from './components/Navbar';
 import { HeroSlide } from './components/HeroSlide';
 import { CatalogSection } from './components/CatalogSection';
+import { LowerBackdrop } from './components/LowerBackdrop';
 import { MapSection } from './components/MapSection';
 import { ContactsSection } from './components/ContactsSection';
 
@@ -182,12 +183,16 @@ export default function App() {
           onInquireBoutique={handleInquireBoutique}
         />
 
-        <MapSection />
+        <div className="lower-stage">
+          <LowerBackdrop />
 
-        <ContactsSection
-          prefilledInquiry={prefilledInquiry}
-          onClearInquiry={() => setPrefilledInquiry('')}
-        />
+          <MapSection />
+
+          <ContactsSection
+            prefilledInquiry={prefilledInquiry}
+            onClearInquiry={() => setPrefilledInquiry('')}
+          />
+        </div>
       </main>
 
       <Suspense fallback={null}>

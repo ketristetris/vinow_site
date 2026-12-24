@@ -1,7 +1,8 @@
-/* ROBERTO BRAVO — Dark Nocturne Map Section with Subtle Ambient Gradient */
+/* ROBERTO BRAVO — Dark Nocturne Map Section over Unified Lower Stage */
 .map-section {
   position: relative;
-  background: var(--bg-grad-map);
+  z-index: 1;
+  background: transparent;
   color: var(--ink-primary);
   padding-block: clamp(4.75rem, 8.5vw, 7.5rem);
 }

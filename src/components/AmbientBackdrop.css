@@ -4,7 +4,7 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: var(--bg-grad-contacts);
+  background: transparent;
 }
 
 .ambient-backdrop__canvas {

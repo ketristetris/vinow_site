@@ -1,7 +1,8 @@
-/* ROBERTO BRAVO — Dark Contacts Layout with Theme-Matched WebGL Silk Shader */
+/* ROBERTO BRAVO — Dark Contacts Layout over Unified Lower Stage with Silk Filament Shader */
 .contacts {
   position: relative;
-  background: var(--bg-grad-contacts);
+  z-index: 1;
+  background: transparent;
   color: var(--ink-primary);
   padding-top: clamp(4.75rem, 8.5vw, 7.5rem);
   padding-bottom: clamp(2.5rem, 4vw, 3.5rem);

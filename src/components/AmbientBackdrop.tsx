@@ -9,10 +9,10 @@ const VERTEX_SHADER = `
 `;
 
 /**
- * Scoped GLSL Ambient Silk & Filament Shader adapted dynamically
- * for both Roberto Bravo themes:
- *   u_theme = 0.0 -> Deep Warm Espresso (PANTONE 7533 CP + PANTONE 5845 CP + PANTONE P 8-9 C)
- *   u_theme = 1.0 -> Deep Midnight Mineral Ice (PANTONE 552 CP near-black + ice-silver filaments)
+ * Transparent WebGL Silk Filament Overlay for the Contacts section.
+ * Draws ONLY the luminous animated silk ribbons (premultiplied alpha) directly
+ * over the unified dithered lower-stage backdrop so there is zero rectangular seam
+ * and zero background banding.
  */
 const FRAGMENT_SHADER = `
   precision highp float;
@@ -22,63 +22,28 @@ const FRAGMENT_SHADER = `
   uniform vec2 u_mouse;
   uniform float u_theme;
 
-  float hash21(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    float a = hash21(i);
-    float b = hash21(i + vec2(1.0, 0.0));
-    float c = hash21(i + vec2(0.0, 1.0));
-    float d = hash21(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  float ign(vec2 p) {
+    return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
   }
 
   void main() {
-    vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+    vec2 uv = gl_FragCoord.xy / max(u_resolution, vec2(1.0));
     float aspect = u_resolution.x / max(u_resolution.y, 1.0);
     vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
 
     float t = u_time * 0.14;
     vec2 m = (u_mouse - 0.5) * 0.14;
 
-    // 1. Base ground color per theme
-    vec3 espressoBase = vec3(0.090, 0.075, 0.067); // #171311
-    vec3 iceBase      = vec3(0.039, 0.063, 0.075); // #0a1013
-    vec3 col = mix(espressoBase, iceBase, u_theme);
-
-    // 2. Soft moving jewel nebula auras
-    vec2 auraPos1 = vec2(-0.30 * aspect + sin(t * 0.7) * 0.14, 0.15 + cos(t * 0.5) * 0.1) + m * 0.35;
-    vec2 auraPos2 = vec2(0.35 * aspect + cos(t * 0.6) * 0.12, -0.20 + sin(t * 0.55) * 0.09) - m * 0.25;
-
-    float aura1 = exp(-dot(p - auraPos1, p - auraPos1) * 1.85);
-    float aura2 = exp(-dot(p - auraPos2, p - auraPos2) * 2.4);
-
-    vec3 auraCol1 = mix(vec3(0.24, 0.21, 0.17), vec3(0.09, 0.20, 0.25), u_theme);
-    vec3 auraCol2 = mix(vec3(0.34, 0.38, 0.40), vec3(0.32, 0.45, 0.51), u_theme);
-
-    col += auraCol1 * aura1 * 0.38;
-    col += auraCol2 * aura2 * 0.12;
-
-    float silk = noise(p * 3.2 + vec2(t * 0.25, -t * 0.18));
-    vec3 silkTint = mix(vec3(0.018, 0.015, 0.012), vec3(0.012, 0.020, 0.024), u_theme);
-    col += silkTint * (silk - 0.5);
-
-    // 3. Two animated procedural luxury silk filaments
+    // Two animated procedural luxury silk filaments
     float y1 = -0.30 + 0.14 * sin(p.x * 1.45 + t * 0.85) + 0.05 * cos(p.x * 2.8 - t * 0.55) + m.y * 0.3;
     float d1 = abs(p.y - y1);
-    float core1 = exp(-d1 * 480.0);
-    float halo1 = exp(-d1 * 50.0) * 0.105;
+    float core1 = exp(-d1 * 460.0);
+    float halo1 = exp(-d1 * 48.0) * 0.11;
 
     float y2 = 0.28 + 0.13 * cos(p.x * 1.2 - t * 0.72 + 0.9) + 0.04 * sin(p.x * 3.0 + t * 0.5) - m.y * 0.24;
     float d2 = abs(p.y - y2);
-    float core2 = exp(-d2 * 540.0) * 0.68;
-    float halo2 = exp(-d2 * 60.0) * 0.085;
+    float core2 = exp(-d2 * 520.0) * 0.70;
+    float halo2 = exp(-d2 * 56.0) * 0.09;
 
     float specWave1 = 0.5 + 0.5 * sin(p.x * 3.4 - u_time * 0.5 + m.x * 4.5);
     float specWave2 = 0.5 + 0.5 * cos(p.x * 2.9 + u_time * 0.38 - m.x * 3.8);
@@ -87,22 +52,27 @@ const FRAGMENT_SHADER = `
 
     // Espresso theme filaments: PANTONE 5845 CP (#969074) -> PANTONE P 8-9 C (#F3EDE8)
     // Midnight Ice theme filaments: Soft mineral blue -> PANTONE 552 CP (#D6E4E9) pearl highlight
-    vec3 filLow  = mix(vec3(0.50, 0.45, 0.35), vec3(0.42, 0.56, 0.63), u_theme);
-    vec3 filMid  = mix(vec3(0.76, 0.72, 0.62), vec3(0.75, 0.85, 0.89), u_theme);
-    vec3 filSpec = mix(vec3(0.96, 0.93, 0.91), vec3(0.93, 0.97, 0.99), u_theme);
+    vec3 filLow  = mix(vec3(0.54, 0.49, 0.39), vec3(0.42, 0.58, 0.66), u_theme);
+    vec3 filMid  = mix(vec3(0.80, 0.76, 0.66), vec3(0.76, 0.86, 0.90), u_theme);
+    vec3 filSpec = mix(vec3(0.97, 0.94, 0.92), vec3(0.94, 0.98, 1.00), u_theme);
 
-    vec3 tone1 = mix(filLow, filMid, specWave1) + filSpec * glint1 * 0.65;
-    vec3 tone2 = mix(filLow, filMid, specWave2) + filSpec * glint2 * 0.55;
+    vec3 tone1 = clamp(mix(filLow, filMid, specWave1) + filSpec * glint1 * 0.62, 0.0, 1.0);
+    vec3 tone2 = clamp(mix(filLow, filMid, specWave2) + filSpec * glint2 * 0.54, 0.0, 1.0);
 
-    float edgeMask = smoothstep(0.95 * aspect, 0.12 * aspect, abs(p.x));
+    float hMask = smoothstep(0.98 * aspect, 0.12 * aspect, abs(p.x));
+    float vMask = smoothstep(0.0, 0.16, uv.y) * smoothstep(1.0, 0.84, uv.y);
 
-    col += tone1 * (core1 * 0.64 + halo1 * (0.45 + 0.55 * specWave1)) * (0.45 + 0.55 * edgeMask);
-    col += tone2 * (core2 * 0.52 + halo2 * (0.4 + 0.6 * specWave2)) * (0.35 + 0.65 * edgeMask);
+    float w1 = (core1 * 0.72 + halo1 * (0.45 + 0.55 * specWave1)) * (0.42 + 0.58 * hMask) * vMask;
+    float w2 = (core2 * 0.58 + halo2 * (0.40 + 0.60 * specWave2)) * (0.34 + 0.66 * hMask) * vMask;
 
-    float vig = smoothstep(1.38, 0.22, length(p * vec2(0.8, 1.05)));
-    col *= mix(0.72, 1.0, vig);
+    float alpha = clamp(w1 + w2, 0.0, 1.0);
+    vec3 premulColor = clamp(tone1 * w1 + tone2 * w2, 0.0, alpha);
 
-    gl_FragColor = vec4(col, 1.0);
+    // Subtle dither on the soft filament glow halo to prevent faint banding
+    float d = (ign(gl_FragCoord.xy) - 0.5) / 255.0;
+    premulColor = clamp(premulColor + d * step(0.004, alpha), 0.0, alpha);
+
+    gl_FragColor = vec4(premulColor, alpha);
   }
 `;
 
@@ -128,8 +98,11 @@ export function AmbientBackdrop() {
     if (!wrap || !canvas) return;
 
     const gl = canvas.getContext('webgl', {
-      alpha: false,
+      alpha: true,
+      premultipliedAlpha: true,
       antialias: true,
+      depth: false,
+      stencil: false,
       powerPreference: 'low-power',
     });
     if (!gl) return;
@@ -165,6 +138,7 @@ export function AmbientBackdrop() {
     gl.useProgram(program);
     gl.enableVertexAttribArray(posLoc);
     gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+    gl.clearColor(0, 0, 0, 0);
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -215,6 +189,7 @@ export function AmbientBackdrop() {
       currentMouse.y += (targetMouse.y - currentMouse.y) * 0.035;
 
       const elapsed = prefersReduced ? 4.2 : (now - start) / 1000;
+      gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(resLoc, width, height);
       gl.uniform1f(timeLoc, elapsed);
       gl.uniform2f(mouseLoc, currentMouse.x, currentMouse.y);
