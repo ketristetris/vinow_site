@@ -29,7 +29,7 @@
   align-items: stretch;
 }
 
-/* Dark Espresso Boutique Card — defined purely by tonal contrast & shadow (zero sharp border) */
+/* Dark Espresso Boutique Card — defined purely by clean tonal contrast (zero sharp border or banded shadow) */
 .map-card {
   background-color: var(--bg-card);
   padding: clamp(1.85rem, 3vw, 2.65rem);
@@ -37,7 +37,6 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 1.65rem;
-  box-shadow: var(--shadow-editorial);
 }
 
 .map-card__group {
@@ -125,7 +124,7 @@
   gap: 0.42rem;
 }
 
-/* Dark Interactive Map Frame — clean shadow, zero wireframe outline */
+/* Dark Interactive Map Frame — crisp edge, zero wireframe outline or banded shadow */
 .map-stage {
   position: relative;
   min-height: 500px;
@@ -138,7 +137,6 @@
   min-height: 500px;
   overflow: hidden;
   background-color: var(--bg-ground);
-  box-shadow: var(--shadow-editorial);
 }
 
 .bmap {
