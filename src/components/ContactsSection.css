@@ -178,12 +178,13 @@
   max-width: 48ch;
 }
 
-/* Right Column: Concierge Form Card (translucent surface over shader, zero sharp border or banded shadow) */
+/* Right Column: Concierge Form Card (translucent surface over shader, zero sharp border) */
 .contacts__form-card {
   background-color: var(--bg-card-translucent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   padding: clamp(2rem, 3.5vw, 3rem);
+  box-shadow: var(--shadow-editorial);
   display: flex;
   flex-direction: column;
   justify-content: center;
