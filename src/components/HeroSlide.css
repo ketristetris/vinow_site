@@ -1,0 +1,115 @@
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 640px;
+  background-color: var(--bg-ground);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.hero__video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background-color: var(--bg-ground);
+}
+
+/* Soft cinematic gradient adapting to active theme ground */
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.36) 0%,
+    rgba(0, 0, 0, 0.08) 38%,
+    rgba(0, 0, 0, 0.46) 72%,
+    var(--bg-ground) 100%
+  );
+  pointer-events: none;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 2;
+  padding-bottom: clamp(3.5rem, 8vh, 6rem);
+  padding-top: calc(var(--header-height) + 2rem);
+}
+
+.hero__box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.15rem;
+}
+
+.hero__brand {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.8rem, 6.4vw, 5.4rem);
+  line-height: 1.05;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rb-cream);
+  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.42);
+}
+
+.hero__subtitle {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(0.9rem, 1.2vw, 1.08rem);
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: rgba(243, 237, 232, 0.88);
+  max-width: 52ch;
+}
+
+.hero__actions {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.hero__cta-primary {
+  height: 54px;
+  padding: 0 2.25rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.15em;
+}
+
+.hero__cta-secondary {
+  height: 54px;
+  padding: 0 2.1rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.15em;
+  background-color: var(--bg-btn-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ink-primary);
+}
+
+.hero__cta-secondary:hover {
+  background-color: var(--bg-btn-surface-hover);
+  color: #ffffff;
+}
+
+@media (max-width: 600px) {
+  .hero__actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .hero__cta-primary,
+  .hero__cta-secondary {
+    width: 100%;
+  }
+}

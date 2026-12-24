@@ -1,0 +1,743 @@
+/* ROBERTO BRAVO — Dark Filter Bar + Crisp Light Square Jewelry Gallery */
+.rb-catalog {
+  position: relative;
+  background-color: var(--bg-ground);
+  color: var(--ink-primary);
+}
+
+/* Dark Sticky Filter & Sort Sub-Bar */
+.rb-bar {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 40;
+  background-color: var(--bg-bar);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 2px solid var(--edge-whisper);
+}
+
+.rb-bar__inner {
+  min-height: 64px;
+  padding-inline: clamp(1.25rem, 2.5vw, 2.25rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.rb-bar__filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem clamp(1.15rem, 2.1vw, 1.9rem);
+}
+
+.rb-bar__divider {
+  width: 2px;
+  height: 18px;
+  background-color: var(--edge-soft);
+  margin-inline: 0.15rem;
+}
+
+.rb-bar__count {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.rb-bar__count strong {
+  color: var(--rb-ice);
+  font-weight: 600;
+  margin-left: 0.28rem;
+}
+
+.rb-bar__reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 32px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rb-cream);
+  padding: 0 0.85rem;
+  background-color: var(--bg-btn-surface);
+  transition:
+    background-color var(--dur-fast) var(--ease-soft),
+    color var(--dur-fast) var(--ease-soft);
+}
+
+.rb-bar__reset:hover {
+  background-color: var(--rb-cream);
+  color: var(--rb-espresso);
+}
+
+/* Dropdown Triggers & Dark Brandbook Popovers */
+.rb-dd {
+  position: relative;
+}
+
+.rb-dd__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-block: 0.65rem;
+  font-family: var(--font-body);
+  font-size: 0.73rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  transition: color var(--dur-fast) var(--ease-soft);
+}
+
+.rb-dd__trigger:hover,
+.rb-dd__trigger.is-open,
+.rb-dd__trigger.has-value {
+  color: var(--rb-cream);
+}
+
+.rb-dd__trigger.has-value {
+  color: var(--rb-ice);
+}
+
+.rb-dd__chevron {
+  opacity: 0.7;
+  transition: transform var(--dur-fast) var(--ease-luxury);
+}
+
+.rb-dd__trigger.is-open .rb-dd__chevron {
+  transform: rotate(180deg);
+  color: var(--rb-olive);
+}
+
+.rb-dd__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--rb-ice);
+}
+
+.rb-dd__badge {
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  background-color: var(--rb-cream);
+  color: var(--rb-espresso);
+  font-size: 0.62rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0;
+}
+
+.rb-dd__menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  min-width: 232px;
+  padding: 0.65rem;
+  background-color: var(--bg-card);
+  box-shadow: var(--shadow-editorial);
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  z-index: 50;
+  animation: rbMenuIn 180ms var(--ease-luxury);
+}
+
+.rb-dd__menu--wide {
+  min-width: 264px;
+}
+
+@keyframes rbMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rb-dd__option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  text-align: left;
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--ink-secondary);
+  transition:
+    background-color var(--dur-fast) var(--ease-soft),
+    color var(--dur-fast) var(--ease-soft);
+}
+
+.rb-dd__option:hover {
+  background-color: rgba(243, 237, 232, 0.06);
+  color: var(--rb-cream);
+}
+
+.rb-dd__option.is-selected {
+  color: var(--rb-cream);
+  font-weight: 500;
+}
+
+.rb-dd__check {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  border: 2px solid var(--edge-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color var(--dur-fast) var(--ease-soft),
+    border-color var(--dur-fast) var(--ease-soft);
+}
+
+.rb-dd__option.is-selected .rb-dd__check {
+  background-color: var(--rb-cream);
+  border-color: var(--rb-cream);
+  color: var(--rb-espresso);
+}
+
+.rb-cat-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--rb-olive);
+}
+
+.rb-metal-swatch {
+  width: 15px;
+  height: 15px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.rb-metal-swatch--white-gold {
+  background: linear-gradient(135deg, #f4f6f7 0%, #ccd3d8 50%, #98a2a8 100%);
+}
+
+.rb-metal-swatch--rose-gold {
+  background: linear-gradient(135deg, #f1cfc4 0%, #d49d8c 52%, #a66c5c 100%);
+}
+
+.rb-metal-swatch--yellow-gold {
+  background: linear-gradient(135deg, #f6e4b8 0%, #d5b46e 52%, #a3803c 100%);
+}
+
+.rb-metal-swatch--silver {
+  background: linear-gradient(135deg, #eef1f3 0%, #bfc7cc 52%, #858f96 100%);
+}
+
+.rb-stone-swatch {
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.rb-stone-swatch--blue {
+  background: linear-gradient(135deg, #d6e4e9 0%, #6ba3b8 55%, #2f6478 100%);
+}
+
+.rb-stone-swatch--white {
+  background: linear-gradient(135deg, #ffffff 0%, #e8ecef 55%, #c5ced3 100%);
+}
+
+.rb-stone-swatch--none {
+  background: transparent;
+  border: 1.5px solid var(--ink-muted);
+}
+
+/* Light Studio Gallery Grid (soft warm 2px gaps — never sharp hairlines) */
+.rb-catalog__stage {
+  background-color: var(--surface-white);
+}
+
+.rb-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  width: 100%;
+  background-color: var(--border-light);
+  gap: 2px;
+}
+
+/* Editorial Video Tiles:
+   - Espresso (default): compact 2x1 horizontal tiles integrated inside the 4-column grid
+   - Midnight Ice: wide low-profile cinematic dividers spanning all 4 columns between rows */
+.rb-video-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  background-color: var(--bg-ground);
+}
+
+.rb-video-tile--right {
+  grid-column: 3 / 5;
+  grid-row: 1;
+}
+
+.rb-video-tile--left {
+  grid-column: 1 / 3;
+  grid-row: 4;
+}
+
+:root[data-theme='midnight-ice'] .rb-video-tile {
+  min-height: 0;
+  height: clamp(260px, 26vw, 385px);
+}
+
+:root[data-theme='midnight-ice'] .rb-video-tile--right {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+:root[data-theme='midnight-ice'] .rb-video-tile--left {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+
+.rb-video-tile__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Individual Jewelry Card */
+.rb-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-white);
+  transition: background-color var(--dur-med) var(--ease-luxury);
+}
+
+.rb-card:hover {
+  background-color: var(--surface-ivory);
+}
+
+.rb-card__media-wrap {
+  position: relative;
+  width: 100%;
+  background-color: var(--surface-white);
+}
+
+.rb-card__media-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+}
+
+/* Strictly 1:1 square studio photography */
+.rb-card__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background-color: var(--surface-white);
+}
+
+.rb-card__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 760ms var(--ease-luxury),
+    opacity 460ms var(--ease-luxury);
+}
+
+.rb-card__img--primary {
+  opacity: 1;
+}
+
+.rb-card__img--model {
+  opacity: 0;
+  transform: scale(1.035);
+}
+
+.rb-card:hover .rb-card__img--primary {
+  transform: scale(1.04);
+}
+
+.rb-card--has-model:hover .rb-card__img--primary {
+  opacity: 0;
+}
+
+.rb-card--has-model:hover .rb-card__img--model {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Minimalist quick-save heart in top-right of square frame */
+.rb-card__save {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 4;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--rb-espresso);
+  box-shadow: 0 4px 14px rgba(48, 41, 37, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition:
+    opacity var(--dur-fast) var(--ease-luxury),
+    transform var(--dur-fast) var(--ease-luxury),
+    background-color var(--dur-fast) var(--ease-soft),
+    color var(--dur-fast) var(--ease-soft);
+}
+
+.rb-card:hover .rb-card__save,
+.rb-card__save:focus-visible,
+.rb-card__save.is-saved {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.rb-card__save:hover {
+  background-color: var(--surface-white);
+}
+
+.rb-card__save.is-saved {
+  background-color: var(--rb-espresso);
+  color: var(--rb-cream);
+}
+
+/* Card Text Area */
+.rb-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  padding: 1.2rem 1.4rem 1.4rem;
+  gap: 0.42rem;
+}
+
+.rb-card__stone {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--ink-dark-muted);
+  letter-spacing: 0.01em;
+}
+
+.rb-card__title {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 400;
+  line-height: 1.42;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-dark);
+  transition: color 360ms var(--ease-luxury);
+}
+
+.rb-card:hover .rb-card__title {
+  color: var(--rb-olive-deep);
+}
+
+.rb-card__footer {
+  margin-top: auto;
+  padding-top: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rb-card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-width: 0;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--ink-dark-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rb-card__status,
+.rb-card__article {
+  white-space: nowrap;
+}
+
+.rb-card__article {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rb-card__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rb-card__dot--stock {
+  background-color: var(--rb-olive);
+}
+
+.rb-card__dot--order {
+  background-color: var(--rb-ice);
+}
+
+.rb-card__sep {
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.rb-card__arrow {
+  flex-shrink: 0;
+  color: var(--ink-dark-muted);
+  transition:
+    transform 420ms var(--ease-luxury),
+    color 360ms var(--ease-luxury);
+}
+
+.rb-card:hover .rb-card__arrow {
+  color: var(--rb-olive-deep);
+  transform: translateX(4px);
+}
+
+/* Bottom accent bar in PANTONE 5845 CP */
+.rb-card__accent-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background-color: var(--rb-olive);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 520ms var(--ease-luxury);
+}
+
+.rb-card:hover .rb-card__accent-bar {
+  transform: scaleX(1);
+}
+
+/* Bespoke Concierge Tile */
+.rb-card--concierge {
+  background-color: var(--rb-cream);
+}
+
+.rb-card--concierge:hover {
+  background-color: #ece4dc;
+}
+
+.rb-concierge {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  padding: 2.25rem 1.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1rem;
+  text-align: left;
+}
+
+.rb-concierge__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.45rem;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  color: var(--rb-espresso);
+}
+
+.rb-concierge__text {
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.7;
+  color: #5c5049;
+}
+
+.rb-concierge__cta {
+  margin-top: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  height: 46px;
+  padding: 0 1.5rem;
+  background-color: var(--rb-espresso);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rb-cream);
+  transition: background-color var(--dur-fast) var(--ease-soft);
+}
+
+.rb-concierge:hover .rb-concierge__cta {
+  background-color: #463d37;
+}
+
+/* Calm Dark Editorial "Загрузить ещё" Button */
+.rb-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  padding: clamp(2.5rem, 4.5vw, 3.5rem) var(--container-pad);
+  background: var(--bg-grad-catalog);
+}
+
+.rb-load-more {
+  min-width: 280px;
+  height: 52px;
+  padding: 0 2.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background-color: var(--bg-card);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rb-cream);
+  transition:
+    background-color var(--dur-fast) var(--ease-luxury),
+    color var(--dur-fast) var(--ease-luxury);
+}
+
+.rb-load-more:hover {
+  background-color: var(--bg-btn-surface-hover);
+  color: #ffffff;
+}
+
+.rb-load-more__count {
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--rb-olive);
+}
+
+/* Empty Filter State */
+.rb-empty {
+  padding: 5.5rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+  background-color: var(--bg-section);
+}
+
+.rb-empty__title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--ink-secondary);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1200px) {
+  .rb-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rb-video-tile--right {
+    grid-column: 2 / 4;
+    grid-row: 1;
+  }
+
+  .rb-video-tile--left {
+    grid-column: 1 / 3;
+    grid-row: 4;
+  }
+
+  :root[data-theme='midnight-ice'] .rb-video-tile--right {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  :root[data-theme='midnight-ice'] .rb-video-tile--left {
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+}
+
+@media (max-width: 900px) {
+  .rb-bar__inner {
+    padding-block: 0.85rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .rb-bar__divider {
+    display: none;
+  }
+
+  .rb-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rb-video-tile--right,
+  .rb-video-tile--left,
+  :root[data-theme='midnight-ice'] .rb-video-tile--right,
+  :root[data-theme='midnight-ice'] .rb-video-tile--left {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    min-height: 220px;
+  }
+
+  .rb-card__save {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .rb-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rb-dd__menu {
+    min-width: 210px;
+  }
+
+  .rb-load-more {
+    width: 100%;
+    min-width: 0;
+  }
+}

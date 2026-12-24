@@ -1,0 +1,104 @@
+/* ROBERTO BRAVO — Official Brandbook Pantone Tokens */
+:root {
+  /* Official Brandbook Pantone Palette */
+  --rb-olive: #969074;          /* PANTONE 5845 CP — Warm Olive / Antique Brass */
+  --rb-olive-deep: #7a7459;     /* Deepened olive for light card hover contrast */
+  --rb-cream: #f3ede8;          /* PANTONE P 8-9 C — Warm Alabaster / Linen */
+  --rb-ice: #d6e4e9;            /* PANTONE 552 CP — Soft Mineral Ice Blue */
+  --rb-ice-hover: #c0d4dc;      /* One tone deeper same Pantone 552 CP blue on hover */
+  --rb-taupe: #817168;          /* PANTONE 7531 CP — Warm Stone Taupe */
+  --rb-espresso: #302925;       /* PANTONE 7533 CP — Deep Espresso Bronze */
+
+  /* Variant 1 (Default): Deep Warm Espresso with Soft Ambient Gradients */
+  --bg-ground: #171311;
+  --bg-section: #1d1916;
+  --bg-contacts-band: rgba(23, 19, 17, 0.54);
+  --bg-card: #26211e;
+  --bg-card-translucent: rgba(38, 33, 30, 0.86);
+  --bg-card-elevated: #302925;
+  --bg-btn-surface: #322b27;
+  --bg-btn-surface-hover: #3e3631;
+  --bg-header: rgba(23, 19, 17, 0.9);
+  --bg-bar: rgba(23, 19, 17, 0.96);
+
+  /* Subtle, understated ambient background gradients */
+  --bg-grad-catalog: linear-gradient(180deg, #171311 0%, #1d1916 100%);
+  --bg-grad-map:
+    radial-gradient(ellipse 60% 55% at 82% 24%, rgba(150, 144, 116, 0.09) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 45% at 15% 82%, rgba(214, 228, 233, 0.045) 0%, transparent 68%),
+    linear-gradient(180deg, #1d1916 0%, #181412 100%);
+  --bg-grad-contacts:
+    radial-gradient(ellipse 58% 50% at 18% 18%, rgba(214, 228, 233, 0.045) 0%, transparent 70%),
+    radial-gradient(ellipse 54% 48% at 85% 78%, rgba(150, 144, 116, 0.08) 0%, transparent 72%),
+    linear-gradient(180deg, #171311 0%, #120f0d 100%);
+
+  /* Light Gallery Card Surfaces (for crisp jewelry photography) */
+  --surface-white: #ffffff;
+  --surface-ivory: #faf7f4;
+  --border-light: #ebe5df;
+
+  /* Ink Scale */
+  --ink-primary: #f3ede8;
+  --ink-secondary: #bdb3ab;
+  --ink-muted: #8b7f77;
+  --ink-dark: #302925;
+  --ink-dark-muted: #817168;
+
+  /* Ultra-soft, Low-Contrast Structural Edges */
+  --edge-whisper: rgba(243, 237, 232, 0.06);
+  --edge-soft: rgba(243, 237, 232, 0.11);
+  --edge-focus: rgba(214, 228, 233, 0.55);
+
+  /* Typography — Official Brandbook Pairing */
+  --font-display: 'Tenor Sans', Georgia, serif;
+  --font-body: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Layout Rhythm */
+  --container-max: 1220px;
+  --container-pad: clamp(1.25rem, 4vw, 3.25rem);
+  --header-height: 76px;
+
+  /* Motion */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 220ms;
+  --dur-med: 420ms;
+  --dur-slow: 640ms;
+
+  /* Soft Ambient Depth */
+  --shadow-editorial: 0 28px 64px -28px rgba(0, 0, 0, 0.62);
+  --shadow-soft: 0 16px 40px -20px rgba(0, 0, 0, 0.48);
+}
+
+/* Variant 2: Deep Near-Black Mineral Ice Blue derived from PANTONE 552 CP (#D6E4E9, Hue ~196deg) */
+:root[data-theme='midnight-ice'] {
+  --bg-ground: #0a1013;
+  --bg-section: #0e161a;
+  --bg-contacts-band: rgba(10, 16, 19, 0.56);
+  --bg-card: #131d22;
+  --bg-card-translucent: rgba(19, 29, 34, 0.86);
+  --bg-card-elevated: #19262c;
+  --bg-btn-surface: #1b282f;
+  --bg-btn-surface-hover: #24353e;
+  --bg-header: rgba(10, 16, 19, 0.9);
+  --bg-bar: rgba(10, 16, 19, 0.96);
+
+  --bg-grad-catalog: linear-gradient(180deg, #0a1013 0%, #0e161a 100%);
+  --bg-grad-map:
+    radial-gradient(ellipse 62% 54% at 80% 24%, rgba(214, 228, 233, 0.085) 0%, transparent 70%),
+    radial-gradient(ellipse 52% 48% at 16% 82%, rgba(150, 144, 116, 0.055) 0%, transparent 68%),
+    linear-gradient(180deg, #0e161a 0%, #0a1013 100%);
+  --bg-grad-contacts:
+    radial-gradient(ellipse 58% 52% at 18% 20%, rgba(214, 228, 233, 0.075) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 48% at 84% 78%, rgba(124, 162, 176, 0.08) 0%, transparent 72%),
+    linear-gradient(180deg, #0a1013 0%, #070b0d 100%);
+
+  --ink-primary: #edf3f5;
+  --ink-secondary: #a4b4bc;
+  --ink-muted: #70828b;
+  --ink-dark: #192429;
+  --ink-dark-muted: #65767e;
+
+  --edge-whisper: rgba(214, 228, 233, 0.065);
+  --edge-soft: rgba(214, 228, 233, 0.13);
+}

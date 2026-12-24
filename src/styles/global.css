@@ -1,0 +1,232 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  background-color: var(--bg-ground);
+  color: var(--ink-primary);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.6;
+  background-color: var(--bg-ground);
+  color: var(--ink-primary);
+  overflow-x: hidden;
+}
+
+.site-main {
+  position: relative;
+  z-index: 1;
+}
+
+::selection {
+  background: rgba(214, 228, 233, 0.28);
+  color: var(--ink-primary);
+}
+
+/* Subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-ground);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(150, 144, 116, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(150, 144, 116, 0.58);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+section[id] {
+  scroll-margin-top: var(--header-height);
+}
+
+/* Shared editorial container */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 3.8vw, 3.2rem);
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+}
+
+.section-lead {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(0.92rem, 1.08vw, 1rem);
+  line-height: 1.75;
+  max-width: 46ch;
+  color: var(--ink-secondary);
+}
+
+/* Soft static internal divider */
+.editorial-rule {
+  width: 100%;
+  height: 2px;
+  background-color: var(--edge-whisper);
+}
+
+/* Animated left-to-right sweeping brand gradient divider */
+.brand-rule {
+  position: relative;
+  width: 100%;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    rgba(150, 144, 116, 0.08) 0%,
+    rgba(150, 144, 116, 0.38) 26%,
+    rgba(243, 237, 232, 0.68) 48%,
+    rgba(214, 228, 233, 0.62) 66%,
+    rgba(150, 144, 116, 0.08) 100%
+  );
+  background-size: 240% 100%;
+  animation: brandRuleSweep 7.5s ease-in-out infinite alternate;
+}
+
+@keyframes brandRuleSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Buttons — Optically Centered, Tonal Surface Design */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  height: 50px;
+  padding: 0 1.75rem;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  text-align: center;
+  border: 2px solid transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-luxury),
+    color var(--dur-fast) var(--ease-luxury),
+    border-color var(--dur-fast) var(--ease-luxury),
+    transform var(--dur-fast) var(--ease-luxury);
+  white-space: nowrap;
+}
+
+.btn svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Primary CTA in PANTONE 552 CP (#D6E4E9) — hover stays strictly same hue, one tone deeper */
+.btn--primary {
+  background-color: var(--rb-ice);
+  color: var(--rb-espresso);
+  border-color: var(--rb-ice);
+}
+
+.btn--primary:hover {
+  background-color: var(--rb-ice-hover);
+  border-color: var(--rb-ice-hover);
+  color: var(--rb-espresso);
+}
+
+/* Secondary Tonal Surface Button (zero sharp wireframe) */
+.btn--outline {
+  background-color: var(--bg-btn-surface);
+  color: var(--ink-primary);
+  border-color: transparent;
+}
+
+.btn--outline:hover {
+  background-color: var(--bg-btn-surface-hover);
+  color: #ffffff;
+}
+
+/* Scroll reveal utility */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 460ms var(--ease-luxury),
+    transform 460ms var(--ease-luxury);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
