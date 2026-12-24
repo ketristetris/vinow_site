@@ -31,42 +31,6 @@
   -webkit-backdrop-filter: blur(4px);
 }
 
-/* Midnight Ice — Liquid Glass Band & Contact Card over Animated Ice Filaments */
-:root[data-theme='midnight-ice'] .contacts__band {
-  overflow: hidden;
-  background: linear-gradient(
-    152deg,
-    rgba(214, 228, 233, 0.09) 0%,
-    rgba(16, 29, 36, 0.44) 36%,
-    rgba(9, 17, 22, 0.56) 100%
-  );
-  backdrop-filter: blur(22px) saturate(170%) brightness(1.04);
-  -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.04);
-  box-shadow:
-    inset 0 1px 0 rgba(214, 228, 233, 0.24),
-    inset 1px 0 0 rgba(214, 228, 233, 0.09),
-    inset -1px 0 0 rgba(214, 228, 233, 0.07),
-    0 28px 68px -28px rgba(0, 0, 0, 0.68),
-    0 0 0 1px rgba(214, 228, 233, 0.09);
-}
-
-:root[data-theme='midnight-ice'] .contacts__band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 70% 36% at 22% 0%,
-    rgba(214, 228, 233, 0.1) 0%,
-    transparent 65%
-  );
-}
-
-:root[data-theme='midnight-ice'] .contacts__band > * {
-  position: relative;
-  z-index: 1;
-}
-
 .contacts__band-inner {
   padding: clamp(2.25rem, 4.5vw, 3.5rem) clamp(1.5rem, 3.5vw, 2.75rem);
 }
@@ -226,41 +190,6 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-}
-
-:root[data-theme='midnight-ice'] .contacts__form-card {
-  overflow: hidden;
-  background: linear-gradient(
-    148deg,
-    rgba(214, 228, 233, 0.15) 0%,
-    rgba(24, 42, 51, 0.46) 35%,
-    rgba(13, 24, 30, 0.58) 100%
-  );
-  backdrop-filter: blur(28px) saturate(185%) brightness(1.07);
-  -webkit-backdrop-filter: blur(28px) saturate(185%) brightness(1.07);
-  box-shadow:
-    inset 0 1px 0 rgba(214, 228, 233, 0.32),
-    inset 1px 0 0 rgba(214, 228, 233, 0.13),
-    inset 0 -1px 0 rgba(214, 228, 233, 0.08),
-    0 24px 56px -22px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(214, 228, 233, 0.11);
-}
-
-:root[data-theme='midnight-ice'] .contacts__form-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse 85% 42% at 28% 0%,
-    rgba(214, 228, 233, 0.14) 0%,
-    transparent 65%
-  );
-}
-
-:root[data-theme='midnight-ice'] .contacts__form-card > * {
-  position: relative;
-  z-index: 1;
 }
 
 .contacts__form {
