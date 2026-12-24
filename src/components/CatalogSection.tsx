@@ -667,7 +667,7 @@ export function CatalogSection({
           </div>
         ) : (
           <div className="rb-grid">
-            {shownItems.map((item) => (
+            {shownItems.slice(0, 2).map((item) => (
               <CatalogCard
                 key={item.id}
                 item={item}
@@ -681,9 +681,29 @@ export function CatalogSection({
               <CatalogVideoTile src={CATALOG_VIDEOS.salsa} variant="right" />
             )}
 
-            {!hasActiveFilters && shownItems.length >= 12 && (
+            {shownItems.slice(2, 6).map((item) => (
+              <CatalogCard
+                key={item.id}
+                item={item}
+                isSaved={savedIds.has(item.id)}
+                onToggleSave={onToggleSave}
+                onSelectItem={onSelectItem}
+              />
+            ))}
+
+            {!hasActiveFilters && shownItems.length >= 8 && (
               <CatalogVideoTile src={CATALOG_VIDEOS.mavi} variant="left" />
             )}
+
+            {shownItems.slice(6).map((item) => (
+              <CatalogCard
+                key={item.id}
+                item={item}
+                isSaved={savedIds.has(item.id)}
+                onToggleSave={onToggleSave}
+                onSelectItem={onSelectItem}
+              />
+            ))}
 
             {showBoutiqueFiller && (
               <article className="rb-card rb-card--concierge">
