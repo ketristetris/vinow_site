@@ -19,6 +19,7 @@ export function ContactsSection({
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const salonName = lang === 'ru' ? BOUTIQUE_INFO.salonName : BOUTIQUE_INFO.salonNameEn;
@@ -37,7 +38,7 @@ export function ContactsSection({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
+    if (!name.trim() || !phone.trim() || !consentAccepted) return;
     setSubmitted(true);
   };
 
@@ -46,6 +47,7 @@ export function ContactsSection({
     setName('');
     setPhone('');
     setMessage('');
+    setConsentAccepted(false);
     onClearInquiry();
   };
 
@@ -206,6 +208,36 @@ export function ContactsSection({
                       />
                     </div>
 
+                    <label className="contacts__consent">
+                      <input
+                        type="checkbox"
+                        required
+                        checked={consentAccepted}
+                        onChange={(e) => setConsentAccepted(e.target.checked)}
+                        className="contacts__consent-checkbox"
+                      />
+                      <span className="contacts__consent-text">
+                        {t.contacts.consentBefore}
+                        <a
+                          href="./legal/consent.html"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="contacts__consent-link"
+                        >
+                          {t.contacts.consentLinkConsent}
+                        </a>
+                        {t.contacts.consentBetween}
+                        <a
+                          href="./legal/privacy.html"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="contacts__consent-link"
+                        >
+                          {t.contacts.consentLinkPrivacy}
+                        </a>
+                      </span>
+                    </label>
+
                     <button type="submit" className="btn btn--primary contacts__submit">
                       {t.contacts.submitCta}
                     </button>
@@ -245,15 +277,16 @@ export function ContactsSection({
 
           <div className="contacts__footer-legal" aria-label={t.contacts.legalAria}>
             <ul className="contacts__legal-list">
-              {t.contacts.legalDocs.map((docTitle) => (
-                <li key={docTitle}>
-                  <span
+              {t.contacts.legalDocs.map((doc) => (
+                <li key={doc.href}>
+                  <a
+                    href={doc.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="contacts__legal-doc"
-                    aria-disabled="true"
-                    title={t.contacts.legalPendingTitle}
                   >
-                    {docTitle}
-                  </span>
+                    {doc.label}
+                  </a>
                 </li>
               ))}
             </ul>

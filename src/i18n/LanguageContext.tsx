@@ -232,12 +232,15 @@ export interface Translations {
     fieldMessage: string;
     placeholderMessage: string;
     submitCta: string;
+    consentBefore: string;
+    consentLinkConsent: string;
+    consentBetween: string;
+    consentLinkPrivacy: string;
     footerCraft: string;
     backToTop: string;
     backToTopAria: string;
     legalAria: string;
-    legalPendingTitle: string;
-    legalDocs: readonly string[];
+    legalDocs: readonly { label: string; href: string }[];
   };
   inquiries: {
     singleItem: (name: string, article: string) => string;
@@ -413,18 +416,18 @@ const DICTIONARY: Record<Language, Translations> = {
       fieldMessage: 'Интересующее изделие или комментарий',
       placeholderMessage: 'Например: Серьги Salsa или Колье «Бабочка»',
       submitCta: 'Отправить запрос',
+      consentBefore: 'Я даю ',
+      consentLinkConsent: 'согласие на обработку персональных данных',
+      consentBetween: ' и ознакомлен(а) с ',
+      consentLinkPrivacy: 'Политикой конфиденциальности',
       footerCraft: 'Золото и бриллианты',
       backToTop: 'Наверх',
       backToTopAria: 'Вернуться к началу страницы',
       legalAria: 'Правовые документы',
-      legalPendingTitle: 'Документ находится в подготовке',
       legalDocs: [
-        'Политика конфиденциальности',
-        'Согласие на обработку персональных данных',
-        'Пользовательское соглашение',
-        'Публичная оферта',
-        'Правила возврата и гарантийного обслуживания',
-        'Реквизиты и информация о продавце',
+        { label: 'Политика конфиденциальности', href: './legal/privacy.html' },
+        { label: 'Согласие на обработку персональных данных', href: './legal/consent.html' },
+        { label: 'Пользовательское соглашение', href: './legal/terms.html' },
       ],
     },
     inquiries: {
@@ -599,18 +602,18 @@ const DICTIONARY: Record<Language, Translations> = {
       fieldMessage: 'Piece of Interest or Note',
       placeholderMessage: 'E.g. Salsa Earrings or Butterfly Necklace',
       submitCta: 'Send Inquiry',
+      consentBefore: 'I agree to the ',
+      consentLinkConsent: 'Personal Data Processing Consent',
+      consentBetween: ' and have read the ',
+      consentLinkPrivacy: 'Privacy Policy',
       footerCraft: 'Gold & Diamonds',
       backToTop: 'Back to top',
       backToTopAria: 'Scroll back to top',
       legalAria: 'Legal documents',
-      legalPendingTitle: 'Document in preparation',
       legalDocs: [
-        'Privacy Policy',
-        'Personal Data Processing Consent',
-        'Terms of Use',
-        'Public Offer',
-        'Returns & Warranty Policy',
-        'Company & Seller Details',
+        { label: 'Privacy Policy', href: './legal/privacy.html' },
+        { label: 'Personal Data Processing Consent', href: './legal/consent.html' },
+        { label: 'Terms of Use', href: './legal/terms.html' },
       ],
     },
     inquiries: {
