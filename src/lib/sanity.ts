@@ -46,8 +46,9 @@ export interface SanityCatalogFiltersConfig {
   assays?: SanityFilterOption[];
 }
 
-const JEWELRY_GROQ_QUERY = `*[_type == "jewelryItem"] | order(coalesce(orderRank, 999) asc, _createdAt asc) {
+const JEWELRY_GROQ_QUERY = `*[_type == "jewelryItem"] | order(orderRank asc, _createdAt asc) {
   "id": coalesce(slug.current, _id),
+  orderRank,
   article,
   brand,
   name,
@@ -103,6 +104,7 @@ const CATALOG_FILTERS_GROQ_QUERY = `*[_type == "catalogFilters"] | order(_update
 
 interface SanityRawJewelryItem {
   id?: string;
+  orderRank?: number;
   article?: string;
   brand?: string;
   name?: string;
@@ -203,7 +205,10 @@ export async function fetchSanityJewelryItems(
   const json = (await res.json()) as { result?: SanityRawJewelryItem[] };
   if (!Array.isArray(json.result) || json.result.length === 0) return null;
 
-  const mapped = json.result
+  const sorted = [...json.result].sort(
+    (a, b) => (a.orderRank ?? 999) - (b.orderRank ?? 999),
+  );
+  const mapped = sorted
     .map(mapSanityItem)
     .filter((item): item is JewelryItem => item !== null);
 
