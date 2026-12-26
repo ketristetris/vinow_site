@@ -23,9 +23,12 @@ interface FilterOptionItem {
   swatchColor?: string
 }
 
-type CatalogFiltersDoc = Partial<Record<FilterGroupKey, FilterOptionItem[]>>
+interface CatalogFiltersDoc extends Partial<Record<FilterGroupKey, FilterOptionItem[]>> {
+  _id?: string
+}
 
-const FILTERS_QUERY = `*[_type == "catalogFilters"] | order(_id == "catalogFilters-main" desc, _updatedAt desc)[0] {
+const FILTERS_QUERY = `*[_type == "catalogFilters"] | order(_updatedAt desc) {
+  _id,
   brands[] { value, labelRu, labelEn },
   collections[] { value, labelRu, labelEn },
   categories[] { value, labelRu, labelEn },
@@ -33,6 +36,32 @@ const FILTERS_QUERY = `*[_type == "catalogFilters"] | order(_id == "catalogFilte
   metals[] { value, labelRu, labelEn, swatchColor },
   assays[] { value, labelRu, labelEn }
 }`
+
+function extractGroupOptions(
+  docs: CatalogFiltersDoc[] | null | undefined,
+  groupKey: FilterGroupKey,
+): FilterOptionItem[] {
+  if (!Array.isArray(docs) || docs.length === 0) return []
+
+  const normalize = (doc?: CatalogFiltersDoc): FilterOptionItem[] => {
+    const raw = doc?.[groupKey]
+    if (!Array.isArray(raw)) return []
+    return raw.filter((item): item is FilterOptionItem => Boolean(item?.value && item?.labelRu))
+  }
+
+  // Prefer active draft of main config, then published main config, then any doc with options
+  const priorityOrder = [
+    docs.find((d) => d._id === 'drafts.catalogFilters-main'),
+    docs.find((d) => d._id === 'catalogFilters-main'),
+    ...docs,
+  ]
+
+  for (const doc of priorityOrder) {
+    const items = normalize(doc)
+    if (items.length > 0) return items
+  }
+  return []
+}
 
 function useCatalogFilterOptions(groupKey: FilterGroupKey): {
   options: FilterOptionItem[]
@@ -47,17 +76,14 @@ function useCatalogFilterOptions(groupKey: FilterGroupKey): {
 
     const load = () => {
       client
-        .fetch<CatalogFiltersDoc | null>(FILTERS_QUERY)
-        .then((doc) => {
+        .fetch<CatalogFiltersDoc[]>(FILTERS_QUERY)
+        .then((docs) => {
           if (!active) return
-          const raw = doc?.[groupKey]
-          const clean = Array.isArray(raw)
-            ? raw.filter((item): item is FilterOptionItem => Boolean(item?.value && item?.labelRu))
-            : []
-          setOptions(clean)
+          setOptions(extractGroupOptions(docs, groupKey))
           setLoading(false)
         })
-        .catch(() => {
+        .catch((err) => {
+          console.error('[VINOW Studio] Failed to load catalogFilters:', err)
           if (active) setLoading(false)
         })
     }
