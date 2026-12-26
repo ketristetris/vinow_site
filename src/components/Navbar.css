@@ -106,59 +106,76 @@
   gap: 1rem;
 }
 
-/* Crisp tonal RU | EN Language Switcher in header */
+/* Ultra-minimalist text-only RU / EN switcher tucked at the extreme right edge */
 .navbar__lang {
+  position: absolute;
+  right: clamp(0.85rem, 1.8vw, 1.65rem);
+  top: calc(env(safe-area-inset-top, 0px) + var(--header-height) / 2);
+  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  padding-inline: 0.45rem 0.25rem;
-  gap: 0.15rem;
-  border-radius: 999px;
-  background-color: rgba(243, 237, 232, 0.08);
-  border: 1px solid rgba(243, 237, 232, 0.2);
-  flex-shrink: 0;
-}
-
-.navbar__lang-icon {
-  color: var(--rb-ice);
-  opacity: 0.88;
-  margin-right: 0.15rem;
+  gap: 0.32rem;
   flex-shrink: 0;
 }
 
 .navbar__lang-entry {
   display: inline-flex;
   align-items: center;
+  gap: 0.32rem;
 }
 
 .navbar__lang-sep {
-  width: 1px;
-  height: 11px;
-  background-color: rgba(243, 237, 232, 0.22);
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: rgba(243, 237, 232, 0.28);
+  user-select: none;
 }
 
 .navbar__lang-btn {
-  padding: 0.28rem 0.54rem;
-  border-radius: 999px;
+  position: relative;
+  display: inline-block;
+  padding-top: 0.28rem;
+  padding-bottom: 0.3rem;
   font-family: var(--font-body);
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  line-height: 1.1;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(243, 237, 232, 0.68);
-  transition:
-    color var(--dur-fast) var(--ease-soft),
-    background-color var(--dur-fast) var(--ease-soft);
+  color: rgba(243, 237, 232, 0.44);
+  transition: color var(--dur-fast) var(--ease-soft);
 }
 
-.navbar__lang-btn:hover {
+.navbar__lang-btn::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--rb-ice);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 340ms var(--ease-luxury);
+}
+
+.navbar__lang-btn:hover,
+.navbar__lang-btn.is-active {
   color: #ffffff;
 }
 
-.navbar__lang-btn.is-active {
-  color: var(--rb-espresso);
-  background-color: var(--rb-ice);
-  font-weight: 600;
+.navbar__lang-btn:hover::after,
+.navbar__lang-btn.is-active::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 1380px) {
+  .navbar__lang {
+    position: static;
+    transform: none;
+    margin-left: 0.25rem;
+  }
 }
 
 .navbar__phone {
@@ -290,32 +307,8 @@
 .navbar__mobile-lang {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.4rem;
   margin-bottom: 0.35rem;
-}
-
-.navbar__mobile-lang-btn {
-  padding: 0.42rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid rgba(243, 237, 232, 0.2);
-  background-color: rgba(243, 237, 232, 0.06);
-  color: rgba(243, 237, 232, 0.78);
-  font-family: var(--font-body);
-  font-size: 0.74rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  transition:
-    background-color var(--dur-fast) var(--ease-soft),
-    color var(--dur-fast) var(--ease-soft),
-    border-color var(--dur-fast) var(--ease-soft);
-}
-
-.navbar__mobile-lang-btn.is-active {
-  background-color: var(--rb-ice);
-  border-color: var(--rb-ice);
-  color: var(--rb-espresso);
-  font-weight: 600;
 }
 
 .navbar__mobile-phone {
@@ -360,16 +353,12 @@
   }
 
   .navbar__lang {
-    height: 32px;
-    padding-inline: 0.32rem 0.18rem;
-  }
-
-  .navbar__lang-icon {
-    display: none;
+    margin-left: 0.1rem;
+    gap: 0.26rem;
   }
 
   .navbar__lang-btn {
-    padding: 0.22rem 0.44rem;
-    font-size: 0.64rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
   }
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Globe, Heart, Menu, Phone, X } from 'lucide-react';
+import { Heart, Menu, Phone, X } from 'lucide-react';
 import { BOUTIQUE_INFO } from '../data/products';
 import { Language, useLanguage } from '../i18n/LanguageContext';
 import { RobertoBravoLogo } from './BrandMarks';
@@ -84,12 +84,15 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
             {mobileOpen ? <X size={21} strokeWidth={1.6} /> : <Menu size={21} strokeWidth={1.6} />}
           </button>
 
-          {/* Far-right RU | EN language switcher */}
+          {/* Minimalist text-only RU / EN switcher tucked at the extreme right edge */}
           <div className="navbar__lang" role="group" aria-label={t.nav.langSwitcherAria}>
-            <Globe size={13} strokeWidth={1.65} className="navbar__lang-icon" aria-hidden="true" />
             {LANGUAGES.map((item, idx) => (
               <span key={item.code} className="navbar__lang-entry">
-                {idx > 0 && <span className="navbar__lang-sep" aria-hidden="true" />}
+                {idx > 0 && (
+                  <span className="navbar__lang-sep" aria-hidden="true">
+                    /
+                  </span>
+                )}
                 <button
                   type="button"
                   className={`navbar__lang-btn ${lang === item.code ? 'is-active' : ''}`}
@@ -121,17 +124,22 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
           </nav>
           <div className="navbar__mobile-footer">
             <div className="navbar__mobile-lang" role="group" aria-label={t.nav.langSwitcherAria}>
-              <Globe size={14} strokeWidth={1.6} className="navbar__lang-icon" aria-hidden="true" />
-              {LANGUAGES.map((item) => (
-                <button
-                  key={item.code}
-                  type="button"
-                  className={`navbar__mobile-lang-btn ${lang === item.code ? 'is-active' : ''}`}
-                  onClick={() => setLang(item.code)}
-                  aria-pressed={lang === item.code}
-                >
-                  {item.code === 'ru' ? 'Русский (RU)' : 'English (EN)'}
-                </button>
+              {LANGUAGES.map((item, idx) => (
+                <span key={item.code} className="navbar__lang-entry">
+                  {idx > 0 && (
+                    <span className="navbar__lang-sep" aria-hidden="true">
+                      /
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className={`navbar__lang-btn ${lang === item.code ? 'is-active' : ''}`}
+                    onClick={() => setLang(item.code)}
+                    aria-pressed={lang === item.code}
+                  >
+                    {item.label}
+                  </button>
+                </span>
               ))}
             </div>
             <a href={BOUTIQUE_INFO.phoneHref} className="navbar__mobile-phone">
