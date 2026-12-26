@@ -14,7 +14,6 @@ import {
   BRANDS,
   CATEGORIES,
   FILTER_COLLECTIONS,
-  JEWELRY_ITEMS,
   JewelryBrand,
   JewelryCategory,
   JewelryItem,
@@ -32,6 +31,7 @@ type CategoryValue = Exclude<JewelryCategory, 'all'>;
 type CollectionFilterValue = 'Salsa' | 'Naviblue';
 
 interface CatalogSectionProps {
+  items: JewelryItem[];
   savedIds: Set<string>;
   onToggleSave: (id: string) => void;
   onSelectItem: (item: JewelryItem) => void;
@@ -237,6 +237,7 @@ function CatalogCard({ item, isSaved, onToggleSave, onSelectItem }: CatalogCardP
 }
 
 export function CatalogSection({
+  items,
   savedIds,
   onToggleSave,
   onSelectItem,
@@ -316,7 +317,7 @@ export function CatalogSection({
   };
 
   const filteredItems = useMemo(() => {
-    const base = JEWELRY_ITEMS.filter((item) => {
+    const base = items.filter((item) => {
       if (selectedBrands.length > 0 && !selectedBrands.includes(item.brand)) return false;
       if (
         selectedCollections.length > 0 &&
@@ -353,6 +354,7 @@ export function CatalogSection({
     }
     return base;
   }, [
+    items,
     selectedBrands,
     selectedCollections,
     selectedCategories,

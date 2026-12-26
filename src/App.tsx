@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
-import { JEWELRY_ITEMS, JewelryItem } from './data/products';
+import { JewelryItem } from './data/products';
+import { useJewelryCatalog } from './hooks/useJewelryCatalog';
 import { useLanguage } from './i18n/LanguageContext';
 import { Preloader } from './components/Preloader';
 import { Navbar, SectionId } from './components/Navbar';
@@ -31,6 +32,7 @@ function loadSavedIds(): Set<string> {
 
 export default function App() {
   const { lang, t } = useLanguage();
+  const { items: catalogItems } = useJewelryCatalog();
   const [activeSection, setActiveSection] = useState<SectionId>('hero');
   const [scrolled, setScrolled] = useState(false);
   const [selectedItem, setSelectedItem] = useState<JewelryItem | null>(null);
@@ -39,8 +41,8 @@ export default function App() {
   const [prefilledInquiry, setPrefilledInquiry] = useState('');
 
   const savedItems = useMemo(
-    () => JEWELRY_ITEMS.filter((item) => savedIds.has(item.id)),
-    [savedIds],
+    () => catalogItems.filter((item) => savedIds.has(item.id)),
+    [catalogItems, savedIds],
   );
 
   useEffect(() => {
@@ -126,13 +128,13 @@ export default function App() {
 
   const handleStepModal = useCallback(
     (delta: -1 | 1) => {
-      if (!selectedItem) return;
-      const idx = JEWELRY_ITEMS.findIndex((item) => item.id === selectedItem.id);
+      if (!selectedItem || catalogItems.length === 0) return;
+      const idx = catalogItems.findIndex((item) => item.id === selectedItem.id);
       if (idx === -1) return;
-      const nextIdx = (idx + delta + JEWELRY_ITEMS.length) % JEWELRY_ITEMS.length;
-      setSelectedItem(JEWELRY_ITEMS[nextIdx]);
+      const nextIdx = (idx + delta + catalogItems.length) % catalogItems.length;
+      setSelectedItem(catalogItems[nextIdx]);
     },
-    [selectedItem],
+    [selectedItem, catalogItems],
   );
 
   const scrollToContactsWithInquiry = useCallback((text: string) => {
@@ -182,6 +184,7 @@ export default function App() {
         <HeroSlide />
 
         <CatalogSection
+          items={catalogItems}
           savedIds={savedIds}
           onToggleSave={toggleSave}
           onSelectItem={setSelectedItem}
