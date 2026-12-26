@@ -66,7 +66,7 @@ export function HeroSlide() {
       {/* Luxury Hero Overlay: Prominent Tenor Sans Brand + Clear UX Value + Primary CTA */}
       <div className="container hero__content">
         <div className="hero__box">
-          <h1 className="hero__brand">ROBERTO BRAVO</h1>
+          <h1 className="hero__brand">VINOW BRAVO</h1>
           <p className="hero__subtitle">{t.hero.subtitle}</p>
           <div className="hero__actions">
             <a href="#catalog" className="btn btn--primary hero__cta-primary">

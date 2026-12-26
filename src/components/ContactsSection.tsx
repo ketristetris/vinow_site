@@ -220,12 +220,12 @@ export function ContactsSection({
         {/* Footer — Main Row first, Centered Legal Documents Row underneath */}
         <footer className="contacts__footer">
           <div className="contacts__footer-inner">
-            <a href="#hero" className="contacts__footer-wordmark" aria-label="ROBERTO BRAVO">
+            <a href="#hero" className="contacts__footer-wordmark" aria-label="VINOW BRAVO">
               <RobertoBravoLogo layout="wordmark" tone="light" className="contacts__footer-logo" />
             </a>
 
             <div className="contacts__footer-copy">
-              <span>© {new Date().getFullYear()} {BOUTIQUE_INFO.brandName}</span>
+              <span>© {new Date().getFullYear()} VINOW BRAVO</span>
               <span className="contacts__footer-dot">·</span>
               <span>{t.contacts.footerCraft}</span>
               <span className="contacts__footer-dot">·</span>
