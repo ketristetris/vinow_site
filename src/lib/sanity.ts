@@ -16,6 +16,13 @@ export const SANITY_DATASET =
   (import.meta.env.VITE_SANITY_DATASET as string | undefined)?.trim() || 'production';
 const SANITY_API_VERSION = '2025-01-01';
 
+export interface SanitySiteMedia {
+  heroVideo?: string;
+  heroVideoIce?: string;
+  catalogVideoFirst?: string;
+  catalogVideoSecond?: string;
+}
+
 const JEWELRY_GROQ_QUERY = `*[_type == "jewelryItem"] | order(coalesce(orderRank, 999) asc, _createdAt asc) {
   "id": coalesce(slug.current, _id),
   article,
@@ -38,7 +45,15 @@ const JEWELRY_GROQ_QUERY = `*[_type == "jewelryItem"] | order(coalesce(orderRank
   description,
   descriptionEn,
   "imageUrl": image.asset->url,
-  "modelImageUrl": modelImage.asset->url
+  "modelImageUrl": modelImage.asset->url,
+  "videoUrl": video.asset->url
+}`;
+
+const SITE_MEDIA_GROQ_QUERY = `*[_type == "siteMedia"] | order(_updatedAt desc)[0] {
+  "heroVideo": heroVideo.asset->url,
+  "heroVideoIce": heroVideoIce.asset->url,
+  "catalogVideoFirst": catalogVideoFirst.asset->url,
+  "catalogVideoSecond": catalogVideoSecond.asset->url
 }`;
 
 interface SanityRawJewelryItem {
@@ -64,6 +79,7 @@ interface SanityRawJewelryItem {
   descriptionEn?: string;
   imageUrl?: string;
   modelImageUrl?: string;
+  videoUrl?: string;
 }
 
 const DEFAULT_CATEGORY_LABELS: Record<
@@ -120,7 +136,14 @@ function mapSanityItem(raw: SanityRawJewelryItem): JewelryItem | null {
     descriptionEn: raw.descriptionEn?.trim() || raw.description?.trim() || '',
     image: formatSanitySquareImage(raw.imageUrl, false),
     modelImage: raw.modelImageUrl ? formatSanitySquareImage(raw.modelImageUrl, true) : undefined,
+    video: raw.videoUrl || undefined,
   };
+}
+
+function buildSanityEndpoint(groq: string): string {
+  return `https://${SANITY_PROJECT_ID}.apicdn.sanity.io/v${SANITY_API_VERSION}/data/query/${SANITY_DATASET}?query=${encodeURIComponent(
+    groq,
+  )}`;
 }
 
 export async function fetchSanityJewelryItems(
@@ -128,11 +151,7 @@ export async function fetchSanityJewelryItems(
 ): Promise<JewelryItem[] | null> {
   if (!SANITY_PROJECT_ID || !SANITY_DATASET) return null;
 
-  const endpoint = `https://${SANITY_PROJECT_ID}.apicdn.sanity.io/v${SANITY_API_VERSION}/data/query/${SANITY_DATASET}?query=${encodeURIComponent(
-    JEWELRY_GROQ_QUERY,
-  )}`;
-
-  const res = await fetch(endpoint, { signal });
+  const res = await fetch(buildSanityEndpoint(JEWELRY_GROQ_QUERY), { signal });
   if (!res.ok) return null;
 
   const json = (await res.json()) as { result?: SanityRawJewelryItem[] };
@@ -143,4 +162,16 @@ export async function fetchSanityJewelryItems(
     .filter((item): item is JewelryItem => item !== null);
 
   return mapped.length > 0 ? mapped : null;
+}
+
+export async function fetchSanitySiteMedia(
+  signal?: AbortSignal,
+): Promise<SanitySiteMedia | null> {
+  if (!SANITY_PROJECT_ID || !SANITY_DATASET) return null;
+
+  const res = await fetch(buildSanityEndpoint(SITE_MEDIA_GROQ_QUERY), { signal });
+  if (!res.ok) return null;
+
+  const json = (await res.json()) as { result?: SanitySiteMedia | null };
+  return json.result ?? null;
 }

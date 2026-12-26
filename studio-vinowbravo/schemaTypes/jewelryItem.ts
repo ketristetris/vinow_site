@@ -206,6 +206,15 @@ export const jewelryItem = defineType({
       type: 'image',
       options: {hotspot: true},
     }),
+    defineField({
+      name: 'video',
+      title: 'Видео украшения (MP4 / WebM)',
+      type: 'file',
+      description: 'Необязательно: если загрузить видео, в карточке украшения появится вкладка «Видео»',
+      options: {
+        accept: 'video/mp4,video/webm,video/quicktime',
+      },
+    }),
   ],
   preview: {
     select: {

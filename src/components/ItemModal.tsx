@@ -24,10 +24,10 @@ export function ItemModal({
   onInquire,
 }: ItemModalProps) {
   const { lang, t } = useLanguage();
-  const [showModel, setShowModel] = useState(false);
+  const [activeView, setActiveView] = useState<'piece' | 'model' | 'video'>('piece');
 
   useEffect(() => {
-    setShowModel(false);
+    setActiveView('piece');
   }, [item?.id]);
 
   useEffect(() => {
@@ -51,7 +51,8 @@ export function ItemModal({
 
   if (!item) return null;
 
-  const activeImg = showModel && item.modelImage ? item.modelImage : item.image;
+  const hasExtraViews = Boolean(item.modelImage || item.video);
+  const activeImg = activeView === 'model' && item.modelImage ? item.modelImage : item.image;
   const displayName = lang === 'ru' ? item.name : item.nameEn;
   const displayCat = lang === 'ru' ? item.categoryLabel : item.categoryLabelEn;
   const displayDesc = lang === 'ru' ? item.description : item.descriptionEn;
@@ -80,32 +81,60 @@ export function ItemModal({
         </button>
 
         <div className="item-modal__media">
-          <img
-            src={activeImg}
-            alt={displayName}
-            className={`item-modal__img ${showModel && item.modelImage ? 'item-modal__img--model' : ''}`}
-          />
+          {activeView === 'video' && item.video ? (
+            <video
+              key={item.video}
+              src={item.video}
+              className="item-modal__img item-modal__img--model"
+              autoPlay
+              loop
+              muted
+              playsInline
+              controls
+            />
+          ) : (
+            <img
+              src={activeImg}
+              alt={displayName}
+              className={`item-modal__img ${
+                activeView === 'model' && item.modelImage ? 'item-modal__img--model' : ''
+              }`}
+            />
+          )}
 
-          {item.modelImage && (
+          {hasExtraViews && (
             <div className="item-modal__views" role="tablist" aria-label={t.modal.viewToggleAria}>
               <button
                 type="button"
                 role="tab"
-                aria-selected={!showModel}
-                className={`item-modal__view-btn ${!showModel ? 'is-active' : ''}`}
-                onClick={() => setShowModel(false)}
+                aria-selected={activeView === 'piece'}
+                className={`item-modal__view-btn ${activeView === 'piece' ? 'is-active' : ''}`}
+                onClick={() => setActiveView('piece')}
               >
                 {t.modal.viewPiece}
               </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={showModel}
-                className={`item-modal__view-btn ${showModel ? 'is-active' : ''}`}
-                onClick={() => setShowModel(true)}
-              >
-                {t.modal.viewModel}
-              </button>
+              {item.modelImage && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeView === 'model'}
+                  className={`item-modal__view-btn ${activeView === 'model' ? 'is-active' : ''}`}
+                  onClick={() => setActiveView('model')}
+                >
+                  {t.modal.viewModel}
+                </button>
+              )}
+              {item.video && (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeView === 'video'}
+                  className={`item-modal__view-btn ${activeView === 'video' ? 'is-active' : ''}`}
+                  onClick={() => setActiveView('video')}
+                >
+                  {t.modal.viewVideo}
+                </button>
+              )}
             </div>
           )}
 

@@ -15,23 +15,30 @@ function isMidnightIceTheme(): boolean {
   return document.documentElement.getAttribute('data-theme') === 'midnight-ice';
 }
 
-export function HeroSlide() {
+interface HeroSlideProps {
+  heroVideoUrl?: string;
+  heroVideoIceUrl?: string;
+}
+
+export function HeroSlide({ heroVideoUrl, heroVideoIceUrl }: HeroSlideProps) {
   const { t } = useLanguage();
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const espressoSrc = heroVideoUrl || HERO_VIDEO_ESPRESSO;
+  const iceSrc = heroVideoIceUrl || HERO_VIDEO_ICE;
   const [videoSrc, setVideoSrc] = useState<string>(() =>
-    isMidnightIceTheme() ? HERO_VIDEO_ICE : HERO_VIDEO_ESPRESSO,
+    isMidnightIceTheme() ? iceSrc : espressoSrc,
   );
 
   useEffect(() => {
     const syncThemeVideo = () => {
-      setVideoSrc(isMidnightIceTheme() ? HERO_VIDEO_ICE : HERO_VIDEO_ESPRESSO);
+      setVideoSrc(isMidnightIceTheme() ? iceSrc : espressoSrc);
     };
     syncThemeVideo();
 
     const mo = new MutationObserver(syncThemeVideo);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => mo.disconnect();
-  }, []);
+  }, [espressoSrc, iceSrc]);
 
   useEffect(() => {
     const video = videoRef.current;

@@ -32,6 +32,10 @@ type CollectionFilterValue = 'Salsa' | 'Naviblue';
 
 interface CatalogSectionProps {
   items: JewelryItem[];
+  catalogVideos?: {
+    first?: string;
+    second?: string;
+  };
   savedIds: Set<string>;
   onToggleSave: (id: string) => void;
   onSelectItem: (item: JewelryItem) => void;
@@ -238,6 +242,7 @@ function CatalogCard({ item, isSaved, onToggleSave, onSelectItem }: CatalogCardP
 
 export function CatalogSection({
   items,
+  catalogVideos,
   savedIds,
   onToggleSave,
   onSelectItem,
@@ -940,7 +945,10 @@ export function CatalogSection({
             ))}
 
             {!hasActiveFilters && shownItems.length >= 4 && (
-              <CatalogVideoTile src={CATALOG_VIDEOS.salsa} variant="right" />
+              <CatalogVideoTile
+                src={catalogVideos?.first || CATALOG_VIDEOS.salsa}
+                variant="right"
+              />
             )}
 
             {shownItems.slice(2, 6).map((item) => (
@@ -954,7 +962,10 @@ export function CatalogSection({
             ))}
 
             {!hasActiveFilters && shownItems.length >= 8 && (
-              <CatalogVideoTile src={CATALOG_VIDEOS.mavi} variant="left" />
+              <CatalogVideoTile
+                src={catalogVideos?.second || CATALOG_VIDEOS.mavi}
+                variant="left"
+              />
             )}
 
             {shownItems.slice(6).map((item) => (

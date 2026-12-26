@@ -177,6 +177,7 @@ export interface Translations {
     viewToggleAria: string;
     viewPiece: string;
     viewModel: string;
+    viewVideo: string;
     specStones: string;
     specMetal: string;
     specDetails: string;
@@ -352,6 +353,7 @@ const DICTIONARY: Record<Language, Translations> = {
       viewToggleAria: 'Ракурс изделия',
       viewPiece: 'Изделие',
       viewModel: 'На модели',
+      viewVideo: 'Видео',
       specStones: 'Вставки',
       specMetal: 'Металл',
       specDetails: 'Детали',
@@ -537,6 +539,7 @@ const DICTIONARY: Record<Language, Translations> = {
       viewToggleAria: 'Jewelry view angle',
       viewPiece: 'Piece',
       viewModel: 'On Model',
+      viewVideo: 'Video',
       specStones: 'Gemstones',
       specMetal: 'Metal',
       specDetails: 'Craftsmanship',

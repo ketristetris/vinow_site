@@ -32,7 +32,7 @@ function loadSavedIds(): Set<string> {
 
 export default function App() {
   const { lang, t } = useLanguage();
-  const { items: catalogItems } = useJewelryCatalog();
+  const { items: catalogItems, siteMedia } = useJewelryCatalog();
   const [activeSection, setActiveSection] = useState<SectionId>('hero');
   const [scrolled, setScrolled] = useState(false);
   const [selectedItem, setSelectedItem] = useState<JewelryItem | null>(null);
@@ -181,10 +181,17 @@ export default function App() {
       />
 
       <main className="site-main">
-        <HeroSlide />
+        <HeroSlide
+          heroVideoUrl={siteMedia?.heroVideo}
+          heroVideoIceUrl={siteMedia?.heroVideoIce}
+        />
 
         <CatalogSection
           items={catalogItems}
+          catalogVideos={{
+            first: siteMedia?.catalogVideoFirst,
+            second: siteMedia?.catalogVideoSecond,
+          }}
           savedIds={savedIds}
           onToggleSave={toggleSave}
           onSelectItem={setSelectedItem}
