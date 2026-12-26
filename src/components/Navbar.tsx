@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, Menu, Phone, X } from 'lucide-react';
+import { Globe, Heart, Menu, Phone, X } from 'lucide-react';
 import { BOUTIQUE_INFO } from '../data/products';
 import { Language, useLanguage } from '../i18n/LanguageContext';
 import { RobertoBravoLogo } from './BrandMarks';
@@ -59,8 +59,9 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
             <span>{BOUTIQUE_INFO.phoneDisplay}</span>
           </a>
 
-          {/* Soft tonal RU | EN language switcher */}
+          {/* Visible RU | EN language switcher in header */}
           <div className="navbar__lang" role="group" aria-label={t.nav.langSwitcherAria}>
+            <Globe size={13} strokeWidth={1.65} className="navbar__lang-icon" aria-hidden="true" />
             {LANGUAGES.map((item, idx) => (
               <span key={item.code} className="navbar__lang-entry">
                 {idx > 0 && <span className="navbar__lang-sep" aria-hidden="true" />}
@@ -119,6 +120,20 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
             ))}
           </nav>
           <div className="navbar__mobile-footer">
+            <div className="navbar__mobile-lang" role="group" aria-label={t.nav.langSwitcherAria}>
+              <Globe size={14} strokeWidth={1.6} className="navbar__lang-icon" aria-hidden="true" />
+              {LANGUAGES.map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  className={`navbar__mobile-lang-btn ${lang === item.code ? 'is-active' : ''}`}
+                  onClick={() => setLang(item.code)}
+                  aria-pressed={lang === item.code}
+                >
+                  {item.code === 'ru' ? 'Русский (RU)' : 'English (EN)'}
+                </button>
+              ))}
+            </div>
             <a href={BOUTIQUE_INFO.phoneHref} className="navbar__mobile-phone">
               {BOUTIQUE_INFO.phoneDisplay}
             </a>
