@@ -29,40 +29,25 @@ export const jewelryItem = defineType({
       name: 'brand',
       title: 'Бренд',
       type: 'string',
+      description: 'Например: ROBERTO BRAVO, VINOW — можно ввести любой новый бренд',
       initialValue: 'ROBERTO BRAVO',
-      options: {
-        list: [
-          {title: 'ROBERTO BRAVO', value: 'ROBERTO BRAVO'},
-          {title: 'VINOW', value: 'VINOW'},
-        ],
-      },
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'collection',
       title: 'Коллекция',
       type: 'string',
+      description: 'Например: Salsa, Naviblue — можно ввести любую новую коллекцию',
       initialValue: 'Salsa',
-      options: {
-        list: [
-          {title: 'Salsa', value: 'Salsa'},
-          {title: 'Naviblue', value: 'Naviblue'},
-        ],
-      },
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'category',
-      title: 'Категория (фильтр)',
+      title: 'Категория (код для фильтра)',
       type: 'string',
-      options: {
-        list: [
-          {title: 'Кольца', value: 'rings'},
-          {title: 'Серьги', value: 'earrings'},
-          {title: 'Колье', value: 'necklaces'},
-          {title: 'Браслеты', value: 'bracelets'},
-        ],
-      },
+      description:
+        'Стандартные коды: rings (Кольца), earrings (Серьги), necklaces (Колье), bracelets (Браслеты) — или любое своё название категории',
+      initialValue: 'rings',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -88,46 +73,43 @@ export const jewelryItem = defineType({
       name: 'nameEn',
       title: 'Название (EN)',
       type: 'string',
-      validation: (Rule) => Rule.required(),
+      description: 'Если оставить пустым, в английской версии покажется русское название',
     }),
     defineField({
       name: 'categoryLabel',
       title: 'Тип изделия (RU)',
       type: 'string',
-      description: 'Например: Кольцо, Серьги, Серьги-пусеты, Колье, Браслет',
+      description: 'Например: Кольцо, Серьги, Серьги-пусеты, Колье, Браслет, Брошь',
     }),
     defineField({
       name: 'categoryLabelEn',
       title: 'Тип изделия (EN)',
       type: 'string',
-      description: 'Например: Ring, Earrings, Stud Earrings, Necklace, Bracelet',
+      description: 'Например: Ring, Earrings, Stud Earrings, Necklace, Bracelet, Brooch',
     }),
     defineField({
       name: 'stone',
-      title: 'Вставки (подпись на карточке)',
+      title: 'Вставки (подпись на карточке, RU)',
       type: 'string',
-      options: {
-        list: [
-          {title: 'Голубые бриллианты', value: 'Голубые бриллианты'},
-          {title: 'Голубые и белые бриллианты', value: 'Голубые и белые бриллианты'},
-          {title: 'Белые бриллианты', value: 'Белые бриллианты'},
-        ],
-      },
+      description:
+        'Свободный ввод: например «Голубые бриллианты», «Изумруд и белые бриллианты», «Сапфир», «Жемчуг», «Без вставок»',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'stoneEn',
+      title: 'Вставки (подпись на карточке, EN)',
+      type: 'string',
+      description:
+        'Необязательно: например «Blue Diamonds», «Emerald & White Diamonds», «Sapphire»',
+    }),
+    defineField({
       name: 'stoneFilters',
-      title: 'Фильтры камней',
+      title: 'Камни для фильтра на сайте (теги)',
       type: 'array',
       of: [{type: 'string'}],
-      options: {
-        list: [
-          {title: 'Бриллиант', value: 'diamond'},
-          {title: 'Голубой бриллиант', value: 'blue-diamond'},
-          {title: 'Без вставок', value: 'none'},
-        ],
-      },
-      validation: (Rule) => Rule.required().min(1),
+      options: {layout: 'tags'},
+      description:
+        'Введите камень и нажмите Enter — он сразу появится в фильтре «Камень» (можно вписать любые: Изумруд, Сапфир, Рубин, Жемчуг, diamond, blue-diamond, none). Если оставить пустым, фильтр подтянет текст из поля «Вставки».',
     }),
     defineField({
       name: 'metal',
@@ -144,31 +126,19 @@ export const jewelryItem = defineType({
     }),
     defineField({
       name: 'metalFilters',
-      title: 'Фильтры металла',
+      title: 'Металлы для фильтра на сайте (теги)',
       type: 'array',
       of: [{type: 'string'}],
-      options: {
-        list: [
-          {title: 'Белое золото', value: 'white-gold'},
-          {title: 'Розовое золото', value: 'rose-gold'},
-          {title: 'Жёлтое золото', value: 'yellow-gold'},
-          {title: 'Серебро', value: 'silver'},
-        ],
-      },
-      validation: (Rule) => Rule.required().min(1),
+      options: {layout: 'tags'},
+      description:
+        'Введите значение и нажмите Enter (например: white-gold, rose-gold, yellow-gold, silver или свой вариант вроде Платина).',
     }),
     defineField({
       name: 'assay',
-      title: 'Проба',
+      title: 'Проба (код или текст для фильтра)',
       type: 'string',
+      description: 'Стандартные: gold-585, gold-750, silver-925 — или свой вариант (например: Платина 950)',
       initialValue: 'gold-585',
-      options: {
-        list: [
-          {title: 'Золото 585', value: 'gold-585'},
-          {title: 'Золото 750', value: 'gold-750'},
-          {title: 'Серебро 925', value: 'silver-925'},
-        ],
-      },
       validation: (Rule) => Rule.required(),
     }),
     defineField({

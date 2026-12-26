@@ -1,11 +1,4 @@
 import { ReactNode, createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import type {
-  AssayFilterId,
-  JewelryCategory,
-  JewelryStone,
-  MetalFilterId,
-  StoneFilterId,
-} from '../data/products';
 
 export type Language = 'ru' | 'en';
 
@@ -137,14 +130,14 @@ export interface Translations {
     brand: string;
     collections: string;
     category: string;
-    categories: Record<Exclude<JewelryCategory, 'all'>, string>;
+    categories: Record<string, string>;
     stone: string;
-    stoneFilters: Record<StoneFilterId, string>;
-    stones: Record<JewelryStone, string>;
+    stoneFilters: Record<string, string>;
+    stones: Record<string, string>;
     metal: string;
-    metalFilters: Record<MetalFilterId, string>;
+    metalFilters: Record<string, string>;
     assay: string;
-    assayFilters: Record<AssayFilterId, string>;
+    assayFilters: Record<string, string>;
     sort: string;
     sortLabels: {
       popular: string;

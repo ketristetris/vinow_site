@@ -57,6 +57,8 @@ export function ItemModal({
   const displayCat = lang === 'ru' ? item.categoryLabel : item.categoryLabelEn;
   const displayDesc = lang === 'ru' ? item.description : item.descriptionEn;
   const displayMetal = lang === 'ru' ? item.metal : item.metalEn;
+  const displayStone =
+    lang === 'ru' ? item.stone : item.stoneEn || t.catalog.stones[item.stone] || item.stone;
   const displayFinish = lang === 'ru' ? item.finish : item.finishEn;
   const salonName = lang === 'ru' ? BOUTIQUE_INFO.salonName : BOUTIQUE_INFO.salonNameEn;
   const complex = lang === 'ru' ? BOUTIQUE_INFO.complex : BOUTIQUE_INFO.complexEn;
@@ -179,7 +181,7 @@ export function ItemModal({
           <dl className="item-modal__specs">
             <div className="item-modal__spec-row">
               <dt>{t.modal.specStones}</dt>
-              <dd>{t.catalog.stones[item.stone]}</dd>
+              <dd>{displayStone}</dd>
             </div>
             <div className="item-modal__spec-row">
               <dt>{t.modal.specMetal}</dt>

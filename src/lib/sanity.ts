@@ -1,13 +1,6 @@
 import type {
-  AssayFilterId,
   AvailabilityStatus,
-  JewelryBrand,
-  JewelryCategory,
-  JewelryCollection,
   JewelryItem,
-  JewelryStone,
-  MetalFilterId,
-  StoneFilterId,
 } from '../data/products';
 
 export const SANITY_PROJECT_ID =
@@ -23,6 +16,28 @@ export interface SanitySiteMedia {
   catalogVideoSecond?: string;
 }
 
+export interface SanityFilterOption {
+  value: string;
+  labelRu: string;
+  labelEn?: string;
+  swatchColor?: string;
+}
+
+export interface SanityCatalogFiltersConfig {
+  showBrand?: boolean;
+  showCollection?: boolean;
+  showCategory?: boolean;
+  showStone?: boolean;
+  showMetal?: boolean;
+  showAssay?: boolean;
+  brands?: SanityFilterOption[];
+  collections?: SanityFilterOption[];
+  categories?: SanityFilterOption[];
+  stones?: SanityFilterOption[];
+  metals?: SanityFilterOption[];
+  assays?: SanityFilterOption[];
+}
+
 const JEWELRY_GROQ_QUERY = `*[_type == "jewelryItem"] | order(coalesce(orderRank, 999) asc, _createdAt asc) {
   "id": coalesce(slug.current, _id),
   article,
@@ -34,6 +49,7 @@ const JEWELRY_GROQ_QUERY = `*[_type == "jewelryItem"] | order(coalesce(orderRank
   categoryLabelEn,
   availability,
   stone,
+  stoneEn,
   stoneFilters,
   collection,
   metal,
@@ -56,23 +72,39 @@ const SITE_MEDIA_GROQ_QUERY = `*[_type == "siteMedia"] | order(_updatedAt desc)[
   "catalogVideoSecond": catalogVideoSecond.asset->url
 }`;
 
+const CATALOG_FILTERS_GROQ_QUERY = `*[_type == "catalogFilters"] | order(_updatedAt desc)[0] {
+  showBrand,
+  showCollection,
+  showCategory,
+  showStone,
+  showMetal,
+  showAssay,
+  brands[] { value, labelRu, labelEn },
+  collections[] { value, labelRu, labelEn },
+  categories[] { value, labelRu, labelEn },
+  stones[] { value, labelRu, labelEn, swatchColor },
+  metals[] { value, labelRu, labelEn, swatchColor },
+  assays[] { value, labelRu, labelEn }
+}`;
+
 interface SanityRawJewelryItem {
   id?: string;
   article?: string;
-  brand?: JewelryBrand;
+  brand?: string;
   name?: string;
   nameEn?: string;
-  category?: Exclude<JewelryCategory, 'all'>;
+  category?: string;
   categoryLabel?: string;
   categoryLabelEn?: string;
   availability?: AvailabilityStatus;
-  stone?: JewelryStone;
-  stoneFilters?: StoneFilterId[];
-  collection?: JewelryCollection;
+  stone?: string;
+  stoneEn?: string;
+  stoneFilters?: string[];
+  collection?: string;
   metal?: string;
   metalEn?: string;
-  metalFilters?: MetalFilterId[];
-  assay?: AssayFilterId;
+  metalFilters?: string[];
+  assay?: string;
   finish?: string;
   finishEn?: string;
   description?: string;
@@ -82,10 +114,7 @@ interface SanityRawJewelryItem {
   videoUrl?: string;
 }
 
-const DEFAULT_CATEGORY_LABELS: Record<
-  Exclude<JewelryCategory, 'all'>,
-  { ru: string; en: string }
-> = {
+const DEFAULT_CATEGORY_LABELS: Record<string, { ru: string; en: string }> = {
   rings: { ru: 'Кольцо', en: 'Ring' },
   earrings: { ru: 'Серьги', en: 'Earrings' },
   necklaces: { ru: 'Колье', en: 'Necklace' },
@@ -97,39 +126,42 @@ function formatSanitySquareImage(url: string, isModel = false): string {
   if (isModel) {
     return `${url}${sep}w=1000&h=1000&fit=crop&auto=format&q=88`;
   }
-  // Keep studio jewelry packshots uncropped on crisp white square canvas
   return `${url}${sep}w=1000&h=1000&fit=fill&bg=ffffff&auto=format&q=90`;
+}
+
+function cleanStringArray(list?: string[]): string[] {
+  if (!Array.isArray(list)) return [];
+  return list.map((x) => (typeof x === 'string' ? x.trim() : '')).filter(Boolean);
 }
 
 function mapSanityItem(raw: SanityRawJewelryItem): JewelryItem | null {
   if (!raw.id || !raw.name || !raw.imageUrl) return null;
-  const category: Exclude<JewelryCategory, 'all'> =
-    raw.category && raw.category in DEFAULT_CATEGORY_LABELS ? raw.category : 'rings';
-  const catDefaults = DEFAULT_CATEGORY_LABELS[category];
+
+  const category = raw.category?.trim() || 'rings';
+  const catDefaults = DEFAULT_CATEGORY_LABELS[category] || { ru: category, en: category };
+  const stone = raw.stone?.trim() || 'Без вставок';
+  const stoneFilters = cleanStringArray(raw.stoneFilters);
+  const metal = raw.metal?.trim() || 'Белое золото 585°';
+  const metalFilters = cleanStringArray(raw.metalFilters);
 
   return {
     id: raw.id,
     article: raw.article?.trim() || raw.id.toUpperCase(),
-    brand: raw.brand === 'VINOW' ? 'VINOW' : 'ROBERTO BRAVO',
+    brand: raw.brand?.trim() || 'ROBERTO BRAVO',
     name: raw.name.trim(),
     nameEn: raw.nameEn?.trim() || raw.name.trim(),
     category,
     categoryLabel: raw.categoryLabel?.trim() || catDefaults.ru,
     categoryLabelEn: raw.categoryLabelEn?.trim() || catDefaults.en,
     availability: raw.availability === 'preorder' ? 'preorder' : 'in-stock',
-    stone: raw.stone || 'Голубые бриллианты',
-    stoneFilters:
-      Array.isArray(raw.stoneFilters) && raw.stoneFilters.length > 0
-        ? raw.stoneFilters
-        : ['blue-diamond'],
-    collection: raw.collection === 'Salsa' ? 'Salsa' : 'Naviblue',
-    metal: raw.metal?.trim() || 'Белое золото 585°',
-    metalEn: raw.metalEn?.trim() || '14k White Gold',
-    metalFilters:
-      Array.isArray(raw.metalFilters) && raw.metalFilters.length > 0
-        ? raw.metalFilters
-        : ['white-gold'],
-    assay: raw.assay || 'gold-585',
+    stone,
+    stoneEn: raw.stoneEn?.trim() || undefined,
+    stoneFilters: stoneFilters.length > 0 ? stoneFilters : [stone],
+    collection: raw.collection?.trim() || 'Salsa',
+    metal,
+    metalEn: raw.metalEn?.trim() || metal,
+    metalFilters: metalFilters.length > 0 ? metalFilters : [metal],
+    assay: raw.assay?.trim() || 'gold-585',
     finish: raw.finish?.trim() || '',
     finishEn: raw.finishEn?.trim() || raw.finish?.trim() || '',
     description: raw.description?.trim() || '',
@@ -173,5 +205,17 @@ export async function fetchSanitySiteMedia(
   if (!res.ok) return null;
 
   const json = (await res.json()) as { result?: SanitySiteMedia | null };
+  return json.result ?? null;
+}
+
+export async function fetchSanityCatalogFilters(
+  signal?: AbortSignal,
+): Promise<SanityCatalogFiltersConfig | null> {
+  if (!SANITY_PROJECT_ID || !SANITY_DATASET) return null;
+
+  const res = await fetch(buildSanityEndpoint(CATALOG_FILTERS_GROQ_QUERY), { signal });
+  if (!res.ok) return null;
+
+  const json = (await res.json()) as { result?: SanityCatalogFiltersConfig | null };
   return json.result ?? null;
 }

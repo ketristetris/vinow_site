@@ -15,23 +15,28 @@ import {
   CATEGORIES,
   FILTER_COLLECTIONS,
   JewelryBrand,
-  JewelryCategory,
   JewelryItem,
   METAL_FILTERS,
   MetalFilterId,
   STONE_FILTERS,
   StoneFilterId,
 } from '../data/products';
+import type { SanityCatalogFiltersConfig, SanityFilterOption } from '../lib/sanity';
 import { useLanguage } from '../i18n/LanguageContext';
 import './CatalogSection.css';
 
 type DropdownKey = 'brand' | 'collection' | 'category' | 'stone' | 'metal' | 'assay' | 'sort';
 type SortMode = 'popular' | 'name-asc' | 'article';
-type CategoryValue = Exclude<JewelryCategory, 'all'>;
-type CollectionFilterValue = 'Salsa' | 'Naviblue';
+
+interface ResolvedFilterOption {
+  id: string;
+  label: string;
+  swatchColor?: string;
+}
 
 interface CatalogSectionProps {
   items: JewelryItem[];
+  filterConfig?: SanityCatalogFiltersConfig | null;
   catalogVideos?: {
     first?: string;
     second?: string;
@@ -49,6 +54,73 @@ const CATALOG_VIDEOS = {
   mavi: './video/RB_MAVIPIRLANTA_3.mp4',
 } as const;
 
+function inferGemColor(stone: string): string | undefined {
+  const s = stone.toLowerCase();
+  if (s.includes('изумруд') || s.includes('emerald')) return '#1E7B53';
+  if (s.includes('рубин') || s.includes('ruby') || s.includes('гранат') || s.includes('garnet')) {
+    return '#9E1B32';
+  }
+  if (s.includes('сапфир') || s.includes('sapphire')) return '#1D4E89';
+  if (s.includes('аметист') || s.includes('amethyst')) return '#6E458E';
+  if (s.includes('топаз') || s.includes('topaz') || s.includes('аквамарин') || s.includes('aquamarine')) {
+    return '#65B2D4';
+  }
+  if (s.includes('бирюз') || s.includes('turquoise') || s.includes('тиффани')) return '#5CC2BD';
+  if (s.includes('жемчуг') || s.includes('pearl') || s.includes('опал') || s.includes('opal')) {
+    return '#F3EFEA';
+  }
+  if (s.includes('цитрин') || s.includes('citrine') || s.includes('янтар') || s.includes('amber')) {
+    return '#D69A32';
+  }
+  if (s.includes('турмалин') || s.includes('tourmaline') || s.includes('розов') || s.includes('pink')) {
+    return '#D66C8B';
+  }
+  if (s.includes('оникс') || s.includes('onyx') || s.includes('чёрн') || s.includes('черн') || s.includes('black')) {
+    return '#232020';
+  }
+  return undefined;
+}
+
+function mergeFilterOptions(
+  sanityList: SanityFilterOption[] | undefined,
+  defaults: { id: string; label: string }[],
+  discoveredIds: string[],
+  lang: 'ru' | 'en',
+  fallbackLabels?: Record<string, string>,
+): ResolvedFilterOption[] {
+  const result: ResolvedFilterOption[] = [];
+  const seen = new Set<string>();
+
+  const hasSanityList = Array.isArray(sanityList) && sanityList.length > 0;
+  if (hasSanityList) {
+    for (const opt of sanityList) {
+      const id = opt.value?.trim();
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      const label =
+        lang === 'en'
+          ? opt.labelEn?.trim() || opt.labelRu?.trim() || id
+          : opt.labelRu?.trim() || id;
+      result.push({ id, label, swatchColor: opt.swatchColor?.trim() || undefined });
+    }
+  } else {
+    for (const def of defaults) {
+      if (seen.has(def.id)) continue;
+      seen.add(def.id);
+      result.push({ id: def.id, label: fallbackLabels?.[def.id] || def.label });
+    }
+  }
+
+  for (const rawId of discoveredIds) {
+    const id = rawId.trim();
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    result.push({ id, label: fallbackLabels?.[id] || id });
+  }
+
+  return result;
+}
+
 function CatalogVideoTile({ src, variant }: { src: string; variant: 'right' | 'left' }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -62,11 +134,12 @@ function CatalogVideoTile({ src, variant }: { src: string; variant: 'right' | 'l
         // Autoplay may be deferred until user interaction
       });
     }
-  }, []);
+  }, [src]);
 
   return (
     <div className={`rb-video-tile rb-video-tile--${variant}`} aria-hidden="true">
       <video
+        key={src}
         ref={videoRef}
         className="rb-video-tile__video"
         src={src}
@@ -81,7 +154,7 @@ function CatalogVideoTile({ src, variant }: { src: string; variant: 'right' | 'l
   );
 }
 
-function CategoryLineIcon({ category }: { category: CategoryValue }) {
+function CategoryLineIcon({ category }: { category: string }) {
   if (category === 'rings') {
     return (
       <svg viewBox="0 0 22 22" fill="none" className="rb-cat-icon" aria-hidden="true">
@@ -124,26 +197,73 @@ function CategoryLineIcon({ category }: { category: CategoryValue }) {
       </svg>
     );
   }
+  if (category === 'bracelets') {
+    return (
+      <svg viewBox="0 0 22 22" fill="none" className="rb-cat-icon" aria-hidden="true">
+        <ellipse cx="11" cy="11.5" rx="7.5" ry="5.5" stroke="currentColor" strokeWidth="1.35" />
+        <path d="M11 5.2 L12.4 6.6 L11 8 L9.6 6.6 Z" fill="currentColor" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 22 22" fill="none" className="rb-cat-icon" aria-hidden="true">
-      <ellipse cx="11" cy="11.5" rx="7.5" ry="5.5" stroke="currentColor" strokeWidth="1.35" />
-      <path d="M11 5.2 L12.4 6.6 L11 8 L9.6 6.6 Z" fill="currentColor" />
+      <path
+        d="M11 4 L15.5 11 L11 18 L6.5 11 Z"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
-function StoneSwatch({ stone }: { stone: StoneFilterId }) {
-  const cls =
-    stone === 'blue-diamond'
-      ? 'rb-stone-swatch rb-stone-swatch--blue'
-      : stone === 'diamond'
-        ? 'rb-stone-swatch rb-stone-swatch--white'
-        : 'rb-stone-swatch rb-stone-swatch--none';
-  return <span className={cls} aria-hidden="true" />;
+function StoneSwatch({ stone, color }: { stone: StoneFilterId; color?: string }) {
+  if (color) {
+    return (
+      <span
+        className="rb-stone-swatch"
+        style={{ background: color, borderColor: 'rgba(255, 255, 255, 0.35)' }}
+        aria-hidden="true"
+      />
+    );
+  }
+  if (stone === 'blue-diamond') {
+    return <span className="rb-stone-swatch rb-stone-swatch--blue" aria-hidden="true" />;
+  }
+  if (stone === 'diamond') {
+    return <span className="rb-stone-swatch rb-stone-swatch--white" aria-hidden="true" />;
+  }
+  if (stone === 'none' || stone.toLowerCase().includes('без вставок')) {
+    return <span className="rb-stone-swatch rb-stone-swatch--none" aria-hidden="true" />;
+  }
+  const inferred = inferGemColor(stone);
+  return (
+    <span
+      className="rb-stone-swatch"
+      style={{
+        background: inferred || 'radial-gradient(circle at 35% 35%, #f5efe6, #c6b7a4)',
+        borderColor: 'rgba(255, 255, 255, 0.32)',
+      }}
+      aria-hidden="true"
+    />
+  );
 }
 
-function MetalSwatch({ metal }: { metal: MetalFilterId }) {
-  return <span className={`rb-metal-swatch rb-metal-swatch--${metal}`} aria-hidden="true" />;
+function MetalSwatch({ metal, color }: { metal: MetalFilterId; color?: string }) {
+  if (color) {
+    return <span className="rb-metal-swatch" style={{ background: color }} aria-hidden="true" />;
+  }
+  const known = metal === 'white-gold' || metal === 'rose-gold' || metal === 'yellow-gold' || metal === 'silver';
+  if (known) {
+    return <span className={`rb-metal-swatch rb-metal-swatch--${metal}`} aria-hidden="true" />;
+  }
+  return (
+    <span
+      className="rb-metal-swatch"
+      style={{ background: 'linear-gradient(135deg, #f1ebe3, #b9ab99)' }}
+      aria-hidden="true"
+    />
+  );
 }
 
 interface CatalogCardProps {
@@ -157,6 +277,8 @@ function CatalogCard({ item, isSaved, onToggleSave, onSelectItem }: CatalogCardP
   const { lang, t } = useLanguage();
   const displayName = lang === 'ru' ? item.name : item.nameEn;
   const displayMetal = lang === 'ru' ? item.metal : item.metalEn;
+  const displayStone =
+    lang === 'ru' ? item.stone : item.stoneEn || t.catalog.stones[item.stone] || item.stone;
 
   return (
     <article className={`rb-card ${item.modelImage ? 'rb-card--has-model' : ''}`}>
@@ -213,7 +335,7 @@ function CatalogCard({ item, isSaved, onToggleSave, onSelectItem }: CatalogCardP
         onClick={() => onSelectItem(item)}
         aria-label={t.catalog.itemDetailsAria(displayName)}
       >
-        <span className="rb-card__stone">{t.catalog.stones[item.stone]}</span>
+        <span className="rb-card__stone">{displayStone}</span>
         <h3 className="rb-card__title">{displayName}</h3>
 
         <div className="rb-card__footer">
@@ -242,6 +364,7 @@ function CatalogCard({ item, isSaved, onToggleSave, onSelectItem }: CatalogCardP
 
 export function CatalogSection({
   items,
+  filterConfig,
   catalogVideos,
   savedIds,
   onToggleSave,
@@ -251,8 +374,8 @@ export function CatalogSection({
   const { lang, t } = useLanguage();
   const [openDropdown, setOpenDropdown] = useState<DropdownKey | null>(null);
   const [selectedBrands, setSelectedBrands] = useState<JewelryBrand[]>([]);
-  const [selectedCollections, setSelectedCollections] = useState<CollectionFilterValue[]>([]);
-  const [selectedCategories, setSelectedCategories] = useState<CategoryValue[]>([]);
+  const [selectedCollections, setSelectedCollections] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedStones, setSelectedStones] = useState<StoneFilterId[]>([]);
   const [selectedMetals, setSelectedMetals] = useState<MetalFilterId[]>([]);
   const [selectedAssays, setSelectedAssays] = useState<AssayFilterId[]>([]);
@@ -261,6 +384,83 @@ export function CatalogSection({
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const barRef = useRef<HTMLDivElement | null>(null);
+
+  const showBrand = filterConfig?.showBrand !== false;
+  const showCollection = filterConfig?.showCollection !== false;
+  const showCategory = filterConfig?.showCategory !== false;
+  const showStone = filterConfig?.showStone !== false;
+  const showMetal = filterConfig?.showMetal !== false;
+  const showAssay = filterConfig?.showAssay !== false;
+
+  const brandOptions = useMemo(
+    () =>
+      mergeFilterOptions(
+        filterConfig?.brands,
+        BRANDS.map((b) => ({ id: b, label: b })),
+        items.map((i) => i.brand),
+        lang,
+      ),
+    [filterConfig?.brands, items, lang],
+  );
+
+  const collectionOptions = useMemo(
+    () =>
+      mergeFilterOptions(
+        filterConfig?.collections,
+        FILTER_COLLECTIONS,
+        items.map((i) => i.collection),
+        lang,
+      ),
+    [filterConfig?.collections, items, lang],
+  );
+
+  const categoryOptions = useMemo(
+    () =>
+      mergeFilterOptions(
+        filterConfig?.categories,
+        CATEGORIES,
+        items.map((i) => i.category),
+        lang,
+        t.catalog.categories,
+      ),
+    [filterConfig?.categories, items, lang, t.catalog.categories],
+  );
+
+  const stoneOptions = useMemo(
+    () =>
+      mergeFilterOptions(
+        filterConfig?.stones,
+        STONE_FILTERS,
+        items.flatMap((i) => i.stoneFilters),
+        lang,
+        t.catalog.stoneFilters,
+      ),
+    [filterConfig?.stones, items, lang, t.catalog.stoneFilters],
+  );
+
+  const metalOptions = useMemo(
+    () =>
+      mergeFilterOptions(
+        filterConfig?.metals,
+        METAL_FILTERS,
+        items.flatMap((i) => i.metalFilters),
+        lang,
+        t.catalog.metalFilters,
+      ),
+    [filterConfig?.metals, items, lang, t.catalog.metalFilters],
+  );
+
+  const assayOptions = useMemo(
+    () =>
+      mergeFilterOptions(
+        filterConfig?.assays,
+        ASSAY_FILTERS,
+        items.map((i) => i.assay),
+        lang,
+        t.catalog.assayFilters,
+      ),
+    [filterConfig?.assays, items, lang, t.catalog.assayFilters],
+  );
 
   useEffect(() => {
     if (!mobileFiltersOpen) return;
@@ -324,10 +524,7 @@ export function CatalogSection({
   const filteredItems = useMemo(() => {
     const base = items.filter((item) => {
       if (selectedBrands.length > 0 && !selectedBrands.includes(item.brand)) return false;
-      if (
-        selectedCollections.length > 0 &&
-        !selectedCollections.includes(item.collection as CollectionFilterValue)
-      ) {
+      if (selectedCollections.length > 0 && !selectedCollections.includes(item.collection)) {
         return false;
       }
       if (selectedCategories.length > 0 && !selectedCategories.includes(item.category)) return false;
@@ -408,257 +605,269 @@ export function CatalogSection({
 
           <div className="rb-bar__filters">
             {/* 1. BRAND */}
-            <div className="rb-dd">
-              <button
-                type="button"
-                className={`rb-dd__trigger ${openDropdown === 'brand' ? 'is-open' : ''} ${
-                  selectedBrands.length > 0 ? 'has-value' : ''
-                }`}
-                onClick={() => toggleDropdown('brand')}
-                aria-expanded={openDropdown === 'brand'}
-              >
-                <span>{t.catalog.brand}</span>
-                {selectedBrands.length > 0 && (
-                  <span className="rb-dd__badge">{selectedBrands.length}</span>
-                )}
-                <ChevronDown size={14} strokeWidth={1.6} className="rb-dd__chevron" />
-              </button>
+            {showBrand && brandOptions.length > 0 && (
+              <div className="rb-dd">
+                <button
+                  type="button"
+                  className={`rb-dd__trigger ${openDropdown === 'brand' ? 'is-open' : ''} ${
+                    selectedBrands.length > 0 ? 'has-value' : ''
+                  }`}
+                  onClick={() => toggleDropdown('brand')}
+                  aria-expanded={openDropdown === 'brand'}
+                >
+                  <span>{t.catalog.brand}</span>
+                  {selectedBrands.length > 0 && (
+                    <span className="rb-dd__badge">{selectedBrands.length}</span>
+                  )}
+                  <ChevronDown size={14} strokeWidth={1.6} className="rb-dd__chevron" />
+                </button>
 
-              {openDropdown === 'brand' && (
-                <div className="rb-dd__menu" role="menu">
-                  {BRANDS.map((brand) => {
-                    const active = selectedBrands.includes(brand);
-                    return (
-                      <button
-                        key={brand}
-                        type="button"
-                        role="menuitemcheckbox"
-                        aria-checked={active}
-                        className={`rb-dd__option ${active ? 'is-selected' : ''}`}
-                        onClick={() => setSelectedBrands((prev) => toggleInList(prev, brand))}
-                      >
-                        <span className="rb-dd__check">
-                          {active && <Check size={11} strokeWidth={2.4} />}
-                        </span>
-                        <span>{brand}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                {openDropdown === 'brand' && (
+                  <div className="rb-dd__menu" role="menu">
+                    {brandOptions.map((brand) => {
+                      const active = selectedBrands.includes(brand.id);
+                      return (
+                        <button
+                          key={brand.id}
+                          type="button"
+                          role="menuitemcheckbox"
+                          aria-checked={active}
+                          className={`rb-dd__option ${active ? 'is-selected' : ''}`}
+                          onClick={() => setSelectedBrands((prev) => toggleInList(prev, brand.id))}
+                        >
+                          <span className="rb-dd__check">
+                            {active && <Check size={11} strokeWidth={2.4} />}
+                          </span>
+                          <span>{brand.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* 2. COLLECTIONS */}
-            <div className="rb-dd">
-              <button
-                type="button"
-                className={`rb-dd__trigger ${openDropdown === 'collection' ? 'is-open' : ''} ${
-                  selectedCollections.length > 0 ? 'has-value' : ''
-                }`}
-                onClick={() => toggleDropdown('collection')}
-                aria-expanded={openDropdown === 'collection'}
-              >
-                <span>{t.catalog.collections}</span>
-                {selectedCollections.length > 0 && (
-                  <span className="rb-dd__badge">{selectedCollections.length}</span>
-                )}
-                <ChevronDown size={14} strokeWidth={1.6} className="rb-dd__chevron" />
-              </button>
+            {showCollection && collectionOptions.length > 0 && (
+              <div className="rb-dd">
+                <button
+                  type="button"
+                  className={`rb-dd__trigger ${openDropdown === 'collection' ? 'is-open' : ''} ${
+                    selectedCollections.length > 0 ? 'has-value' : ''
+                  }`}
+                  onClick={() => toggleDropdown('collection')}
+                  aria-expanded={openDropdown === 'collection'}
+                >
+                  <span>{t.catalog.collections}</span>
+                  {selectedCollections.length > 0 && (
+                    <span className="rb-dd__badge">{selectedCollections.length}</span>
+                  )}
+                  <ChevronDown size={14} strokeWidth={1.6} className="rb-dd__chevron" />
+                </button>
 
-              {openDropdown === 'collection' && (
-                <div className="rb-dd__menu" role="menu">
-                  {FILTER_COLLECTIONS.map((col) => {
-                    const active = selectedCollections.includes(col.id);
-                    return (
-                      <button
-                        key={col.id}
-                        type="button"
-                        role="menuitemcheckbox"
-                        aria-checked={active}
-                        className={`rb-dd__option ${active ? 'is-selected' : ''}`}
-                        onClick={() =>
-                          setSelectedCollections((prev) => toggleInList(prev, col.id))
-                        }
-                      >
-                        <span className="rb-dd__check">
-                          {active && <Check size={11} strokeWidth={2.4} />}
-                        </span>
-                        <span>{col.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                {openDropdown === 'collection' && (
+                  <div className="rb-dd__menu" role="menu">
+                    {collectionOptions.map((col) => {
+                      const active = selectedCollections.includes(col.id);
+                      return (
+                        <button
+                          key={col.id}
+                          type="button"
+                          role="menuitemcheckbox"
+                          aria-checked={active}
+                          className={`rb-dd__option ${active ? 'is-selected' : ''}`}
+                          onClick={() =>
+                            setSelectedCollections((prev) => toggleInList(prev, col.id))
+                          }
+                        >
+                          <span className="rb-dd__check">
+                            {active && <Check size={11} strokeWidth={2.4} />}
+                          </span>
+                          <span>{col.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* 3. CATEGORY */}
-            <div className="rb-dd">
-              <button
-                type="button"
-                className={`rb-dd__trigger ${openDropdown === 'category' ? 'is-open' : ''} ${
-                  selectedCategories.length > 0 ? 'has-value' : ''
-                }`}
-                onClick={() => toggleDropdown('category')}
-                aria-expanded={openDropdown === 'category'}
-              >
-                <span>{t.catalog.category}</span>
-                {selectedCategories.length > 0 && (
-                  <span className="rb-dd__badge">{selectedCategories.length}</span>
-                )}
-                <ChevronDown size={14} strokeWidth={1.6} className="rb-dd__chevron" />
-              </button>
+            {showCategory && categoryOptions.length > 0 && (
+              <div className="rb-dd">
+                <button
+                  type="button"
+                  className={`rb-dd__trigger ${openDropdown === 'category' ? 'is-open' : ''} ${
+                    selectedCategories.length > 0 ? 'has-value' : ''
+                  }`}
+                  onClick={() => toggleDropdown('category')}
+                  aria-expanded={openDropdown === 'category'}
+                >
+                  <span>{t.catalog.category}</span>
+                  {selectedCategories.length > 0 && (
+                    <span className="rb-dd__badge">{selectedCategories.length}</span>
+                  )}
+                  <ChevronDown size={14} strokeWidth={1.6} className="rb-dd__chevron" />
+                </button>
 
-              {openDropdown === 'category' && (
-                <div className="rb-dd__menu rb-dd__menu--wide" role="menu">
-                  {CATEGORIES.map((cat) => {
-                    const active = selectedCategories.includes(cat.id);
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        role="menuitemcheckbox"
-                        aria-checked={active}
-                        className={`rb-dd__option ${active ? 'is-selected' : ''}`}
-                        onClick={() =>
-                          setSelectedCategories((prev) => toggleInList(prev, cat.id))
-                        }
-                      >
-                        <span className="rb-dd__check">
-                          {active && <Check size={11} strokeWidth={2.4} />}
-                        </span>
-                        <CategoryLineIcon category={cat.id} />
-                        <span>{t.catalog.categories[cat.id]}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                {openDropdown === 'category' && (
+                  <div className="rb-dd__menu rb-dd__menu--wide" role="menu">
+                    {categoryOptions.map((cat) => {
+                      const active = selectedCategories.includes(cat.id);
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          role="menuitemcheckbox"
+                          aria-checked={active}
+                          className={`rb-dd__option ${active ? 'is-selected' : ''}`}
+                          onClick={() =>
+                            setSelectedCategories((prev) => toggleInList(prev, cat.id))
+                          }
+                        >
+                          <span className="rb-dd__check">
+                            {active && <Check size={11} strokeWidth={2.4} />}
+                          </span>
+                          <CategoryLineIcon category={cat.id} />
+                          <span>{cat.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* 4. GEMSTONE */}
-            <div className="rb-dd">
-              <button
-                type="button"
-                className={`rb-dd__trigger ${openDropdown === 'stone' ? 'is-open' : ''} ${
-                  selectedStones.length > 0 ? 'has-value' : ''
-                }`}
-                onClick={() => toggleDropdown('stone')}
-                aria-expanded={openDropdown === 'stone'}
-              >
-                <span>{t.catalog.stone}</span>
-                {selectedStones.length > 0 && (
-                  <span className="rb-dd__badge">{selectedStones.length}</span>
-                )}
-                <ChevronDown size={14} strokeWidth={1.6} className="rb-dd__chevron" />
-              </button>
+            {showStone && stoneOptions.length > 0 && (
+              <div className="rb-dd">
+                <button
+                  type="button"
+                  className={`rb-dd__trigger ${openDropdown === 'stone' ? 'is-open' : ''} ${
+                    selectedStones.length > 0 ? 'has-value' : ''
+                  }`}
+                  onClick={() => toggleDropdown('stone')}
+                  aria-expanded={openDropdown === 'stone'}
+                >
+                  <span>{t.catalog.stone}</span>
+                  {selectedStones.length > 0 && (
+                    <span className="rb-dd__badge">{selectedStones.length}</span>
+                  )}
+                  <ChevronDown size={14} strokeWidth={1.6} className="rb-dd__chevron" />
+                </button>
 
-              {openDropdown === 'stone' && (
-                <div className="rb-dd__menu rb-dd__menu--wide" role="menu">
-                  {STONE_FILTERS.map((stone) => {
-                    const active = selectedStones.includes(stone.id);
-                    return (
-                      <button
-                        key={stone.id}
-                        type="button"
-                        role="menuitemcheckbox"
-                        aria-checked={active}
-                        className={`rb-dd__option ${active ? 'is-selected' : ''}`}
-                        onClick={() => setSelectedStones((prev) => toggleInList(prev, stone.id))}
-                      >
-                        <span className="rb-dd__check">
-                          {active && <Check size={11} strokeWidth={2.4} />}
-                        </span>
-                        <StoneSwatch stone={stone.id} />
-                        <span>{t.catalog.stoneFilters[stone.id]}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                {openDropdown === 'stone' && (
+                  <div className="rb-dd__menu rb-dd__menu--wide" role="menu">
+                    {stoneOptions.map((stone) => {
+                      const active = selectedStones.includes(stone.id);
+                      return (
+                        <button
+                          key={stone.id}
+                          type="button"
+                          role="menuitemcheckbox"
+                          aria-checked={active}
+                          className={`rb-dd__option ${active ? 'is-selected' : ''}`}
+                          onClick={() => setSelectedStones((prev) => toggleInList(prev, stone.id))}
+                        >
+                          <span className="rb-dd__check">
+                            {active && <Check size={11} strokeWidth={2.4} />}
+                          </span>
+                          <StoneSwatch stone={stone.id} color={stone.swatchColor} />
+                          <span>{stone.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* 5. METAL */}
-            <div className="rb-dd">
-              <button
-                type="button"
-                className={`rb-dd__trigger ${openDropdown === 'metal' ? 'is-open' : ''} ${
-                  selectedMetals.length > 0 ? 'has-value' : ''
-                }`}
-                onClick={() => toggleDropdown('metal')}
-                aria-expanded={openDropdown === 'metal'}
-              >
-                <span>{t.catalog.metal}</span>
-                {selectedMetals.length > 0 && (
-                  <span className="rb-dd__badge">{selectedMetals.length}</span>
-                )}
-                <ChevronDown size={14} strokeWidth={1.6} className="rb-dd__chevron" />
-              </button>
+            {showMetal && metalOptions.length > 0 && (
+              <div className="rb-dd">
+                <button
+                  type="button"
+                  className={`rb-dd__trigger ${openDropdown === 'metal' ? 'is-open' : ''} ${
+                    selectedMetals.length > 0 ? 'has-value' : ''
+                  }`}
+                  onClick={() => toggleDropdown('metal')}
+                  aria-expanded={openDropdown === 'metal'}
+                >
+                  <span>{t.catalog.metal}</span>
+                  {selectedMetals.length > 0 && (
+                    <span className="rb-dd__badge">{selectedMetals.length}</span>
+                  )}
+                  <ChevronDown size={14} strokeWidth={1.6} className="rb-dd__chevron" />
+                </button>
 
-              {openDropdown === 'metal' && (
-                <div className="rb-dd__menu rb-dd__menu--wide" role="menu">
-                  {METAL_FILTERS.map((metal) => {
-                    const active = selectedMetals.includes(metal.id);
-                    return (
-                      <button
-                        key={metal.id}
-                        type="button"
-                        role="menuitemcheckbox"
-                        aria-checked={active}
-                        className={`rb-dd__option ${active ? 'is-selected' : ''}`}
-                        onClick={() => setSelectedMetals((prev) => toggleInList(prev, metal.id))}
-                      >
-                        <span className="rb-dd__check">
-                          {active && <Check size={11} strokeWidth={2.4} />}
-                        </span>
-                        <MetalSwatch metal={metal.id} />
-                        <span>{t.catalog.metalFilters[metal.id]}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                {openDropdown === 'metal' && (
+                  <div className="rb-dd__menu rb-dd__menu--wide" role="menu">
+                    {metalOptions.map((metal) => {
+                      const active = selectedMetals.includes(metal.id);
+                      return (
+                        <button
+                          key={metal.id}
+                          type="button"
+                          role="menuitemcheckbox"
+                          aria-checked={active}
+                          className={`rb-dd__option ${active ? 'is-selected' : ''}`}
+                          onClick={() => setSelectedMetals((prev) => toggleInList(prev, metal.id))}
+                        >
+                          <span className="rb-dd__check">
+                            {active && <Check size={11} strokeWidth={2.4} />}
+                          </span>
+                          <MetalSwatch metal={metal.id} color={metal.swatchColor} />
+                          <span>{metal.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* 6. ASSAY / HALLMARK */}
-            <div className="rb-dd">
-              <button
-                type="button"
-                className={`rb-dd__trigger ${openDropdown === 'assay' ? 'is-open' : ''} ${
-                  selectedAssays.length > 0 ? 'has-value' : ''
-                }`}
-                onClick={() => toggleDropdown('assay')}
-                aria-expanded={openDropdown === 'assay'}
-              >
-                <span>{t.catalog.assay}</span>
-                {selectedAssays.length > 0 && (
-                  <span className="rb-dd__badge">{selectedAssays.length}</span>
-                )}
-                <ChevronDown size={14} strokeWidth={1.6} className="rb-dd__chevron" />
-              </button>
+            {showAssay && assayOptions.length > 0 && (
+              <div className="rb-dd">
+                <button
+                  type="button"
+                  className={`rb-dd__trigger ${openDropdown === 'assay' ? 'is-open' : ''} ${
+                    selectedAssays.length > 0 ? 'has-value' : ''
+                  }`}
+                  onClick={() => toggleDropdown('assay')}
+                  aria-expanded={openDropdown === 'assay'}
+                >
+                  <span>{t.catalog.assay}</span>
+                  {selectedAssays.length > 0 && (
+                    <span className="rb-dd__badge">{selectedAssays.length}</span>
+                  )}
+                  <ChevronDown size={14} strokeWidth={1.6} className="rb-dd__chevron" />
+                </button>
 
-              {openDropdown === 'assay' && (
-                <div className="rb-dd__menu" role="menu">
-                  {ASSAY_FILTERS.map((assay) => {
-                    const active = selectedAssays.includes(assay.id);
-                    return (
-                      <button
-                        key={assay.id}
-                        type="button"
-                        role="menuitemcheckbox"
-                        aria-checked={active}
-                        className={`rb-dd__option ${active ? 'is-selected' : ''}`}
-                        onClick={() => setSelectedAssays((prev) => toggleInList(prev, assay.id))}
-                      >
-                        <span className="rb-dd__check">
-                          {active && <Check size={11} strokeWidth={2.4} />}
-                        </span>
-                        <span>{t.catalog.assayFilters[assay.id]}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                {openDropdown === 'assay' && (
+                  <div className="rb-dd__menu" role="menu">
+                    {assayOptions.map((assay) => {
+                      const active = selectedAssays.includes(assay.id);
+                      return (
+                        <button
+                          key={assay.id}
+                          type="button"
+                          role="menuitemcheckbox"
+                          aria-checked={active}
+                          className={`rb-dd__option ${active ? 'is-selected' : ''}`}
+                          onClick={() => setSelectedAssays((prev) => toggleInList(prev, assay.id))}
+                        >
+                          <span className="rb-dd__check">
+                            {active && <Check size={11} strokeWidth={2.4} />}
+                          </span>
+                          <span>{assay.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             <span className="rb-bar__divider" aria-hidden="true" />
 
@@ -746,137 +955,149 @@ export function CatalogSection({
 
             <div className="rb-filter-dialog__body">
               {/* 1. BRAND */}
-              <div className="rb-filter-group">
-                <span className="rb-filter-group__label">{t.catalog.brand}</span>
-                <div className="rb-filter-group__options">
-                  {BRANDS.map((brand) => {
-                    const active = selectedBrands.includes(brand);
-                    return (
-                      <button
-                        key={brand}
-                        type="button"
-                        aria-pressed={active}
-                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
-                        onClick={() => setSelectedBrands((prev) => toggleInList(prev, brand))}
-                      >
-                        <span>{brand}</span>
-                      </button>
-                    );
-                  })}
+              {showBrand && brandOptions.length > 0 && (
+                <div className="rb-filter-group">
+                  <span className="rb-filter-group__label">{t.catalog.brand}</span>
+                  <div className="rb-filter-group__options">
+                    {brandOptions.map((brand) => {
+                      const active = selectedBrands.includes(brand.id);
+                      return (
+                        <button
+                          key={brand.id}
+                          type="button"
+                          aria-pressed={active}
+                          className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                          onClick={() => setSelectedBrands((prev) => toggleInList(prev, brand.id))}
+                        >
+                          <span>{brand.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* 2. COLLECTIONS */}
-              <div className="rb-filter-group">
-                <span className="rb-filter-group__label">{t.catalog.collections}</span>
-                <div className="rb-filter-group__options">
-                  {FILTER_COLLECTIONS.map((col) => {
-                    const active = selectedCollections.includes(col.id);
-                    return (
-                      <button
-                        key={col.id}
-                        type="button"
-                        aria-pressed={active}
-                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
-                        onClick={() =>
-                          setSelectedCollections((prev) => toggleInList(prev, col.id))
-                        }
-                      >
-                        <span>{col.label}</span>
-                      </button>
-                    );
-                  })}
+              {showCollection && collectionOptions.length > 0 && (
+                <div className="rb-filter-group">
+                  <span className="rb-filter-group__label">{t.catalog.collections}</span>
+                  <div className="rb-filter-group__options">
+                    {collectionOptions.map((col) => {
+                      const active = selectedCollections.includes(col.id);
+                      return (
+                        <button
+                          key={col.id}
+                          type="button"
+                          aria-pressed={active}
+                          className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                          onClick={() =>
+                            setSelectedCollections((prev) => toggleInList(prev, col.id))
+                          }
+                        >
+                          <span>{col.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* 3. CATEGORY */}
-              <div className="rb-filter-group">
-                <span className="rb-filter-group__label">{t.catalog.category}</span>
-                <div className="rb-filter-group__options">
-                  {CATEGORIES.map((cat) => {
-                    const active = selectedCategories.includes(cat.id);
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        aria-pressed={active}
-                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
-                        onClick={() =>
-                          setSelectedCategories((prev) => toggleInList(prev, cat.id))
-                        }
-                      >
-                        <CategoryLineIcon category={cat.id} />
-                        <span>{t.catalog.categories[cat.id]}</span>
-                      </button>
-                    );
-                  })}
+              {showCategory && categoryOptions.length > 0 && (
+                <div className="rb-filter-group">
+                  <span className="rb-filter-group__label">{t.catalog.category}</span>
+                  <div className="rb-filter-group__options">
+                    {categoryOptions.map((cat) => {
+                      const active = selectedCategories.includes(cat.id);
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          aria-pressed={active}
+                          className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                          onClick={() =>
+                            setSelectedCategories((prev) => toggleInList(prev, cat.id))
+                          }
+                        >
+                          <CategoryLineIcon category={cat.id} />
+                          <span>{cat.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* 4. GEMSTONE */}
-              <div className="rb-filter-group">
-                <span className="rb-filter-group__label">{t.catalog.stone}</span>
-                <div className="rb-filter-group__options">
-                  {STONE_FILTERS.map((stone) => {
-                    const active = selectedStones.includes(stone.id);
-                    return (
-                      <button
-                        key={stone.id}
-                        type="button"
-                        aria-pressed={active}
-                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
-                        onClick={() => setSelectedStones((prev) => toggleInList(prev, stone.id))}
-                      >
-                        <StoneSwatch stone={stone.id} />
-                        <span>{t.catalog.stoneFilters[stone.id]}</span>
-                      </button>
-                    );
-                  })}
+              {showStone && stoneOptions.length > 0 && (
+                <div className="rb-filter-group">
+                  <span className="rb-filter-group__label">{t.catalog.stone}</span>
+                  <div className="rb-filter-group__options">
+                    {stoneOptions.map((stone) => {
+                      const active = selectedStones.includes(stone.id);
+                      return (
+                        <button
+                          key={stone.id}
+                          type="button"
+                          aria-pressed={active}
+                          className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                          onClick={() => setSelectedStones((prev) => toggleInList(prev, stone.id))}
+                        >
+                          <StoneSwatch stone={stone.id} color={stone.swatchColor} />
+                          <span>{stone.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* 5. METAL */}
-              <div className="rb-filter-group">
-                <span className="rb-filter-group__label">{t.catalog.metal}</span>
-                <div className="rb-filter-group__options">
-                  {METAL_FILTERS.map((metal) => {
-                    const active = selectedMetals.includes(metal.id);
-                    return (
-                      <button
-                        key={metal.id}
-                        type="button"
-                        aria-pressed={active}
-                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
-                        onClick={() => setSelectedMetals((prev) => toggleInList(prev, metal.id))}
-                      >
-                        <MetalSwatch metal={metal.id} />
-                        <span>{t.catalog.metalFilters[metal.id]}</span>
-                      </button>
-                    );
-                  })}
+              {showMetal && metalOptions.length > 0 && (
+                <div className="rb-filter-group">
+                  <span className="rb-filter-group__label">{t.catalog.metal}</span>
+                  <div className="rb-filter-group__options">
+                    {metalOptions.map((metal) => {
+                      const active = selectedMetals.includes(metal.id);
+                      return (
+                        <button
+                          key={metal.id}
+                          type="button"
+                          aria-pressed={active}
+                          className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                          onClick={() => setSelectedMetals((prev) => toggleInList(prev, metal.id))}
+                        >
+                          <MetalSwatch metal={metal.id} color={metal.swatchColor} />
+                          <span>{metal.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* 6. ASSAY */}
-              <div className="rb-filter-group">
-                <span className="rb-filter-group__label">{t.catalog.assay}</span>
-                <div className="rb-filter-group__options">
-                  {ASSAY_FILTERS.map((assay) => {
-                    const active = selectedAssays.includes(assay.id);
-                    return (
-                      <button
-                        key={assay.id}
-                        type="button"
-                        aria-pressed={active}
-                        className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
-                        onClick={() => setSelectedAssays((prev) => toggleInList(prev, assay.id))}
-                      >
-                        <span>{t.catalog.assayFilters[assay.id]}</span>
-                      </button>
-                    );
-                  })}
+              {showAssay && assayOptions.length > 0 && (
+                <div className="rb-filter-group">
+                  <span className="rb-filter-group__label">{t.catalog.assay}</span>
+                  <div className="rb-filter-group__options">
+                    {assayOptions.map((assay) => {
+                      const active = selectedAssays.includes(assay.id);
+                      return (
+                        <button
+                          key={assay.id}
+                          type="button"
+                          aria-pressed={active}
+                          className={`rb-filter-chip ${active ? 'is-selected' : ''}`}
+                          onClick={() => setSelectedAssays((prev) => toggleInList(prev, assay.id))}
+                        >
+                          <span>{assay.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* SORT */}
               <div className="rb-filter-group">

@@ -32,7 +32,7 @@ function loadSavedIds(): Set<string> {
 
 export default function App() {
   const { lang, t } = useLanguage();
-  const { items: catalogItems, siteMedia } = useJewelryCatalog();
+  const { items: catalogItems, siteMedia, catalogFilters } = useJewelryCatalog();
   const [activeSection, setActiveSection] = useState<SectionId>('hero');
   const [scrolled, setScrolled] = useState(false);
   const [selectedItem, setSelectedItem] = useState<JewelryItem | null>(null);
@@ -188,6 +188,7 @@ export default function App() {
 
         <CatalogSection
           items={catalogItems}
+          filterConfig={catalogFilters}
           catalogVideos={{
             first: siteMedia?.catalogVideoFirst,
             second: siteMedia?.catalogVideoSecond,

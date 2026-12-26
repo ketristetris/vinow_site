@@ -1,15 +1,12 @@
-export type JewelryCategory = 'all' | 'rings' | 'earrings' | 'necklaces' | 'bracelets';
+export type JewelryCategory = string;
 export type AvailabilityStatus = 'in-stock' | 'preorder';
-export type JewelryBrand = 'ROBERTO BRAVO' | 'VINOW';
-export type JewelryStone =
-  | 'Голубые бриллианты'
-  | 'Белые бриллианты'
-  | 'Голубые и белые бриллианты';
-export type JewelryCollection = 'Salsa' | 'Naviblue';
+export type JewelryBrand = string;
+export type JewelryStone = string;
+export type JewelryCollection = string;
 
-export type StoneFilterId = 'diamond' | 'blue-diamond' | 'none';
-export type MetalFilterId = 'white-gold' | 'rose-gold' | 'yellow-gold' | 'silver';
-export type AssayFilterId = 'gold-585' | 'gold-750' | 'silver-925';
+export type StoneFilterId = string;
+export type MetalFilterId = string;
+export type AssayFilterId = string;
 
 export interface JewelryItem {
   id: string;
@@ -17,11 +14,12 @@ export interface JewelryItem {
   brand: JewelryBrand;
   name: string;
   nameEn: string;
-  category: Exclude<JewelryCategory, 'all'>;
+  category: string;
   categoryLabel: string;
   categoryLabelEn: string;
   availability: AvailabilityStatus;
   stone: JewelryStone;
+  stoneEn?: string;
   stoneFilters: StoneFilterId[];
   collection: JewelryCollection;
   metal: string;
@@ -44,7 +42,7 @@ export const FILTER_COLLECTIONS: { id: JewelryCollection; label: string }[] = [
   { id: 'Naviblue', label: 'Naviblue' },
 ];
 
-export const CATEGORIES: { id: Exclude<JewelryCategory, 'all'>; label: string }[] = [
+export const CATEGORIES: { id: string; label: string }[] = [
   { id: 'rings', label: 'Кольца' },
   { id: 'earrings', label: 'Серьги' },
   { id: 'necklaces', label: 'Колье' },
