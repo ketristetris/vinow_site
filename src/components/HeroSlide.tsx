@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownRight } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import './HeroSlide.css';
 
 const HERO_VIDEO_ESPRESSO = './video/ROBERTO_BRAVO_60SN_RU.mp4';
@@ -15,6 +16,7 @@ function isMidnightIceTheme(): boolean {
 }
 
 export function HeroSlide() {
+  const { t } = useLanguage();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [videoSrc, setVideoSrc] = useState<string>(() =>
     isMidnightIceTheme() ? HERO_VIDEO_ICE : HERO_VIDEO_ESPRESSO,
@@ -44,7 +46,7 @@ export function HeroSlide() {
   }, [videoSrc]);
 
   return (
-    <section id="hero" className="hero" aria-label="ROBERTO BRAVO — Главный экран">
+    <section id="hero" className="hero" aria-label={t.hero.aria}>
       <video
         key={videoSrc}
         ref={videoRef}
@@ -65,16 +67,14 @@ export function HeroSlide() {
       <div className="container hero__content">
         <div className="hero__box">
           <h1 className="hero__brand">ROBERTO BRAVO</h1>
-          <p className="hero__subtitle">
-            Уникальные ювелирные украшения ручной работы · Москва, ТЦ «Капитолий»
-          </p>
+          <p className="hero__subtitle">{t.hero.subtitle}</p>
           <div className="hero__actions">
             <a href="#catalog" className="btn btn--primary hero__cta-primary">
-              <span>Смотреть коллекцию</span>
+              <span>{t.hero.ctaPrimary}</span>
               <ArrowDownRight size={16} strokeWidth={1.7} />
             </a>
             <a href="#contacts" className="btn hero__cta-secondary">
-              <span>Записаться на примерку</span>
+              <span>{t.hero.ctaSecondary}</span>
             </a>
           </div>
         </div>

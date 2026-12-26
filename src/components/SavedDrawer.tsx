@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Trash2, X } from 'lucide-react';
 import { JewelryItem } from '../data/products';
+import { useLanguage } from '../i18n/LanguageContext';
 import './SavedDrawer.css';
 
 interface SavedDrawerProps {
@@ -20,6 +21,8 @@ export function SavedDrawer({
   onSelectItem,
   onBookSelection,
 }: SavedDrawerProps) {
+  const { lang, t } = useLanguage();
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -36,17 +39,17 @@ export function SavedDrawer({
       className="saved-drawer"
       role="dialog"
       aria-modal="true"
-      aria-label="Избранные изделия"
+      aria-label={t.saved.dialogAria}
       onClick={onClose}
     >
       <aside className="saved-drawer__panel" onClick={(e) => e.stopPropagation()}>
         <header className="saved-drawer__header">
-          <h3 className="saved-drawer__title">Избранное ({items.length})</h3>
+          <h3 className="saved-drawer__title">{t.saved.title(items.length)}</h3>
           <button
             type="button"
             className="saved-drawer__close"
             onClick={onClose}
-            aria-label="Закрыть избранное"
+            aria-label={t.saved.closeAria}
           >
             <X size={18} strokeWidth={1.6} />
           </button>
@@ -55,49 +58,51 @@ export function SavedDrawer({
         <div className="saved-drawer__list">
           {items.length === 0 ? (
             <div className="saved-drawer__empty">
-              <p>Вы пока не добавили украшения в избранное.</p>
-              <span>
-                Отмечайте понравившиеся изделия, чтобы подготовить подборку к примерке в салоне.
-              </span>
+              <p>{t.saved.emptyTitle}</p>
+              <span>{t.saved.emptyText}</span>
             </div>
           ) : (
-            items.map((item) => (
-              <div key={item.id} className="saved-drawer__item">
-                <button
-                  type="button"
-                  className="saved-drawer__thumb-btn"
-                  onClick={() => {
-                    onClose();
-                    onSelectItem(item);
-                  }}
-                >
-                  <img src={item.image} alt={item.name} className="saved-drawer__thumb" />
-                </button>
-                <div className="saved-drawer__item-info">
+            items.map((item) => {
+              const displayName = lang === 'ru' ? item.name : item.nameEn;
+              const displayCat = lang === 'ru' ? item.categoryLabel : item.categoryLabelEn;
+              return (
+                <div key={item.id} className="saved-drawer__item">
                   <button
                     type="button"
-                    className="saved-drawer__item-name"
+                    className="saved-drawer__thumb-btn"
                     onClick={() => {
                       onClose();
                       onSelectItem(item);
                     }}
                   >
-                    {item.name}
+                    <img src={item.image} alt={displayName} className="saved-drawer__thumb" />
                   </button>
-                  <span className="saved-drawer__item-meta">
-                    {item.categoryLabel} · Арт. {item.article}
-                  </span>
+                  <div className="saved-drawer__item-info">
+                    <button
+                      type="button"
+                      className="saved-drawer__item-name"
+                      onClick={() => {
+                        onClose();
+                        onSelectItem(item);
+                      }}
+                    >
+                      {displayName}
+                    </button>
+                    <span className="saved-drawer__item-meta">
+                      {displayCat} · {t.catalog.articleShort} {item.article}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="saved-drawer__remove"
+                    onClick={() => onRemove(item.id)}
+                    aria-label={t.saved.removeAria(displayName)}
+                  >
+                    <Trash2 size={15} strokeWidth={1.6} />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="saved-drawer__remove"
-                  onClick={() => onRemove(item.id)}
-                  aria-label={`Удалить ${item.name}`}
-                >
-                  <Trash2 size={15} strokeWidth={1.6} />
-                </button>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
@@ -108,7 +113,7 @@ export function SavedDrawer({
               className="btn btn--primary saved-drawer__cta"
               onClick={() => onBookSelection(items)}
             >
-              Записаться на примерку
+              {t.saved.bookCta}
             </button>
           </footer>
         )}

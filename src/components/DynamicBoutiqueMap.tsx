@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Crosshair, Minus, Plus } from 'lucide-react';
 import { BOUTIQUE_INFO } from '../data/products';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface YMaps3Global {
   ready: Promise<void>;
@@ -58,7 +59,7 @@ function loadYandexMapsV3(apiKey: string): Promise<YMaps3Global> {
   return ymapsScriptPromise;
 }
 
-function createBoutiquePinHtml(): string {
+function createBoutiquePinHtml(eyebrow: string, cta: string, titleAttr: string): string {
   const url = BOUTIQUE_INFO.yandexMapsOpenUrl;
   return `
     <div class="bmap-pin">
@@ -67,12 +68,12 @@ function createBoutiquePinHtml(): string {
         target="_blank"
         rel="noopener noreferrer"
         class="bmap-pin__link"
-        title="Открыть ROBERTO BRAVO в Яндекс Картах"
+        title="${titleAttr}"
       >
         <span class="bmap-pin__card">
-          <span class="bmap-pin__eyebrow">ТЦ «КАПИТОЛИЙ» · 1 ЭТАЖ</span>
+          <span class="bmap-pin__eyebrow">${eyebrow}</span>
           <span class="bmap-pin__title">ROBERTO BRAVO</span>
-          <span class="bmap-pin__cta">Открыть в Яндекс Картах ↗</span>
+          <span class="bmap-pin__cta">${cta}</span>
         </span>
         <span class="bmap-pin__marker">
           <span class="bmap-pin__pulse"></span>
@@ -86,6 +87,7 @@ function createBoutiquePinHtml(): string {
 }
 
 export function DynamicBoutiqueMap() {
+  const { lang, t } = useLanguage();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const leafletMapRef = useRef<L.Map | null>(null);
   const yandexMapRef = useRef<{
@@ -103,6 +105,8 @@ export function DynamicBoutiqueMap() {
 
     let cancelled = false;
     const apiKey = (import.meta.env.VITE_YANDEX_MAPS_API_KEY as string | undefined)?.trim();
+    const pinHtml = createBoutiquePinHtml(t.map.pinEyebrow, t.map.pinCta, t.map.pinTitleAttr);
+    const metroBadgeLetter = lang === 'ru' ? 'М' : 'M';
 
     const mountLeaflet = () => {
       if (cancelled || !container) return;
@@ -122,7 +126,7 @@ export function DynamicBoutiqueMap() {
         maxZoom: 19,
       }).addTo(map);
 
-      // Walking route from м. Университет to ТЦ Капитолий in soft brandbook Ice Blue
+      // Walking route from Universitet Metro to Kapitoliy Mall in soft brandbook Ice Blue
       L.polyline(
         [
           METRO_UNIVERSITET_COORDS,
@@ -141,8 +145,8 @@ export function DynamicBoutiqueMap() {
         className: 'bmap-metro-wrap',
         html: `
           <div class="bmap-metro">
-            <span class="bmap-metro__badge">М</span>
-            <span class="bmap-metro__label">Университет</span>
+            <span class="bmap-metro__badge">${metroBadgeLetter}</span>
+            <span class="bmap-metro__label">${t.map.metroLabel}</span>
           </div>
         `,
         iconSize: [120, 28],
@@ -152,7 +156,7 @@ export function DynamicBoutiqueMap() {
 
       const boutiqueIcon = L.divIcon({
         className: 'bmap-pin-wrap',
-        html: createBoutiquePinHtml(),
+        html: pinHtml,
         iconSize: [224, 126],
         iconAnchor: [112, 110],
       });
@@ -176,7 +180,7 @@ export function DynamicBoutiqueMap() {
 
           const markerRoot = document.createElement('div');
           markerRoot.className = 'bmap-ymaps-anchor';
-          markerRoot.innerHTML = createBoutiquePinHtml();
+          markerRoot.innerHTML = pinHtml;
           ymap.addChild(new ymaps3.YMapMarker({ coordinates: [lon, lat] }, markerRoot));
 
           yandexZoomRef.current = DEFAULT_ZOOM;
@@ -200,7 +204,7 @@ export function DynamicBoutiqueMap() {
         yandexMapRef.current = null;
       }
     };
-  }, [lat, lon]);
+  }, [lat, lon, lang, t]);
 
   const handleZoom = (delta: number) => {
     if (leafletMapRef.current) {
@@ -229,19 +233,15 @@ export function DynamicBoutiqueMap() {
 
   return (
     <div className="bmap">
-      <div
-        ref={containerRef}
-        className="bmap__canvas"
-        aria-label="Интерактивная карта проезда к Ювелирному салону ROBERTO BRAVO в ТЦ Капитолий"
-      />
+      <div ref={containerRef} className="bmap__canvas" aria-label={t.map.canvasAria} />
 
-      <div className="bmap__controls" aria-label="Управление масштабом карты">
+      <div className="bmap__controls" aria-label={t.map.controlsAria}>
         <button
           type="button"
           className="bmap__ctrl-btn"
           onClick={() => handleZoom(1)}
-          aria-label="Приблизить карту"
-          title="Приблизить"
+          aria-label={t.map.zoomIn}
+          title={t.map.zoomIn}
         >
           <Plus size={15} strokeWidth={1.7} />
         </button>
@@ -249,8 +249,8 @@ export function DynamicBoutiqueMap() {
           type="button"
           className="bmap__ctrl-btn"
           onClick={() => handleZoom(-1)}
-          aria-label="Отдалить карту"
-          title="Отдалить"
+          aria-label={t.map.zoomOut}
+          title={t.map.zoomOut}
         >
           <Minus size={15} strokeWidth={1.7} />
         </button>
@@ -258,16 +258,14 @@ export function DynamicBoutiqueMap() {
           type="button"
           className="bmap__ctrl-btn"
           onClick={handleRecenter}
-          aria-label="Вернуться к салону ROBERTO BRAVO"
-          title="К салону"
+          aria-label={t.map.recenterAria}
+          title={t.map.recenter}
         >
           <Crosshair size={14} strokeWidth={1.7} />
         </button>
       </div>
 
-      {engine === 'leaflet' && (
-        <span className="bmap__attrib">© OpenStreetMap</span>
-      )}
+      {engine === 'leaflet' && <span className="bmap__attrib">© OpenStreetMap</span>}
     </div>
   );
 }

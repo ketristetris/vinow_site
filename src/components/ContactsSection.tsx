@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { ArrowUp, ArrowUpRight, CheckCircle2, Mail, MapPin, MessageCircle, Send } from 'lucide-react';
 import { BOUTIQUE_INFO } from '../data/products';
+import { useLanguage } from '../i18n/LanguageContext';
 import { AmbientBackdrop } from './AmbientBackdrop';
 import { RobertoBravoLogo } from './BrandMarks';
 import './ContactsSection.css';
@@ -10,23 +11,22 @@ interface ContactsSectionProps {
   onClearInquiry: () => void;
 }
 
-const LEGAL_DOCUMENTS = [
-  'Политика конфиденциальности',
-  'Согласие на обработку персональных данных',
-  'Пользовательское соглашение',
-  'Публичная оферта',
-  'Правила возврата и гарантийного обслуживания',
-  'Реквизиты и информация о продавце',
-] as const;
-
 export function ContactsSection({
   prefilledInquiry,
   onClearInquiry,
 }: ContactsSectionProps) {
+  const { lang, t } = useLanguage();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  const salonName = lang === 'ru' ? BOUTIQUE_INFO.salonName : BOUTIQUE_INFO.salonNameEn;
+  const complex = lang === 'ru' ? BOUTIQUE_INFO.complex : BOUTIQUE_INFO.complexEn;
+  const addressFull = lang === 'ru' ? BOUTIQUE_INFO.addressFull : BOUTIQUE_INFO.addressFullEn;
+  const metroPrimary = lang === 'ru' ? BOUTIQUE_INFO.metroPrimary : BOUTIQUE_INFO.metroPrimaryEn;
+  const hours = lang === 'ru' ? BOUTIQUE_INFO.hours : BOUTIQUE_INFO.hoursEn;
+  const slogan = lang === 'ru' ? BOUTIQUE_INFO.slogan : BOUTIQUE_INFO.sloganEn;
 
   useEffect(() => {
     if (prefilledInquiry) {
@@ -59,7 +59,7 @@ export function ContactsSection({
 
       <div className="container contacts__container">
         <header className="contacts__header reveal">
-          <h2 className="section-title">Свяжитесь с нами</h2>
+          <h2 className="section-title">{t.contacts.title}</h2>
         </header>
 
         <div className="brand-rule contacts__rule" />
@@ -70,7 +70,7 @@ export function ContactsSection({
               {/* Left Column: Direct Contacts */}
               <div className="contacts__info">
                 <div className="contacts__phone-block">
-                  <span className="contacts__label">Телефон и почта</span>
+                  <span className="contacts__label">{t.contacts.phoneAndEmail}</span>
                   <a href={BOUTIQUE_INFO.phoneHref} className="contacts__phone">
                     {BOUTIQUE_INFO.phoneDisplay}
                   </a>
@@ -82,11 +82,11 @@ export function ContactsSection({
 
                 <div className="contacts__details">
                   <div className="contacts__detail-row">
-                    <span className="contacts__label">Адрес салона</span>
-                    <p className="contacts__value">{BOUTIQUE_INFO.salonName}</p>
-                    <p className="contacts__value contacts__value--sub">{BOUTIQUE_INFO.complex}</p>
+                    <span className="contacts__label">{t.contacts.salonAddress}</span>
+                    <p className="contacts__value">{salonName}</p>
+                    <p className="contacts__value contacts__value--sub">{complex}</p>
                     <span className="contacts__sub">
-                      {BOUTIQUE_INFO.addressFull} · {BOUTIQUE_INFO.metroPrimary}
+                      {addressFull} · {metroPrimary}
                     </span>
                     <a
                       href={BOUTIQUE_INFO.yandexMapsOpenUrl}
@@ -95,18 +95,18 @@ export function ContactsSection({
                       className="contacts__map-link"
                     >
                       <MapPin size={14} strokeWidth={1.5} />
-                      <span>Roberto Bravo на Яндекс Картах</span>
+                      <span>{t.contacts.openOnYandex}</span>
                       <ArrowUpRight size={13} strokeWidth={1.5} />
                     </a>
                   </div>
 
                   <div className="contacts__detail-row">
-                    <span className="contacts__label">Часы работы</span>
-                    <p className="contacts__value">{BOUTIQUE_INFO.hours}</p>
+                    <span className="contacts__label">{t.contacts.hoursLabel}</span>
+                    <p className="contacts__value">{hours}</p>
                   </div>
 
                   <div className="contacts__detail-row">
-                    <span className="contacts__label">Мессенджеры</span>
+                    <span className="contacts__label">{t.contacts.messengersLabel}</span>
                     <div className="contacts__messengers">
                       <a
                         href={BOUTIQUE_INFO.telegramHref}
@@ -125,17 +125,14 @@ export function ContactsSection({
                         className="btn btn--outline contacts__messenger-link"
                       >
                         <MessageCircle size={14} strokeWidth={1.5} />
-                        <span>Макс</span>
+                        <span>{t.contacts.maxName}</span>
                         <ArrowUpRight size={13} strokeWidth={1.5} />
                       </a>
                     </div>
                   </div>
                 </div>
 
-                <p className="contacts__quote">
-                  «{BOUTIQUE_INFO.slogan}» — поможем подобрать размер, проверим наличие
-                  украшения или подготовим подарочный комплект к вашему визиту.
-                </p>
+                <p className="contacts__quote">{t.contacts.quote(slogan)}</p>
               </div>
 
               {/* Right Column: Concierge Form Card (surface elevation, zero sharp outline) */}
@@ -143,29 +140,31 @@ export function ContactsSection({
                 {submitted ? (
                   <div className="contacts__success">
                     <CheckCircle2 size={34} strokeWidth={1.4} className="contacts__success-icon" />
-                    <h3 className="contacts__success-title">Запрос отправлен</h3>
+                    <h3 className="contacts__success-title">{t.contacts.successTitle}</h3>
                     <p className="contacts__success-text">
-                      Благодарим, {name}. Консультант {BOUTIQUE_INFO.brandName} свяжется с вами в
-                      ближайшее время по номеру <strong>{phone}</strong>.
+                      {t.contacts.successTextBefore(name, BOUTIQUE_INFO.brandName)}
+                      <strong>{phone}</strong>.
                     </p>
-                    {message && <p className="contacts__success-note">Ваш запрос: {message}</p>}
+                    {message && (
+                      <p className="contacts__success-note">
+                        {t.contacts.successNotePrefix}
+                        {message}
+                      </p>
+                    )}
                     <button type="button" className="btn btn--outline" onClick={handleReset}>
-                      Отправить ещё один запрос
+                      {t.contacts.sendAnother}
                     </button>
                   </div>
                 ) : (
                   <form className="contacts__form" onSubmit={handleSubmit}>
                     <div className="contacts__form-head">
-                      <h3 className="contacts__form-title">Примерка и наличие</h3>
-                      <p className="contacts__form-sub">
-                        Оставьте контакты — мы перезвоним и подготовим выбранные изделия к вашему
-                        визиту.
-                      </p>
+                      <h3 className="contacts__form-title">{t.contacts.formTitle}</h3>
+                      <p className="contacts__form-sub">{t.contacts.formSub}</p>
                     </div>
 
                     <div className="contacts__field">
                       <label htmlFor="contact-name" className="contacts__field-label">
-                        Ваше имя
+                        {t.contacts.fieldName}
                       </label>
                       <input
                         id="contact-name"
@@ -173,14 +172,14 @@ export function ContactsSection({
                         required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="Анна"
+                        placeholder={t.contacts.placeholderName}
                         className="contacts__input"
                       />
                     </div>
 
                     <div className="contacts__field">
                       <label htmlFor="contact-phone" className="contacts__field-label">
-                        Телефон
+                        {t.contacts.fieldPhone}
                       </label>
                       <input
                         id="contact-phone"
@@ -195,20 +194,20 @@ export function ContactsSection({
 
                     <div className="contacts__field">
                       <label htmlFor="contact-message" className="contacts__field-label">
-                        Интересующее изделие или комментарий
+                        {t.contacts.fieldMessage}
                       </label>
                       <textarea
                         id="contact-message"
                         rows={3}
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Например: Колье с бабочкой или Серьги-протяжки"
+                        placeholder={t.contacts.placeholderMessage}
                         className="contacts__input contacts__textarea"
                       />
                     </div>
 
                     <button type="submit" className="btn btn--primary contacts__submit">
-                      Отправить запрос
+                      {t.contacts.submitCta}
                     </button>
                   </form>
                 )}
@@ -228,30 +227,30 @@ export function ContactsSection({
             <div className="contacts__footer-copy">
               <span>© {new Date().getFullYear()} {BOUTIQUE_INFO.brandName}</span>
               <span className="contacts__footer-dot">·</span>
-              <span>Золото и бриллианты</span>
+              <span>{t.contacts.footerCraft}</span>
               <span className="contacts__footer-dot">·</span>
-              <span>{BOUTIQUE_INFO.complex}</span>
+              <span>{complex}</span>
             </div>
 
             <button
               type="button"
               className="contacts__top-btn"
               onClick={scrollToTop}
-              aria-label="Вернуться к началу страницы"
+              aria-label={t.contacts.backToTopAria}
             >
-              <span>Наверх</span>
+              <span>{t.contacts.backToTop}</span>
               <ArrowUp size={15} strokeWidth={1.55} />
             </button>
           </div>
 
-          <div className="contacts__footer-legal" aria-label="Правовые документы">
+          <div className="contacts__footer-legal" aria-label={t.contacts.legalAria}>
             <ul className="contacts__legal-list">
-              {LEGAL_DOCUMENTS.map((docTitle) => (
+              {t.contacts.legalDocs.map((docTitle) => (
                 <li key={docTitle}>
                   <span
                     className="contacts__legal-doc"
                     aria-disabled="true"
-                    title="Документ находится в подготовке"
+                    title={t.contacts.legalPendingTitle}
                   >
                     {docTitle}
                   </span>

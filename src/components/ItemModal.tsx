@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Heart, Sparkles, X } from 'lucide-react';
 import { BOUTIQUE_INFO, JewelryItem } from '../data/products';
+import { useLanguage } from '../i18n/LanguageContext';
 import './ItemModal.css';
 
 interface ItemModalProps {
@@ -22,6 +23,7 @@ export function ItemModal({
   onToggleSave,
   onInquire,
 }: ItemModalProps) {
+  const { lang, t } = useLanguage();
   const [showModel, setShowModel] = useState(false);
 
   useEffect(() => {
@@ -50,6 +52,14 @@ export function ItemModal({
   if (!item) return null;
 
   const activeImg = showModel && item.modelImage ? item.modelImage : item.image;
+  const displayName = lang === 'ru' ? item.name : item.nameEn;
+  const displayCat = lang === 'ru' ? item.categoryLabel : item.categoryLabelEn;
+  const displayDesc = lang === 'ru' ? item.description : item.descriptionEn;
+  const displayMetal = lang === 'ru' ? item.metal : item.metalEn;
+  const displayFinish = lang === 'ru' ? item.finish : item.finishEn;
+  const salonName = lang === 'ru' ? BOUTIQUE_INFO.salonName : BOUTIQUE_INFO.salonNameEn;
+  const complex = lang === 'ru' ? BOUTIQUE_INFO.complex : BOUTIQUE_INFO.complexEn;
+  const address = lang === 'ru' ? BOUTIQUE_INFO.addressFull : BOUTIQUE_INFO.addressFullEn;
 
   return (
     <div
@@ -64,7 +74,7 @@ export function ItemModal({
           type="button"
           className="item-modal__close"
           onClick={onClose}
-          aria-label="Закрыть окно"
+          aria-label={t.modal.closeAria}
         >
           <X size={19} strokeWidth={1.6} />
         </button>
@@ -72,12 +82,12 @@ export function ItemModal({
         <div className="item-modal__media">
           <img
             src={activeImg}
-            alt={item.name}
+            alt={displayName}
             className={`item-modal__img ${showModel && item.modelImage ? 'item-modal__img--model' : ''}`}
           />
 
           {item.modelImage && (
-            <div className="item-modal__views" role="tablist" aria-label="Ракурс изделия">
+            <div className="item-modal__views" role="tablist" aria-label={t.modal.viewToggleAria}>
               <button
                 type="button"
                 role="tab"
@@ -85,7 +95,7 @@ export function ItemModal({
                 className={`item-modal__view-btn ${!showModel ? 'is-active' : ''}`}
                 onClick={() => setShowModel(false)}
               >
-                Изделие
+                {t.modal.viewPiece}
               </button>
               <button
                 type="button"
@@ -94,7 +104,7 @@ export function ItemModal({
                 className={`item-modal__view-btn ${showModel ? 'is-active' : ''}`}
                 onClick={() => setShowModel(true)}
               >
-                На модели
+                {t.modal.viewModel}
               </button>
             </div>
           )}
@@ -104,7 +114,7 @@ export function ItemModal({
               type="button"
               className="item-modal__nav-btn"
               onClick={onPrev}
-              aria-label="Предыдущее украшение"
+              aria-label={t.modal.prevAria}
             >
               <ChevronLeft size={18} strokeWidth={1.6} />
             </button>
@@ -112,7 +122,7 @@ export function ItemModal({
               type="button"
               className="item-modal__nav-btn"
               onClick={onNext}
-              aria-label="Следующее украшение"
+              aria-label={t.modal.nextAria}
             >
               <ChevronRight size={18} strokeWidth={1.6} />
             </button>
@@ -122,31 +132,33 @@ export function ItemModal({
         <div className="item-modal__body">
           <div className="item-modal__meta-top">
             <span className="item-modal__cat">
-              {item.collection} · {item.categoryLabel}
+              {item.collection} · {displayCat}
             </span>
-            <span className="item-modal__article">Арт. {item.article}</span>
+            <span className="item-modal__article">
+              {t.catalog.articleShort} {item.article}
+            </span>
           </div>
 
           <h3 id="item-modal-title" className="item-modal__title">
-            {item.name}
+            {displayName}
           </h3>
 
           <div className="editorial-rule" />
 
-          <p className="item-modal__desc">{item.description}</p>
+          <p className="item-modal__desc">{displayDesc}</p>
 
           <dl className="item-modal__specs">
             <div className="item-modal__spec-row">
-              <dt>Вставки</dt>
-              <dd>{item.stone}</dd>
+              <dt>{t.modal.specStones}</dt>
+              <dd>{t.catalog.stones[item.stone]}</dd>
             </div>
             <div className="item-modal__spec-row">
-              <dt>Металл</dt>
-              <dd>{item.metal}</dd>
+              <dt>{t.modal.specMetal}</dt>
+              <dd>{displayMetal}</dd>
             </div>
             <div className="item-modal__spec-row">
-              <dt>Детали</dt>
-              <dd>{item.finish}</dd>
+              <dt>{t.modal.specDetails}</dt>
+              <dd>{displayFinish}</dd>
             </div>
           </dl>
 
@@ -157,7 +169,7 @@ export function ItemModal({
               onClick={() => onInquire(item)}
             >
               <Sparkles size={15} strokeWidth={1.6} />
-              <span>Уточнить наличие</span>
+              <span>{t.modal.inquireCta}</span>
             </button>
 
             <button
@@ -167,14 +179,11 @@ export function ItemModal({
               aria-pressed={isSaved}
             >
               <Heart size={15} strokeWidth={1.6} fill={isSaved ? 'currentColor' : 'none'} />
-              <span>{isSaved ? 'В избранном' : 'Сохранить'}</span>
+              <span>{isSaved ? t.modal.saved : t.modal.save}</span>
             </button>
           </div>
 
-          <p className="item-modal__note">
-            Примерка доступна ежедневно: {BOUTIQUE_INFO.salonName}, {BOUTIQUE_INFO.complex},{' '}
-            {BOUTIQUE_INFO.addressFull}.
-          </p>
+          <p className="item-modal__note">{t.modal.fittingNote(salonName, complex, address)}</p>
         </div>
       </div>
     </div>

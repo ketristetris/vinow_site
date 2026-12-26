@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { JEWELRY_ITEMS, JewelryItem } from './data/products';
+import { useLanguage } from './i18n/LanguageContext';
 import { Preloader } from './components/Preloader';
 import { Navbar, SectionId } from './components/Navbar';
 import { HeroSlide } from './components/HeroSlide';
@@ -29,6 +30,7 @@ function loadSavedIds(): Set<string> {
 }
 
 export default function App() {
+  const { lang, t } = useLanguage();
   const [activeSection, setActiveSection] = useState<SectionId>('hero');
   const [scrolled, setScrolled] = useState(false);
   const [selectedItem, setSelectedItem] = useState<JewelryItem | null>(null);
@@ -145,22 +147,25 @@ export default function App() {
 
   const handleInquireItem = useCallback(
     (item: JewelryItem) => {
-      scrollToContactsWithInquiry(`${item.name} (Арт. ${item.article})`);
+      const displayName = lang === 'ru' ? item.name : item.nameEn;
+      scrollToContactsWithInquiry(t.inquiries.singleItem(displayName, item.article));
     },
-    [scrollToContactsWithInquiry],
+    [lang, t, scrollToContactsWithInquiry],
   );
 
   const handleBookSelection = useCallback(
     (items: JewelryItem[]) => {
-      const summary = items.map((i) => `${i.name} (${i.article})`).join(', ');
-      scrollToContactsWithInquiry(`Примерка подборки: ${summary}`);
+      const summary = items
+        .map((i) => `${lang === 'ru' ? i.name : i.nameEn} (${i.article})`)
+        .join(', ');
+      scrollToContactsWithInquiry(t.inquiries.selection(summary));
     },
-    [scrollToContactsWithInquiry],
+    [lang, t, scrollToContactsWithInquiry],
   );
 
   const handleInquireBoutique = useCallback(() => {
-    scrollToContactsWithInquiry('Индивидуальная примерка коллекции ROBERTO BRAVO в салоне');
-  }, [scrollToContactsWithInquiry]);
+    scrollToContactsWithInquiry(t.inquiries.boutique);
+  }, [t, scrollToContactsWithInquiry]);
 
   return (
     <>

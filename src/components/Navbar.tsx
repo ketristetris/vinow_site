@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Heart, Menu, Phone, X } from 'lucide-react';
 import { BOUTIQUE_INFO } from '../data/products';
+import { Language, useLanguage } from '../i18n/LanguageContext';
 import { RobertoBravoLogo } from './BrandMarks';
 import './Navbar.css';
 
@@ -13,15 +14,21 @@ interface NavbarProps {
   onOpenSaved: () => void;
 }
 
-const NAV_ITEMS: { id: SectionId; label: string }[] = [
-  { id: 'hero', label: 'Главная' },
-  { id: 'catalog', label: 'Каталог' },
-  { id: 'map', label: 'Карта' },
-  { id: 'contacts', label: 'Контакты' },
+const LANGUAGES: { code: Language; label: string }[] = [
+  { code: 'ru', label: 'RU' },
+  { code: 'en', label: 'EN' },
 ];
 
 export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { lang, setLang, t } = useLanguage();
+
+  const navItems: { id: SectionId; label: string }[] = [
+    { id: 'hero', label: t.nav.hero },
+    { id: 'catalog', label: t.nav.catalog },
+    { id: 'map', label: t.nav.map },
+    { id: 'contacts', label: t.nav.contacts },
+  ];
 
   const handleNavClick = () => {
     setMobileOpen(false);
@@ -30,12 +37,12 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
   return (
     <header className={`navbar ${scrolled ? 'navbar--scrolled' : 'navbar--hero'}`}>
       <div className="container navbar__inner">
-        <a href="#hero" className="navbar__brand" aria-label="ROBERTO BRAVO — на главную">
+        <a href="#hero" className="navbar__brand" aria-label={t.brand.homeAria}>
           <RobertoBravoLogo layout="horizontal" tone="light" className="navbar__logo" />
         </a>
 
-        <nav className="navbar__nav" aria-label="Основная навигация">
-          {NAV_ITEMS.map((item) => (
+        <nav className="navbar__nav" aria-label={t.nav.aria}>
+          {navItems.map((item) => (
             <a
               key={item.id}
               href={`#${item.id}`}
@@ -52,12 +59,29 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
             <span>{BOUTIQUE_INFO.phoneDisplay}</span>
           </a>
 
+          {/* Soft tonal RU | EN language switcher */}
+          <div className="navbar__lang" role="group" aria-label={t.nav.langSwitcherAria}>
+            {LANGUAGES.map((item, idx) => (
+              <span key={item.code} className="navbar__lang-entry">
+                {idx > 0 && <span className="navbar__lang-sep" aria-hidden="true" />}
+                <button
+                  type="button"
+                  className={`navbar__lang-btn ${lang === item.code ? 'is-active' : ''}`}
+                  onClick={() => setLang(item.code)}
+                  aria-pressed={lang === item.code}
+                >
+                  {item.label}
+                </button>
+              </span>
+            ))}
+          </div>
+
           <button
             type="button"
             className={`navbar__saved-btn ${savedCount > 0 ? 'has-items' : ''}`}
             onClick={onOpenSaved}
-            aria-label={`Избранные украшения (${savedCount})`}
-            title="Избранное"
+            aria-label={t.nav.savedAria(savedCount)}
+            title={t.nav.savedTitle}
           >
             <Heart
               size={16}
@@ -71,7 +95,7 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
             type="button"
             className="navbar__burger"
             onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? 'Закрыть меню' : 'Открыть меню'}
+            aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X size={21} strokeWidth={1.6} /> : <Menu size={21} strokeWidth={1.6} />}
@@ -82,8 +106,8 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
       {/* Mobile slide-down menu */}
       <div className={`navbar__mobile ${mobileOpen ? 'is-open' : ''}`}>
         <div className="container navbar__mobile-inner">
-          <nav className="navbar__mobile-links" aria-label="Мобильная навигация">
-            {NAV_ITEMS.map((item) => (
+          <nav className="navbar__mobile-links" aria-label={t.nav.mobileAria}>
+            {navItems.map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
@@ -98,7 +122,9 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
             <a href={BOUTIQUE_INFO.phoneHref} className="navbar__mobile-phone">
               {BOUTIQUE_INFO.phoneDisplay}
             </a>
-            <span className="navbar__mobile-addr">{BOUTIQUE_INFO.addressShort}</span>
+            <span className="navbar__mobile-addr">
+              {lang === 'ru' ? BOUTIQUE_INFO.addressShort : BOUTIQUE_INFO.addressShortEn}
+            </span>
           </div>
         </div>
       </div>

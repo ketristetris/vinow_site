@@ -1,14 +1,24 @@
 import { useState } from 'react';
 import { Check, Clock, Copy, ExternalLink, MapPin, Navigation, TrainFront } from 'lucide-react';
 import { BOUTIQUE_INFO } from '../data/products';
+import { useLanguage } from '../i18n/LanguageContext';
 import { DynamicBoutiqueMap } from './DynamicBoutiqueMap';
 import './MapSection.css';
 
 export function MapSection() {
+  const { lang, t } = useLanguage();
   const [copied, setCopied] = useState(false);
 
+  const salonName = lang === 'ru' ? BOUTIQUE_INFO.salonName : BOUTIQUE_INFO.salonNameEn;
+  const addressFull = lang === 'ru' ? BOUTIQUE_INFO.addressFull : BOUTIQUE_INFO.addressFullEn;
+  const complex = lang === 'ru' ? BOUTIQUE_INFO.complex : BOUTIQUE_INFO.complexEn;
+  const metroPrimary = lang === 'ru' ? BOUTIQUE_INFO.metroPrimary : BOUTIQUE_INFO.metroPrimaryEn;
+  const metroSecondary =
+    lang === 'ru' ? BOUTIQUE_INFO.metroSecondary : BOUTIQUE_INFO.metroSecondaryEn;
+  const hours = lang === 'ru' ? BOUTIQUE_INFO.hours : BOUTIQUE_INFO.hoursEn;
+
   const handleCopyAddress = async () => {
-    const fullText = `${BOUTIQUE_INFO.salonName}, ${BOUTIQUE_INFO.complex}, ${BOUTIQUE_INFO.addressFull}`;
+    const fullText = `${salonName}, ${complex}, ${addressFull}`;
     try {
       await navigator.clipboard.writeText(fullText);
       setCopied(true);
@@ -25,11 +35,8 @@ export function MapSection() {
     <section id="map" className="map-section">
       <div className="container">
         <header className="map-section__header reveal">
-          <h2 className="section-title">Ждём вас в салоне</h2>
-          <p className="section-lead map-section__lead">
-            {BOUTIQUE_INFO.salonName} в {BOUTIQUE_INFO.complex} — приходите примерить
-            коллекцию лично и подобрать идеальный подарок.
-          </p>
+          <h2 className="section-title">{t.map.title}</h2>
+          <p className="section-lead map-section__lead">{t.map.lead(salonName, complex)}</p>
         </header>
 
         <div className="brand-rule map-section__rule" />
@@ -38,9 +45,9 @@ export function MapSection() {
           {/* Left Dark Boutique Card (separated by surface tone & depth, zero sharp borders) */}
           <div className="map-card">
             <div className="map-card__group">
-              <h3 className="map-card__address">{BOUTIQUE_INFO.addressFull}</h3>
+              <h3 className="map-card__address">{addressFull}</h3>
               <span className="map-card__sub">
-                {BOUTIQUE_INFO.salonName} · {BOUTIQUE_INFO.complex}
+                {salonName} · {complex}
               </span>
             </div>
 
@@ -50,17 +57,17 @@ export function MapSection() {
               <div className="map-card__row">
                 <TrainFront size={17} strokeWidth={1.5} className="map-card__icon" />
                 <div>
-                  <span className="map-card__row-title">{BOUTIQUE_INFO.metroPrimary}</span>
-                  <span className="map-card__row-sub">{BOUTIQUE_INFO.metroSecondary}</span>
+                  <span className="map-card__row-title">{metroPrimary}</span>
+                  <span className="map-card__row-sub">{metroSecondary}</span>
                 </div>
               </div>
 
               <div className="map-card__row">
                 <Clock size={17} strokeWidth={1.5} className="map-card__icon" />
                 <div>
-                  <span className="map-card__row-title">{BOUTIQUE_INFO.hours}</span>
+                  <span className="map-card__row-title">{hours}</span>
                   <span className="map-card__row-sub">
-                    Примерка и фирменная упаковка {BOUTIQUE_INFO.brandName}
+                    {t.map.packagingNote(BOUTIQUE_INFO.brandName)}
                   </span>
                 </div>
               </div>
@@ -68,9 +75,9 @@ export function MapSection() {
               <div className="map-card__row">
                 <MapPin size={17} strokeWidth={1.5} className="map-card__icon" />
                 <div>
-                  <span className="map-card__row-title">Удобный подъезд и парковка ТЦ</span>
+                  <span className="map-card__row-title">{t.map.parkingTitle}</span>
                   <span className="map-card__row-sub">
-                    Координаты: {lat.toFixed(6)}, {lon.toFixed(6)}
+                    {t.map.coordsLabel}: {lat.toFixed(6)}, {lon.toFixed(6)}
                   </span>
                 </div>
               </div>
@@ -84,7 +91,7 @@ export function MapSection() {
                 className="btn btn--primary map-card__btn-main"
               >
                 <Navigation size={15} strokeWidth={1.6} />
-                <span>Маршрут в Яндекс Картах</span>
+                <span>{t.map.routeCta}</span>
               </a>
 
               <div className="map-card__secondary-row">
@@ -96,12 +103,12 @@ export function MapSection() {
                   {copied ? (
                     <>
                       <Check size={14} strokeWidth={1.8} />
-                      <span>Скопировано</span>
+                      <span>{t.map.copied}</span>
                     </>
                   ) : (
                     <>
                       <Copy size={14} strokeWidth={1.55} />
-                      <span>Скопировать адрес</span>
+                      <span>{t.map.copyAddress}</span>
                     </>
                   )}
                 </button>
@@ -112,7 +119,7 @@ export function MapSection() {
                   rel="noopener noreferrer"
                   className="btn btn--outline map-card__btn-sub"
                 >
-                  <span>Яндекс Карты</span>
+                  <span>{t.map.yandexBtn}</span>
                   <ExternalLink size={14} strokeWidth={1.55} />
                 </a>
               </div>
@@ -126,7 +133,7 @@ export function MapSection() {
 
               <div className="map-stage__pill">
                 <span className="map-stage__dot" />
-                <span>ROBERTO BRAVO · просп. Вернадского, 6</span>
+                <span>{t.map.pillText}</span>
               </div>
 
               <a
@@ -135,7 +142,7 @@ export function MapSection() {
                 rel="noopener noreferrer"
                 className="map-stage__open-link"
               >
-                <span>Открыть в Яндекс Картах</span>
+                <span>{t.map.openYandex}</span>
                 <ExternalLink size={13} strokeWidth={1.6} />
               </a>
             </div>

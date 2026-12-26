@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { RobertoBravoLogo } from './BrandMarks';
 import './Preloader.css';
 
@@ -7,6 +8,7 @@ interface PreloaderProps {
 }
 
 export function Preloader({ durationMs = 1100 }: PreloaderProps) {
+  const { t } = useLanguage();
   const [leaving, setLeaving] = useState(false);
   const [hidden, setHidden] = useState(false);
 
@@ -37,7 +39,7 @@ export function Preloader({ durationMs = 1100 }: PreloaderProps) {
     <div
       className={`preloader ${leaving ? 'preloader--leaving' : ''}`}
       role="status"
-      aria-label="Загрузка ROBERTO BRAVO"
+      aria-label={t.brand.preloaderAria}
     >
       <div className="preloader__stack">
         <div className="preloader__mark">
@@ -48,7 +50,7 @@ export function Preloader({ durationMs = 1100 }: PreloaderProps) {
           <div className="preloader__progress" aria-hidden="true">
             <span className="preloader__progress-bar" />
           </div>
-          <span className="preloader__tagline">Уникальные ювелирные украшения ручной работы</span>
+          <span className="preloader__tagline">{t.brand.tagline}</span>
         </div>
       </div>
     </div>
