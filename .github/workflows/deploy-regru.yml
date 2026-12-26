@@ -1,0 +1,64 @@
+name: Deploy VINOW BRAVO to REG.RU
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+concurrency:
+  group: 'regru-deploy'
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check REG.RU secrets configured
+        id: check
+        env:
+          REGRU_HOST: ${{ secrets.REGRU_HOST }}
+          REGRU_USERNAME: ${{ secrets.REGRU_USERNAME }}
+          REGRU_PASSWORD: ${{ secrets.REGRU_PASSWORD }}
+        run: |
+          if [ -n "$REGRU_HOST" ] && [ -n "$REGRU_USERNAME" ] && [ -n "$REGRU_PASSWORD" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "REG.RU secrets are not configured yet — skipping upload."
+          fi
+
+      - name: Checkout
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        if: steps.check.outputs.ready == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Install dependencies
+        if: steps.check.outputs.ready == 'true'
+        run: npm ci
+
+      - name: Build site
+        if: steps.check.outputs.ready == 'true'
+        run: npm run build
+
+      - name: Sync dist to REG.RU via encrypted FTPS
+        if: steps.check.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          protocol: ftps
+          security: loose
+          server: ${{ secrets.REGRU_HOST }}
+          username: ${{ secrets.REGRU_USERNAME }}
+          password: ${{ secrets.REGRU_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ${{ secrets.REGRU_REMOTE_DIR || '/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .htaccess
+            .well-known/**
