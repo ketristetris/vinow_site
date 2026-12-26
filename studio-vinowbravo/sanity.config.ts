@@ -5,7 +5,7 @@ import {schemaTypes} from './schemaTypes'
 
 export default defineConfig({
   name: 'default',
-  title: 'VinowBravo',
+  title: 'VINOW BRAVO — Каталог',
 
   projectId: 'srjgdlm7',
   dataset: 'production',

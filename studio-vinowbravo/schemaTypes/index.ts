@@ -1,1 +1,3 @@
-export const schemaTypes = []
+import {jewelryItem} from './jewelryItem'
+
+export const schemaTypes = [jewelryItem]
