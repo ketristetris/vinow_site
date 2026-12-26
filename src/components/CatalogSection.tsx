@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -21,7 +21,11 @@ import {
   STONE_FILTERS,
   StoneFilterId,
 } from '../data/products';
-import type { SanityCatalogFiltersConfig, SanityFilterOption } from '../lib/sanity';
+import type {
+  SanityCatalogFiltersConfig,
+  SanityCatalogVideoTile,
+  SanityFilterOption,
+} from '../lib/sanity';
 import { useLanguage } from '../i18n/LanguageContext';
 import './CatalogSection.css';
 
@@ -40,6 +44,7 @@ interface CatalogSectionProps {
   catalogVideos?: {
     first?: string;
     second?: string;
+    tiles?: SanityCatalogVideoTile[];
   };
   savedIds: Set<string>;
   onToggleSave: (id: string) => void;
@@ -103,12 +108,13 @@ function mergeFilterOptions(
           : opt.labelRu?.trim() || id;
       result.push({ id, label, swatchColor: opt.swatchColor?.trim() || undefined });
     }
-  } else {
-    for (const def of defaults) {
-      if (seen.has(def.id)) continue;
-      seen.add(def.id);
-      result.push({ id: def.id, label: fallbackLabels?.[def.id] || def.label });
-    }
+    return result;
+  }
+
+  for (const def of defaults) {
+    if (seen.has(def.id)) continue;
+    seen.add(def.id);
+    result.push({ id: def.id, label: fallbackLabels?.[def.id] || def.label });
   }
 
   for (const rawId of discoveredIds) {
@@ -121,7 +127,13 @@ function mergeFilterOptions(
   return result;
 }
 
-function CatalogVideoTile({ src, variant }: { src: string; variant: 'right' | 'left' }) {
+function CatalogVideoTile({
+  src,
+  variant,
+}: {
+  src: string;
+  variant: 'right' | 'left' | 'full';
+}) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
@@ -572,6 +584,47 @@ export function CatalogSection({
 
   const showBoutiqueFiller =
     !hasActiveFilters && remainingCount === 0 && shownItems.length % 4 === 3;
+
+  const resolvedVideoTiles = useMemo(() => {
+    if (catalogVideos?.tiles && catalogVideos.tiles.length > 0) {
+      return catalogVideos.tiles.map((tile, idx) => ({
+        key: `${tile.src}-${idx}`,
+        src: tile.src,
+        variant: (tile.side || (idx % 2 === 0 ? 'right' : 'left')) as 'right' | 'left' | 'full',
+        afterCard:
+          typeof tile.afterCard === 'number' && tile.afterCard >= 0
+            ? Math.floor(tile.afterCard)
+            : 2 + idx * 4,
+      }));
+    }
+    return [
+      {
+        key: 'default-first',
+        src: catalogVideos?.first || CATALOG_VIDEOS.salsa,
+        variant: 'right' as const,
+        afterCard: 2,
+      },
+      {
+        key: 'default-second',
+        src: catalogVideos?.second || CATALOG_VIDEOS.mavi,
+        variant: 'left' as const,
+        afterCard: 6,
+      },
+    ];
+  }, [catalogVideos?.tiles, catalogVideos?.first, catalogVideos?.second]);
+
+  const videoTilesByAfterIndex = useMemo(() => {
+    const map = new Map<number, typeof resolvedVideoTiles>();
+    if (hasActiveFilters) return map;
+    for (const tile of resolvedVideoTiles) {
+      const targetPos = Math.min(tile.afterCard, shownItems.length);
+      if (shownItems.length < tile.afterCard) continue;
+      const list = map.get(targetPos) || [];
+      list.push(tile);
+      map.set(targetPos, list);
+    }
+    return map;
+  }, [hasActiveFilters, resolvedVideoTiles, shownItems.length]);
 
   const toggleDropdown = (key: DropdownKey) => {
     setOpenDropdown((prev) => (prev === key ? null : key));
@@ -1155,49 +1208,26 @@ export function CatalogSection({
           </div>
         ) : (
           <div className="rb-grid">
-            {shownItems.slice(0, 2).map((item) => (
-              <CatalogCard
-                key={item.id}
-                item={item}
-                isSaved={savedIds.has(item.id)}
-                onToggleSave={onToggleSave}
-                onSelectItem={onSelectItem}
-              />
+            {(videoTilesByAfterIndex.get(0) || []).map((tile) => (
+              <CatalogVideoTile key={tile.key} src={tile.src} variant={tile.variant} />
             ))}
 
-            {!hasActiveFilters && shownItems.length >= 4 && (
-              <CatalogVideoTile
-                src={catalogVideos?.first || CATALOG_VIDEOS.salsa}
-                variant="right"
-              />
-            )}
-
-            {shownItems.slice(2, 6).map((item) => (
-              <CatalogCard
-                key={item.id}
-                item={item}
-                isSaved={savedIds.has(item.id)}
-                onToggleSave={onToggleSave}
-                onSelectItem={onSelectItem}
-              />
-            ))}
-
-            {!hasActiveFilters && shownItems.length >= 8 && (
-              <CatalogVideoTile
-                src={catalogVideos?.second || CATALOG_VIDEOS.mavi}
-                variant="left"
-              />
-            )}
-
-            {shownItems.slice(6).map((item) => (
-              <CatalogCard
-                key={item.id}
-                item={item}
-                isSaved={savedIds.has(item.id)}
-                onToggleSave={onToggleSave}
-                onSelectItem={onSelectItem}
-              />
-            ))}
+            {shownItems.map((item, idx) => {
+              const tilesAfter = videoTilesByAfterIndex.get(idx + 1);
+              return (
+                <Fragment key={item.id}>
+                  <CatalogCard
+                    item={item}
+                    isSaved={savedIds.has(item.id)}
+                    onToggleSave={onToggleSave}
+                    onSelectItem={onSelectItem}
+                  />
+                  {tilesAfter?.map((tile) => (
+                    <CatalogVideoTile key={tile.key} src={tile.src} variant={tile.variant} />
+                  ))}
+                </Fragment>
+              );
+            })}
 
             {showBoutiqueFiller && (
               <article className="rb-card rb-card--concierge">

@@ -9,11 +9,19 @@ export const SANITY_DATASET =
   (import.meta.env.VITE_SANITY_DATASET as string | undefined)?.trim() || 'production';
 const SANITY_API_VERSION = '2025-01-01';
 
+export interface SanityCatalogVideoTile {
+  src: string;
+  side?: 'right' | 'left' | 'full';
+  afterCard?: number;
+  title?: string;
+}
+
 export interface SanitySiteMedia {
   heroVideo?: string;
   heroVideoIce?: string;
   catalogVideoFirst?: string;
   catalogVideoSecond?: string;
+  catalogVideoTiles?: SanityCatalogVideoTile[];
 }
 
 export interface SanityFilterOption {
@@ -69,7 +77,13 @@ const SITE_MEDIA_GROQ_QUERY = `*[_type == "siteMedia"] | order(_updatedAt desc)[
   "heroVideo": heroVideo.asset->url,
   "heroVideoIce": heroVideoIce.asset->url,
   "catalogVideoFirst": catalogVideoFirst.asset->url,
-  "catalogVideoSecond": catalogVideoSecond.asset->url
+  "catalogVideoSecond": catalogVideoSecond.asset->url,
+  "catalogVideoTiles": catalogVideoTiles[defined(video.asset->url)] {
+    "src": video.asset->url,
+    side,
+    afterCard,
+    title
+  }
 }`;
 
 const CATALOG_FILTERS_GROQ_QUERY = `*[_type == "catalogFilters"] | order(_updatedAt desc)[0] {

@@ -192,6 +192,7 @@ export default function App() {
           catalogVideos={{
             first: siteMedia?.catalogVideoFirst,
             second: siteMedia?.catalogVideoSecond,
+            tiles: siteMedia?.catalogVideoTiles,
           }}
           savedIds={savedIds}
           onToggleSave={toggleSave}
