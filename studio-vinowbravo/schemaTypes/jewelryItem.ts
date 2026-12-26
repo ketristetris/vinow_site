@@ -1,4 +1,36 @@
 import {defineField, defineType} from 'sanity'
+import {
+  createFilterMultiInput,
+  createFilterSelectInput,
+  createQuickPickStringInput,
+} from '../components/CatalogFilterInputs'
+
+const BrandSelectInput = createFilterSelectInput(
+  'brands',
+  'Добавьте бренды в разделе «Настройки фильтров каталога», чтобы выбирать их из списка.',
+)
+const CollectionSelectInput = createFilterSelectInput(
+  'collections',
+  'Добавьте коллекции в разделе «Настройки фильтров каталога», чтобы выбирать их из списка.',
+)
+const CategorySelectInput = createFilterSelectInput(
+  'categories',
+  'Добавьте категории в разделе «Настройки фильтров каталога», чтобы выбирать их из списка.',
+)
+const AssaySelectInput = createFilterSelectInput(
+  'assays',
+  'Добавьте пробы в разделе «Настройки фильтров каталога», чтобы выбирать их из списка.',
+)
+const StoneFiltersMultiInput = createFilterMultiInput(
+  'stones',
+  'Добавьте камни в разделе «Настройки фильтров каталога», чтобы отмечать их галочками.',
+)
+const MetalFiltersMultiInput = createFilterMultiInput(
+  'metals',
+  'Добавьте металлы в разделе «Настройки фильтров каталога», чтобы отмечать их галочками.',
+)
+const StoneLabelRuInput = createQuickPickStringInput('stones', 'ru')
+const StoneLabelEnInput = createQuickPickStringInput('stones', 'en')
 
 export const jewelryItem = defineType({
   name: 'jewelryItem',
@@ -29,25 +61,27 @@ export const jewelryItem = defineType({
       name: 'brand',
       title: 'Бренд',
       type: 'string',
-      description: 'Например: ROBERTO BRAVO, VINOW — можно ввести любой новый бренд',
+      description: 'Варианты подтягиваются из «Настройки фильтров каталога → Список брендов»',
       initialValue: 'ROBERTO BRAVO',
+      components: {input: BrandSelectInput},
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'collection',
       title: 'Коллекция',
       type: 'string',
-      description: 'Например: Salsa, Naviblue — можно ввести любую новую коллекцию',
+      description: 'Варианты подтягиваются из «Настройки фильтров каталога → Список коллекций»',
       initialValue: 'Salsa',
+      components: {input: CollectionSelectInput},
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'category',
-      title: 'Категория (код для фильтра)',
+      title: 'Категория (для фильтра)',
       type: 'string',
-      description:
-        'Стандартные коды: rings (Кольца), earrings (Серьги), necklaces (Колье), bracelets (Браслеты) — или любое своё название категории',
+      description: 'Варианты подтягиваются из «Настройки фильтров каталога → Список категорий»',
       initialValue: 'rings',
+      components: {input: CategorySelectInput},
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -88,57 +122,61 @@ export const jewelryItem = defineType({
       description: 'Например: Ring, Earrings, Stud Earrings, Necklace, Bracelet, Brooch',
     }),
     defineField({
+      name: 'stoneFilters',
+      title: 'Вставки / Камни (выбор из настроек фильтров)',
+      type: 'array',
+      of: [{type: 'string'}],
+      description:
+        'Отметьте нужные камни — новые варианты можно добавить в «Настройки фильтров каталога → Список камней и вставок»',
+      components: {input: StoneFiltersMultiInput},
+      validation: (Rule) => Rule.required().min(1),
+    }),
+    defineField({
       name: 'stone',
-      title: 'Вставки (подпись на карточке, RU)',
+      title: 'Вставки — подпись на карточке (RU)',
       type: 'string',
       description:
-        'Свободный ввод: например «Голубые бриллианты», «Изумруд и белые бриллианты», «Сапфир», «Жемчуг», «Без вставок»',
+        'Можно нажать на подсказку ниже или дописать вручную (например: «Голубые и белые бриллианты»)',
+      components: {input: StoneLabelRuInput},
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'stoneEn',
-      title: 'Вставки (подпись на карточке, EN)',
+      title: 'Вставки — подпись на карточке (EN)',
       type: 'string',
-      description:
-        'Необязательно: например «Blue Diamonds», «Emerald & White Diamonds», «Sapphire»',
+      description: 'Необязательно: например «Blue & White Diamonds»',
+      components: {input: StoneLabelEnInput},
     }),
     defineField({
-      name: 'stoneFilters',
-      title: 'Камни для фильтра на сайте (теги)',
+      name: 'metalFilters',
+      title: 'Металл (выбор из настроек фильтров)',
       type: 'array',
       of: [{type: 'string'}],
-      options: {layout: 'tags'},
       description:
-        'Введите камень и нажмите Enter — он сразу появится в фильтре «Камень» (можно вписать любые: Изумруд, Сапфир, Рубин, Жемчуг, diamond, blue-diamond, none). Если оставить пустым, фильтр подтянет текст из поля «Вставки».',
+        'Отметьте нужный металл — новые варианты добавляются в «Настройки фильтров каталога → Список металлов»',
+      components: {input: MetalFiltersMultiInput},
+      validation: (Rule) => Rule.required().min(1),
     }),
     defineField({
       name: 'metal',
-      title: 'Металл (RU)',
+      title: 'Металл — подпись в карточке (RU)',
       type: 'string',
       initialValue: 'Белое золото 585°',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'metalEn',
-      title: 'Металл (EN)',
+      title: 'Металл — подпись в карточке (EN)',
       type: 'string',
       initialValue: '14k White Gold',
     }),
     defineField({
-      name: 'metalFilters',
-      title: 'Металлы для фильтра на сайте (теги)',
-      type: 'array',
-      of: [{type: 'string'}],
-      options: {layout: 'tags'},
-      description:
-        'Введите значение и нажмите Enter (например: white-gold, rose-gold, yellow-gold, silver или свой вариант вроде Платина).',
-    }),
-    defineField({
       name: 'assay',
-      title: 'Проба (код или текст для фильтра)',
+      title: 'Проба',
       type: 'string',
-      description: 'Стандартные: gold-585, gold-750, silver-925 — или свой вариант (например: Платина 950)',
+      description: 'Варианты подтягиваются из «Настройки фильтров каталога → Список проб»',
       initialValue: 'gold-585',
+      components: {input: AssaySelectInput},
       validation: (Rule) => Rule.required(),
     }),
     defineField({
