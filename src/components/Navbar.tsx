@@ -59,24 +59,6 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
             <span>{BOUTIQUE_INFO.phoneDisplay}</span>
           </a>
 
-          {/* Visible RU | EN language switcher in header */}
-          <div className="navbar__lang" role="group" aria-label={t.nav.langSwitcherAria}>
-            <Globe size={13} strokeWidth={1.65} className="navbar__lang-icon" aria-hidden="true" />
-            {LANGUAGES.map((item, idx) => (
-              <span key={item.code} className="navbar__lang-entry">
-                {idx > 0 && <span className="navbar__lang-sep" aria-hidden="true" />}
-                <button
-                  type="button"
-                  className={`navbar__lang-btn ${lang === item.code ? 'is-active' : ''}`}
-                  onClick={() => setLang(item.code)}
-                  aria-pressed={lang === item.code}
-                >
-                  {item.label}
-                </button>
-              </span>
-            ))}
-          </div>
-
           <button
             type="button"
             className={`navbar__saved-btn ${savedCount > 0 ? 'has-items' : ''}`}
@@ -101,6 +83,24 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
           >
             {mobileOpen ? <X size={21} strokeWidth={1.6} /> : <Menu size={21} strokeWidth={1.6} />}
           </button>
+
+          {/* Far-right RU | EN language switcher */}
+          <div className="navbar__lang" role="group" aria-label={t.nav.langSwitcherAria}>
+            <Globe size={13} strokeWidth={1.65} className="navbar__lang-icon" aria-hidden="true" />
+            {LANGUAGES.map((item, idx) => (
+              <span key={item.code} className="navbar__lang-entry">
+                {idx > 0 && <span className="navbar__lang-sep" aria-hidden="true" />}
+                <button
+                  type="button"
+                  className={`navbar__lang-btn ${lang === item.code ? 'is-active' : ''}`}
+                  onClick={() => setLang(item.code)}
+                  aria-pressed={lang === item.code}
+                >
+                  {item.label}
+                </button>
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
