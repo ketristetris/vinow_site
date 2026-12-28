@@ -173,23 +173,33 @@ export function ProductPage({
   }, [item.collection, item.collectionDescription, item.collectionDescriptionEn, lang]);
 
   const relatedItems = useMemo(() => {
-    if (item.relatedIds && item.relatedIds.length > 0) {
-      const explicit = item.relatedIds
-        .map((id) => allItems.find((x) => x.id === id))
-        .filter((x): x is JewelryItem => Boolean(x && x.id !== item.id));
-      if (explicit.length > 0) return explicit.slice(0, 4);
+    const picked: JewelryItem[] = [];
+    const seen = new Set<string>([item.id]);
+
+    const addMatch = (candidate?: JewelryItem) => {
+      if (!candidate || seen.has(candidate.id)) return;
+      seen.add(candidate.id);
+      picked.push(candidate);
+    };
+
+    if (item.relatedArticles && item.relatedArticles.length > 0) {
+      for (const rawArt of item.relatedArticles) {
+        const norm = rawArt.trim().toLowerCase();
+        if (!norm) continue;
+        const found = allItems.find(
+          (x) => x.article.trim().toLowerCase() === norm || x.id.trim().toLowerCase() === norm,
+        );
+        addMatch(found);
+      }
     }
-    // Auto-select companion pieces from the same collection, preferring complementary categories (ring -> earrings/bracelet/necklace)
-    const others = allItems.filter((x) => x.id !== item.id);
-    const sameCollection = others.filter(
-      (x) => x.collection.toLowerCase() === item.collection.toLowerCase(),
-    );
-    const complementary = sameCollection.filter((x) => x.category !== item.category);
-    const sameCategory = sameCollection.filter((x) => x.category === item.category);
-    const rest = others.filter(
-      (x) => x.collection.toLowerCase() !== item.collection.toLowerCase(),
-    );
-    return [...complementary, ...sameCategory, ...rest].slice(0, 4);
+
+    if (item.relatedIds && item.relatedIds.length > 0) {
+      for (const id of item.relatedIds) {
+        addMatch(allItems.find((x) => x.id === id));
+      }
+    }
+
+    return picked.slice(0, 8);
   }, [allItems, item]);
 
   return (

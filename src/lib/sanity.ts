@@ -86,7 +86,8 @@ const JEWELRY_GROQ_QUERY = `*[_type == "jewelryItem"] | order(orderRank asc, _cr
   "modelImageUrl": modelImage.asset->url,
   "galleryUrls": gallery[].asset->url,
   "videoUrl": video.asset->url,
-  "relatedIds": relatedItems[]->slug.current
+  "relatedIds": relatedItems[]->slug.current,
+  relatedArticles
 }`;
 
 const SITE_MEDIA_GROQ_QUERY = `*[_type == "siteMedia"] | order(_updatedAt desc)[0] {
@@ -150,6 +151,7 @@ interface SanityRawJewelryItem {
   galleryUrls?: string[];
   videoUrl?: string;
   relatedIds?: string[];
+  relatedArticles?: string[];
 }
 
 const DEFAULT_CATEGORY_LABELS: Record<string, { ru: string; en: string }> = {
@@ -224,6 +226,13 @@ function mapSanityItem(raw: SanityRawJewelryItem): JewelryItem | null {
     relatedIds:
       Array.isArray(raw.relatedIds) && raw.relatedIds.length > 0
         ? raw.relatedIds.filter((id): id is string => typeof id === 'string' && id.length > 0)
+        : undefined,
+    relatedArticles:
+      Array.isArray(raw.relatedArticles) && raw.relatedArticles.length > 0
+        ? raw.relatedArticles
+            .flatMap((entry) => (typeof entry === 'string' ? entry.split(/[,;\n]+/) : []))
+            .map((a) => a.trim())
+            .filter(Boolean)
         : undefined,
   };
 }

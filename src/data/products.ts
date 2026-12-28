@@ -49,6 +49,7 @@ export interface JewelryItem {
   gallery?: string[];
   video?: string;
   relatedIds?: string[];
+  relatedArticles?: string[];
 }
 
 export const BRANDS: JewelryBrand[] = ['ROBERTO BRAVO', 'VINOW'];
