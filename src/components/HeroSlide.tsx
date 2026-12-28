@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownRight } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { RobertoBravoHeroLogo } from './BrandMarks';
 import './HeroSlide.css';
 
 const HERO_VIDEO_ESPRESSO = './video/ROBERTO_BRAVO_60SN_RU.mp4';
@@ -76,10 +77,12 @@ export function HeroSlide({ heroVideoUrl, heroVideoIceUrl }: HeroSlideProps) {
       {/* Cinematic vignette for effortless legibility without obscuring the video */}
       <div className="hero__scrim" aria-hidden="true" />
 
-      {/* Luxury Hero Overlay: Prominent Tenor Sans Brand + Clear UX Value + Primary CTA */}
+      {/* Luxury Hero Overlay: Stacked ROBERTO BRAVO SVG Brand Lockup + Address + Primary CTA */}
       <div className="container hero__content">
         <div className="hero__box">
-          <h1 className="hero__brand">ROBERTO BRAVO</h1>
+          <h1 className="hero__brand" aria-label="ROBERTO BRAVO — Handmade Unique Jewelry">
+            <RobertoBravoHeroLogo className="hero__brand-svg" />
+          </h1>
           <p className="hero__subtitle">{t.hero.subtitle}</p>
           <div className="hero__actions">
             <a href="#catalog" className="btn btn--primary hero__cta-primary">

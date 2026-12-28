@@ -1,4 +1,4 @@
-import { RB_MONOGRAM } from '../data/rbLogoPaths';
+import { RB_MONOGRAM, RB_WORDMARK } from '../data/rbLogoPaths';
 import { VINOW_V_EMBLEM } from '../data/vinowLogoPaths';
 
 interface BrandLogoProps {
@@ -130,5 +130,38 @@ export function RobertoBravoLogo({
         </svg>
       </span>
     </span>
+  );
+}
+
+/** Official stacked ROBERTO BRAVO vector logo: RB butterfly monogram + ROBERTO BRAVO + HANDMADE UNIQUE JEWELRY */
+export function RobertoBravoHeroLogo({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 1720 920"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      role="img"
+      aria-label="ROBERTO BRAVO — Handmade Unique Jewelry"
+    >
+      <g transform="translate(612, 0)">
+        <path d={RB_MONOGRAM.d} fill="currentColor" />
+      </g>
+      <g transform="translate(0, 598)">
+        <path d={RB_WORDMARK.d} fill="currentColor" />
+      </g>
+      <text
+        x="860"
+        y="904"
+        textAnchor="middle"
+        fill="currentColor"
+        fontFamily="'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif"
+        fontSize="72"
+        fontWeight="600"
+        letterSpacing="16"
+      >
+        HANDMADE UNIQUE JEWELRY
+      </text>
+    </svg>
   );
 }
