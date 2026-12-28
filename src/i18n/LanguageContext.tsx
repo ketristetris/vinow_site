@@ -108,6 +108,7 @@ export interface Translations {
     catalog: string;
     map: string;
     contacts: string;
+    about: string;
     savedAria: (count: number) => string;
     savedTitle: string;
     openMenu: string;
@@ -264,6 +265,7 @@ const DICTIONARY: Record<Language, Translations> = {
       catalog: 'Каталог',
       map: 'Карта',
       contacts: 'Контакты',
+      about: 'О нас',
       savedAria: (count) => `Избранные украшения (${count})`,
       savedTitle: 'Избранное',
       openMenu: 'Открыть меню',
@@ -451,6 +453,7 @@ const DICTIONARY: Record<Language, Translations> = {
       catalog: 'Catalog',
       map: 'Map',
       contacts: 'Contacts',
+      about: 'About Us',
       savedAria: (count) => `Saved jewelry (${count})`,
       savedTitle: 'Saved',
       openMenu: 'Open menu',

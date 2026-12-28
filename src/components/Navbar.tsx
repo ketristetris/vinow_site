@@ -65,6 +65,9 @@ export function Navbar({
               {item.label}
             </a>
           ))}
+          <a href="./about.html" className="navbar__link">
+            {t.nav.about}
+          </a>
         </nav>
 
         <div className="navbar__actions">
@@ -135,6 +138,13 @@ export function Navbar({
                 <span>{item.label}</span>
               </a>
             ))}
+            <a
+              href="./about.html"
+              onClick={() => setMobileOpen(false)}
+              className="navbar__mobile-link"
+            >
+              <span>{t.nav.about}</span>
+            </a>
           </nav>
           <div className="navbar__mobile-footer">
             <div className="navbar__mobile-lang" role="group" aria-label={t.nav.langSwitcherAria}>

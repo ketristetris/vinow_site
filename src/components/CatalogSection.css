@@ -568,6 +568,18 @@
   object-fit: cover;
   object-position: center;
   display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rb-video-tile__video::-webkit-media-controls,
+.rb-video-tile__video::-webkit-media-controls-enclosure,
+.rb-video-tile__video::-webkit-media-controls-panel,
+.rb-video-tile__video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  opacity: 0 !important;
+  -webkit-appearance: none !important;
 }
 
 /* Individual Jewelry Card */

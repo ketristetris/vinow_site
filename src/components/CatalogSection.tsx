@@ -159,8 +159,14 @@ function CatalogVideoTile({
         loop
         muted
         playsInline
+        controls={false}
+        controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
         preload="metadata"
         disablePictureInPicture
+        disableRemotePlayback
+        tabIndex={-1}
+        aria-hidden="true"
+        onContextMenu={(e) => e.preventDefault()}
       />
     </div>
   );

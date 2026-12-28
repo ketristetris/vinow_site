@@ -63,8 +63,14 @@ export function HeroSlide({ heroVideoUrl, heroVideoIceUrl }: HeroSlideProps) {
         loop
         muted
         playsInline
+        controls={false}
+        controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
         preload="auto"
         disablePictureInPicture
+        disableRemotePlayback
+        tabIndex={-1}
+        aria-hidden="true"
+        onContextMenu={(e) => e.preventDefault()}
       />
 
       {/* Cinematic vignette for effortless legibility without obscuring the video */}
