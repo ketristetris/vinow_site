@@ -1,3 +1,4 @@
+import { RB_MONOGRAM } from '../data/rbLogoPaths';
 import { VINOW_V_EMBLEM } from '../data/vinowLogoPaths';
 
 interface BrandLogoProps {
@@ -95,37 +96,40 @@ export function RobertoBravoLogo({
     );
   }
 
-  // Horizontal header lockup: Butterfly-V emblem + soft divider + VINOW BRAVO in warm beige-white
+  // Horizontal header lockup: VICTORIA BRAVO + subtle divider + Butterfly-V emblem + classic RB butterfly monogram
   return (
     <svg
-      viewBox="0 0 790 120"
+      viewBox="0 0 842 120"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
-      aria-label="VINOW BRAVO"
+      aria-label="VICTORIA BRAVO"
     >
-      <g transform="translate(0, 6) scale(0.92)">
-        <path d={VINOW_V_EMBLEM.d} fill={emblemFill} />
-      </g>
-      <line
-        x1="170"
-        y1="26"
-        x2="170"
-        y2="94"
-        stroke={dividerStroke}
-        strokeWidth="2.4"
-      />
       <text
-        x="198"
-        y="77"
+        x="0"
+        y="76"
         fill={wordmarkFill}
         fontFamily="'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif"
-        fontSize="49"
+        fontSize="44"
         fontWeight="400"
-        letterSpacing="9.5"
+        letterSpacing="8.2"
       >
-        VINOW BRAVO
+        VICTORIA BRAVO
       </text>
+      <line
+        x1="576"
+        y1="24"
+        x2="576"
+        y2="96"
+        stroke={dividerStroke}
+        strokeWidth="2.2"
+      />
+      <g transform="translate(604, 14.5) scale(0.78)">
+        <path d={VINOW_V_EMBLEM.d} fill={emblemFill} />
+      </g>
+      <g transform="translate(752, 8) scale(0.212)">
+        <path d={RB_MONOGRAM.d} fill={emblemFill} />
+      </g>
     </svg>
   );
 }
