@@ -252,10 +252,10 @@ export interface Translations {
 
 const DICTIONARY: Record<Language, Translations> = {
   ru: {
-    docTitle: 'VINOW BRAVO — Уникальные ювелирные украшения ручной работы',
+    docTitle: 'ВИКТОРИЯ БРАВО — Уникальные ювелирные украшения ручной работы',
     brand: {
-      homeAria: 'VINOW BRAVO — на главную',
-      preloaderAria: 'Загрузка VINOW BRAVO',
+      homeAria: 'ВИКТОРИЯ БРАВО — на главную',
+      preloaderAria: 'Загрузка ВИКТОРИЯ БРАВО',
       tagline: 'Уникальные ювелирные украшения ручной работы',
     },
     nav: {
@@ -440,10 +440,10 @@ const DICTIONARY: Record<Language, Translations> = {
     },
   },
   en: {
-    docTitle: 'VINOW BRAVO — Unique Handcrafted Fine Jewelry',
+    docTitle: 'VIKTORIA BRAVO — Unique Handcrafted Fine Jewelry',
     brand: {
-      homeAria: 'VINOW BRAVO — back to top',
-      preloaderAria: 'Loading VINOW BRAVO',
+      homeAria: 'VIKTORIA BRAVO — back to top',
+      preloaderAria: 'Loading VIKTORIA BRAVO',
       tagline: 'Unique Handcrafted Fine Jewelry',
     },
     nav: {

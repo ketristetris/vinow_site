@@ -11,7 +11,7 @@ export function Preloader({ durationMs = 1100 }: PreloaderProps) {
   const { lang, t } = useLanguage();
   const [leaving, setLeaving] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const brandTitle = lang === 'en' ? 'VICTORIA BRAVO' : 'ВИКТОРИЯ БРАВО';
+  const brandTitle = lang === 'en' ? 'VIKTORIA BRAVO' : 'ВИКТОРИЯ БРАВО';
 
   useEffect(() => {
     const prefersReduced =

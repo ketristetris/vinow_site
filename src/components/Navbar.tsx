@@ -32,7 +32,7 @@ export function Navbar({
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { lang, setLang, t } = useLanguage();
-  const headerBrandText = lang === 'en' ? 'VICTORIA BRAVO' : 'ВИКТОРИЯ БРАВО';
+  const headerBrandText = lang === 'en' ? 'VIKTORIA BRAVO' : 'ВИКТОРИЯ БРАВО';
 
   const navItems: { id: SectionId; label: string }[] = [
     { id: 'hero', label: t.nav.hero },

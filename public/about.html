@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>О нас — Официальный ювелирный салон ROBERTO BRAVO КАПИТОЛИЙ</title>
+    <title>О нас — ВИКТОРИЯ БРАВО</title>
     <meta
       name="description"
-      content="О старейшем официальном ювелирном салоне ROBERTO BRAVO в ТЦ «Капитолий» в Москве и об итальянском бренде ROBERTO BRAVO с историей с 1948 года."
+      content='VIKTORIA BRAVO - ювелирное ателье и официальный салон уникальных ювелирных коллекций ручной работы международного бренда ROBERTO BRAVO. Наш адрес: ТЦ "КАПИТОЛИЙ", 1 этаж, г. Москва, проспект Вернадского, 6.'
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -190,7 +190,7 @@
       (function () {
         var STORAGE_KEY = 'rb-site-lang';
         var EN = {
-          brandHeader: 'VICTORIA BRAVO',
+          brandHeader: 'VIKTORIA BRAVO',
           navHome: 'Home',
           navCatalog: 'Catalog',
           navMap: 'Map',
@@ -241,9 +241,7 @@
           var dict = lang === 'en' ? EN : RU;
           document.documentElement.lang = lang;
           document.title =
-            lang === 'en'
-              ? 'About Us — Official ROBERTO BRAVO Kapitoliy Boutique'
-              : 'О нас — Официальный ювелирный салон ROBERTO BRAVO КАПИТОЛИЙ';
+            lang === 'en' ? 'About Us — VIKTORIA BRAVO' : 'О нас — ВИКТОРИЯ БРАВО';
           document.querySelectorAll('[data-i18n]').forEach(function (el) {
             var key = el.getAttribute('data-i18n');
             if (dict[key]) el.textContent = dict[key];
