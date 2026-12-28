@@ -5,7 +5,7 @@ import { RobertoBravoHeroLogo } from './BrandMarks';
 import './HeroSlide.css';
 
 const HERO_VIDEO_ESPRESSO = './video/ROBERTO_BRAVO_60SN_RU.mp4';
-const HERO_VIDEO_ICE = './video/ROBERTO_BRAVO_SALSA_60SN.mp4';
+const HERO_VIDEO_ICE = './video/ROBERTO_BRAVO_60SN_RU.mp4';
 
 function isMidnightIceTheme(): boolean {
   if (typeof window === 'undefined') return false;
@@ -44,13 +44,45 @@ export function HeroSlide({ heroVideoUrl, heroVideoIceUrl }: HeroSlideProps) {
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+
+    // Ensure muted/playsinline attributes exist in DOM (React only sets the JS property)
+    video.defaultMuted = true;
     video.muted = true;
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Autoplay may be deferred by browser policy until interaction
-      });
-    }
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+
+    const tryPlay = () => {
+      if (!video || !video.paused) return;
+      video.muted = true;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Will retry on loadeddata/canplay or first user interaction
+        });
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (!document.hidden) tryPlay();
+    };
+
+    tryPlay();
+    video.addEventListener('loadedmetadata', tryPlay);
+    video.addEventListener('loadeddata', tryPlay);
+    video.addEventListener('canplay', tryPlay);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pointerdown', tryPlay, { passive: true, once: true });
+    window.addEventListener('touchstart', tryPlay, { passive: true, once: true });
+
+    return () => {
+      video.removeEventListener('loadedmetadata', tryPlay);
+      video.removeEventListener('loadeddata', tryPlay);
+      video.removeEventListener('canplay', tryPlay);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pointerdown', tryPlay);
+      window.removeEventListener('touchstart', tryPlay);
+    };
   }, [videoSrc]);
 
   return (
@@ -72,6 +104,11 @@ export function HeroSlide({ heroVideoUrl, heroVideoIceUrl }: HeroSlideProps) {
         tabIndex={-1}
         aria-hidden="true"
         onContextMenu={(e) => e.preventDefault()}
+        onError={() => {
+          if (videoSrc !== HERO_VIDEO_ESPRESSO) {
+            setVideoSrc(HERO_VIDEO_ESPRESSO);
+          }
+        }}
       />
 
       {/* Cinematic vignette for effortless legibility without obscuring the video */}
