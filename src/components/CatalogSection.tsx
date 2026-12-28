@@ -41,6 +41,7 @@ interface ResolvedFilterOption {
 interface CatalogSectionProps {
   items: JewelryItem[];
   filterConfig?: SanityCatalogFiltersConfig | null;
+  brandFilterRequest?: { brand: JewelryBrand; token: number } | null;
   catalogVideos?: {
     first?: string;
     second?: string;
@@ -383,6 +384,7 @@ function CatalogCard({ item, isSaved, onToggleSave, onSelectItem }: CatalogCardP
 export function CatalogSection({
   items,
   filterConfig,
+  brandFilterRequest,
   catalogVideos,
   savedIds,
   onToggleSave,
@@ -402,6 +404,18 @@ export function CatalogSection({
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const barRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!brandFilterRequest) return;
+    setSelectedBrands([brandFilterRequest.brand]);
+    setSelectedCollections([]);
+    setSelectedCategories([]);
+    setSelectedStones([]);
+    setSelectedMetals([]);
+    setSelectedAssays([]);
+    setOpenDropdown(null);
+    setMobileFiltersOpen(false);
+  }, [brandFilterRequest]);
 
   const showBrand = filterConfig?.showBrand !== false;
   const showCollection = filterConfig?.showCollection !== false;

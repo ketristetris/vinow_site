@@ -8,9 +8,10 @@ interface PreloaderProps {
 }
 
 export function Preloader({ durationMs = 1100 }: PreloaderProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [leaving, setLeaving] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const brandTitle = lang === 'en' ? 'VICTORIA BRAVO' : 'ВИКТОРИЯ БРАВО';
 
   useEffect(() => {
     const prefersReduced =
@@ -46,9 +47,11 @@ export function Preloader({ durationMs = 1100 }: PreloaderProps) {
           <RobertoBravoLogo layout="monogram" tone="light" className="preloader__monogram" />
         </div>
         <div className="preloader__brand">
-          <RobertoBravoLogo layout="wordmark" tone="light" className="preloader__wordmark-svg" />
-          <div className="preloader__progress" aria-hidden="true">
-            <span className="preloader__progress-bar" />
+          <div className="preloader__lockup">
+            <span className="preloader__wordmark">{brandTitle}</span>
+            <div className="preloader__progress" aria-hidden="true">
+              <span className="preloader__progress-bar" />
+            </div>
           </div>
           <span className="preloader__tagline">{t.brand.tagline}</span>
         </div>

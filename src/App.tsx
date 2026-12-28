@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { JewelryItem } from './data/products';
+import { JewelryBrand, JewelryItem } from './data/products';
 import { useJewelryCatalog } from './hooks/useJewelryCatalog';
 import { useLanguage } from './i18n/LanguageContext';
 import { Preloader } from './components/Preloader';
@@ -39,6 +39,10 @@ export default function App() {
   const [savedIds, setSavedIds] = useState<Set<string>>(() => loadSavedIds());
   const [savedDrawerOpen, setSavedDrawerOpen] = useState(false);
   const [prefilledInquiry, setPrefilledInquiry] = useState('');
+  const [brandFilterRequest, setBrandFilterRequest] = useState<{
+    brand: JewelryBrand;
+    token: number;
+  } | null>(null);
   const navLockRef = useRef<{ target: SectionId; until: number } | null>(null);
 
   const savedItems = useMemo(
@@ -187,6 +191,16 @@ export default function App() {
     setActiveSection(id);
   }, []);
 
+  const handleSelectBrandFromHeader = useCallback((brand: JewelryBrand) => {
+    setBrandFilterRequest({ brand, token: Date.now() });
+    navLockRef.current = { target: 'catalog', until: Date.now() + 850 };
+    setActiveSection('catalog');
+    const catalogEl = document.getElementById('catalog');
+    if (catalogEl) {
+      catalogEl.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, []);
+
   const scrollToContactsWithInquiry = useCallback((text: string) => {
     setPrefilledInquiry(text);
     setSelectedItem(null);
@@ -231,6 +245,7 @@ export default function App() {
         savedCount={savedIds.size}
         onOpenSaved={() => setSavedDrawerOpen(true)}
         onSelectSection={handleSelectNavSection}
+        onSelectBrand={handleSelectBrandFromHeader}
       />
 
       <main className="site-main">
@@ -242,6 +257,7 @@ export default function App() {
         <CatalogSection
           items={catalogItems}
           filterConfig={catalogFilters}
+          brandFilterRequest={brandFilterRequest}
           catalogVideos={{
             first: siteMedia?.catalogVideoFirst,
             second: siteMedia?.catalogVideoSecond,

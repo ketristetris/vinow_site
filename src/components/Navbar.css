@@ -57,19 +57,31 @@
   white-space: nowrap;
 }
 
+.rb-header-lockup__home {
+  display: inline-flex;
+  align-items: center;
+  color: #f3ede8;
+  transition: opacity var(--dur-fast) var(--ease-soft);
+}
+
+.rb-header-lockup__home:hover {
+  opacity: 0.82;
+}
+
 .rb-header-lockup__text {
-  font-family: var(--font-body);
-  font-size: 0.88rem;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
   font-weight: 400;
   line-height: 1;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  margin-right: -0.2em; /* Optical trim of trailing letter-spacing so divider gap is strictly symmetric */
+  margin-right: -0.16em; /* Optical trim of trailing letter-spacing so divider gap is strictly symmetric */
 }
 
 .rb-header-lockup__divider {
   width: 1px;
   height: 22px;
+  background-color: rgba(243, 237, 232, 0.34);
   flex-shrink: 0;
 }
 
@@ -78,6 +90,28 @@
   align-items: center;
   gap: 0.45rem;
   flex-shrink: 0;
+}
+
+.rb-header-lockup__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  color: #e9e2d9;
+  transition:
+    color var(--dur-fast) var(--ease-soft),
+    transform var(--dur-fast) var(--ease-luxury),
+    opacity var(--dur-fast) var(--ease-soft);
+}
+
+.rb-header-lockup__icon-btn:hover {
+  color: var(--rb-ice);
+  transform: scale(1.07);
+}
+
+.rb-header-lockup__icon-btn:focus-visible {
+  outline: 1px solid var(--rb-ice);
+  outline-offset: 3px;
 }
 
 .rb-header-lockup__icon {
@@ -392,8 +426,8 @@
 
   .rb-header-lockup__text {
     font-size: 0.72rem;
-    letter-spacing: 0.14em;
-    margin-right: -0.14em;
+    letter-spacing: 0.11em;
+    margin-right: -0.11em;
   }
 
   .rb-header-lockup__divider {

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Heart, Menu, Phone, X } from 'lucide-react';
-import { BOUTIQUE_INFO } from '../data/products';
+import { BOUTIQUE_INFO, JewelryBrand } from '../data/products';
+import { RB_MONOGRAM } from '../data/rbLogoPaths';
+import { VINOW_V_EMBLEM } from '../data/vinowLogoPaths';
 import { Language, useLanguage } from '../i18n/LanguageContext';
-import { RobertoBravoLogo } from './BrandMarks';
 import './Navbar.css';
 
 export type SectionId = 'hero' | 'catalog' | 'map' | 'contacts';
@@ -13,6 +14,7 @@ interface NavbarProps {
   savedCount: number;
   onOpenSaved: () => void;
   onSelectSection?: (id: SectionId) => void;
+  onSelectBrand?: (brand: JewelryBrand) => void;
 }
 
 const LANGUAGES: { code: Language; label: string }[] = [
@@ -26,9 +28,11 @@ export function Navbar({
   savedCount,
   onOpenSaved,
   onSelectSection,
+  onSelectBrand,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { lang, setLang, t } = useLanguage();
+  const headerBrandText = lang === 'en' ? 'VICTORIA BRAVO' : 'ВИКТОРИЯ БРАВО';
 
   const navItems: { id: SectionId; label: string }[] = [
     { id: 'hero', label: t.nav.hero },
@@ -42,17 +46,74 @@ export function Navbar({
     setMobileOpen(false);
   };
 
+  const handleBrandEmblemClick = (brand: JewelryBrand) => {
+    onSelectBrand?.(brand);
+    setMobileOpen(false);
+  };
+
   return (
     <header className={`navbar ${scrolled ? 'navbar--scrolled' : 'navbar--hero'}`}>
       <div className="container navbar__inner">
-        <a
-          href="#hero"
-          className="navbar__brand"
-          aria-label={t.brand.homeAria}
-          onClick={() => handleNavClick('hero')}
-        >
-          <RobertoBravoLogo layout="horizontal" tone="light" className="navbar__logo" />
-        </a>
+        <div className="navbar__brand">
+          <div className="rb-header-lockup">
+            <a
+              href="#hero"
+              className="rb-header-lockup__home"
+              aria-label={t.brand.homeAria}
+              onClick={() => handleNavClick('hero')}
+            >
+              <span className="rb-header-lockup__text">{headerBrandText}</span>
+            </a>
+
+            <span className="rb-header-lockup__divider" aria-hidden="true" />
+
+            <div className="rb-header-lockup__icons">
+              <button
+                type="button"
+                className="rb-header-lockup__icon-btn"
+                onClick={() => handleBrandEmblemClick('VINOW')}
+                aria-label={lang === 'ru' ? 'Перейти в каталог бренда VINOW' : 'View VINOW catalog'}
+                title={lang === 'ru' ? 'Смотреть бренд VINOW в каталоге' : 'Filter catalog by VINOW'}
+              >
+                <svg
+                  viewBox={`0 0 ${VINOW_V_EMBLEM.width} ${VINOW_V_EMBLEM.height}`}
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="rb-header-lockup__icon rb-header-lockup__icon--v"
+                  aria-hidden="true"
+                >
+                  <path d={VINOW_V_EMBLEM.d} fill="currentColor" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                className="rb-header-lockup__icon-btn"
+                onClick={() => handleBrandEmblemClick('ROBERTO BRAVO')}
+                aria-label={
+                  lang === 'ru'
+                    ? 'Перейти в каталог бренда ROBERTO BRAVO'
+                    : 'View ROBERTO BRAVO catalog'
+                }
+                title={
+                  lang === 'ru'
+                    ? 'Смотреть бренд ROBERTO BRAVO в каталоге'
+                    : 'Filter catalog by ROBERTO BRAVO'
+                }
+              >
+                <svg
+                  viewBox={`0 0 ${RB_MONOGRAM.width} ${RB_MONOGRAM.height}`}
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="rb-header-lockup__icon rb-header-lockup__icon--rb"
+                  aria-hidden="true"
+                >
+                  <path d={RB_MONOGRAM.d} fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
 
         <nav className="navbar__nav" aria-label={t.nav.aria}>
           {navItems.slice(0, 3).map((item) => (
