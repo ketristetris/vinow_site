@@ -169,7 +169,7 @@ a {
 /* Hero intro */
 .about-hero {
   max-width: 820px;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  margin-bottom: clamp(2.25rem, 4.5vw, 3.25rem);
 }
 
 .about-eyebrow {
