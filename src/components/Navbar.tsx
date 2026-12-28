@@ -55,7 +55,7 @@ export function Navbar({
         </a>
 
         <nav className="navbar__nav" aria-label={t.nav.aria}>
-          {navItems.map((item) => (
+          {navItems.slice(0, 3).map((item) => (
             <a
               key={item.id}
               href={`#${item.id}`}
@@ -68,6 +68,16 @@ export function Navbar({
           <a href="./about.html" className="navbar__link">
             {t.nav.about}
           </a>
+          {navItems.slice(3).map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={() => handleNavClick(item.id)}
+              className={`navbar__link ${activeSection === item.id ? 'is-active' : ''}`}
+            >
+              {item.label}
+            </a>
+          ))}
         </nav>
 
         <div className="navbar__actions">
@@ -128,7 +138,7 @@ export function Navbar({
       <div className={`navbar__mobile ${mobileOpen ? 'is-open' : ''}`}>
         <div className="container navbar__mobile-inner">
           <nav className="navbar__mobile-links" aria-label={t.nav.mobileAria}>
-            {navItems.map((item) => (
+            {navItems.slice(0, 3).map((item) => (
               <a
                 key={item.id}
                 href={`#${item.id}`}
@@ -145,6 +155,16 @@ export function Navbar({
             >
               <span>{t.nav.about}</span>
             </a>
+            {navItems.slice(3).map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={() => handleNavClick(item.id)}
+                className={`navbar__mobile-link ${activeSection === item.id ? 'is-active' : ''}`}
+              >
+                <span>{item.label}</span>
+              </a>
+            ))}
           </nav>
           <div className="navbar__mobile-footer">
             <div className="navbar__mobile-lang" role="group" aria-label={t.nav.langSwitcherAria}>
