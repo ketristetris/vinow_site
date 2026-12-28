@@ -293,14 +293,6 @@ export default function App() {
     [lang, t, scrollToContactsWithInquiry],
   );
 
-  const handleInquireDelivery = useCallback(
-    (item: JewelryItem) => {
-      const displayName = lang === 'ru' ? item.name : item.nameEn;
-      scrollToContactsWithInquiry(t.productPage.deliveryInquiry(displayName, item.article));
-    },
-    [lang, t, scrollToContactsWithInquiry],
-  );
-
   const handleBookSelection = useCallback(
     (items: JewelryItem[]) => {
       const summary = items
@@ -339,8 +331,6 @@ export default function App() {
               onSelectItem={openProductPage}
               onBackToCatalog={() => navigateHomeToSection('catalog')}
               onInquire={handleInquireItem}
-              onInquireDelivery={handleInquireDelivery}
-              onVisitBoutique={() => navigateHomeToSection('map')}
             />
           </Suspense>
         </main>

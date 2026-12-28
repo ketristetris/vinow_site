@@ -8,13 +8,10 @@ import {
   ChevronRight,
   Gem,
   Heart,
-  MapPin,
-  MessageSquare,
   Play,
   Share2,
-  Truck,
 } from 'lucide-react';
-import { JewelryItem } from '../data/products';
+import { BOUTIQUE_INFO, JewelryItem } from '../data/products';
 import { useLanguage } from '../i18n/LanguageContext';
 import './ProductPage.css';
 
@@ -26,8 +23,6 @@ interface ProductPageProps {
   onSelectItem: (item: JewelryItem) => void;
   onBackToCatalog: () => void;
   onInquire: (item: JewelryItem) => void;
-  onInquireDelivery: (item: JewelryItem) => void;
-  onVisitBoutique: () => void;
 }
 
 interface MediaSlide {
@@ -79,8 +74,6 @@ export function ProductPage({
   onSelectItem,
   onBackToCatalog,
   onInquire,
-  onInquireDelivery,
-  onVisitBoutique,
 }: ProductPageProps) {
   const { lang, t } = useLanguage();
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
@@ -635,38 +628,27 @@ export function ProductPage({
             </div>
           </section>
         )}
-      </div>
-
-      {/* Fixed Bottom Service Bar */}
-      <div className="pp-service-bar" role="region" aria-label={t.productPage.serviceBarAria}>
-        <div className="container pp-service-bar__inner">
-          <button
-            type="button"
-            className="pp-service-bar__item"
-            onClick={() => onInquire(item)}
-          >
-            <MessageSquare size={15} strokeWidth={1.5} />
-            <span>{t.productPage.serviceConsultation}</span>
-          </button>
-
-          <span className="pp-service-bar__sep" aria-hidden="true" />
-
-          <button
-            type="button"
-            className="pp-service-bar__item"
-            onClick={() => onInquireDelivery(item)}
-          >
-            <Truck size={15} strokeWidth={1.5} />
-            <span>{t.productPage.serviceDelivery}</span>
-          </button>
-
-          <span className="pp-service-bar__sep" aria-hidden="true" />
-
-          <button type="button" className="pp-service-bar__item" onClick={onVisitBoutique}>
-            <MapPin size={15} strokeWidth={1.5} />
-            <span>{t.productPage.serviceBoutique}</span>
-          </button>
-        </div>
+        {/* Clean Legal Documents Footer */}
+        <footer className="pp-footer" aria-label={t.contacts.legalAria}>
+          <ul className="pp-footer__legal">
+            {t.contacts.legalDocs.map((doc) => (
+              <li key={doc.href}>
+                <a
+                  href={doc.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pp-footer__link"
+                >
+                  {doc.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="pp-footer__copy">
+            © {new Date().getFullYear()} {lang === 'ru' ? 'ВИКТОРИЯ БРАВО' : 'VIKTORIA BRAVO'} ·{' '}
+            {t.contacts.footerCraft} · {lang === 'ru' ? BOUTIQUE_INFO.complex : BOUTIQUE_INFO.complexEn}
+          </p>
+        </footer>
       </div>
     </div>
   );
