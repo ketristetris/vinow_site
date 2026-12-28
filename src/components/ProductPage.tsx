@@ -4,8 +4,6 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Gem,
   Heart,
   Play,
@@ -77,8 +75,6 @@ export function ProductPage({
 }: ProductPageProps) {
   const { lang, t } = useLanguage();
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
-  const [stonesOpen, setStonesOpen] = useState(true);
-  const [specsOpen, setSpecsOpen] = useState(true);
   const [collectionOpen, setCollectionOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -128,8 +124,6 @@ export function ProductPage({
 
   useEffect(() => {
     setActiveSlideIdx(0);
-    setStonesOpen(true);
-    setSpecsOpen(true);
     setCollectionOpen(false);
     setCopiedLink(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -243,7 +237,7 @@ export function ProductPage({
                       />
                       {slide.type === 'video' && (
                         <span className="pp-thumb__play" aria-hidden="true">
-                          <Play size={13} fill="currentColor" strokeWidth={1.5} />
+                          <Play size={18} fill="currentColor" strokeWidth={1.5} />
                         </span>
                       )}
                     </button>
@@ -281,7 +275,20 @@ export function ProductPage({
                       onClick={() => handleStepSlide(-1)}
                       aria-label={t.modal.prevAria}
                     >
-                      <ChevronLeft size={19} strokeWidth={1.6} />
+                      <svg
+                        viewBox="0 0 18 44"
+                        fill="none"
+                        className="pp-stage__chevron"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M15 2 L3 22 L15 42"
+                          stroke="currentColor"
+                          strokeWidth="1.35"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
                     </button>
                     <button
                       type="button"
@@ -289,7 +296,20 @@ export function ProductPage({
                       onClick={() => handleStepSlide(1)}
                       aria-label={t.modal.nextAria}
                     >
-                      <ChevronRight size={19} strokeWidth={1.6} />
+                      <svg
+                        viewBox="0 0 18 44"
+                        fill="none"
+                        className="pp-stage__chevron"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M3 2 L15 22 L3 42"
+                          stroke="currentColor"
+                          strokeWidth="1.35"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
                     </button>
                   </>
                 )}
@@ -369,131 +389,105 @@ export function ProductPage({
               </button>
             </div>
 
-            {/* Accordion 1: Gemstone Characteristics */}
-            <div className="pp-accordion">
-              <button
-                type="button"
-                className="pp-accordion__head"
-                onClick={() => setStonesOpen((prev) => !prev)}
-                aria-expanded={stonesOpen}
-              >
-                <span className="pp-accordion__title-wrap">
-                  <Gem size={16} strokeWidth={1.5} className="pp-accordion__icon" />
-                  <span>{t.productPage.gemSpecsTitle}</span>
-                </span>
-                <ChevronDown
-                  size={16}
-                  strokeWidth={1.6}
-                  className={`pp-accordion__chev ${stonesOpen ? 'is-open' : ''}`}
-                />
-              </button>
+            {/* Static Block 1: Gemstone Characteristics (always visible, plain structured specs) */}
+            <div className="pp-spec-block">
+              <h2 className="pp-spec-block__title">
+                <Gem size={16} strokeWidth={1.5} className="pp-accordion__icon" />
+                <span>{t.productPage.gemSpecsTitle}</span>
+              </h2>
 
-              {stonesOpen && (
-                <div className="pp-accordion__body">
-                  {item.gemstoneSpecs && item.gemstoneSpecs.length > 0 ? (
-                    item.gemstoneSpecs.map((spec, idx) => (
-                      <div key={`${spec.stoneName}-${idx}`} className="pp-gem-group">
-                        <div className="pp-gem-group__name">{spec.stoneName}</div>
-                        <dl className="pp-specs-table">
-                          {spec.caratWeight && (
-                            <div className="pp-specs-row">
-                              <dt>{t.productPage.specCarat}</dt>
-                              <dd>{spec.caratWeight}</dd>
-                            </div>
-                          )}
-                          {spec.quantity && (
-                            <div className="pp-specs-row">
-                              <dt>{t.productPage.specQty}</dt>
-                              <dd>{spec.quantity}</dd>
-                            </div>
-                          )}
-                          {spec.cut && (
-                            <div className="pp-specs-row">
-                              <dt>{t.productPage.specCut}</dt>
-                              <dd>{spec.cut}</dd>
-                            </div>
-                          )}
-                          {spec.color && (
-                            <div className="pp-specs-row">
-                              <dt>{t.productPage.specColor}</dt>
-                              <dd>{spec.color}</dd>
-                            </div>
-                          )}
-                          {spec.clarity && (
-                            <div className="pp-specs-row">
-                              <dt>{t.productPage.specClarity}</dt>
-                              <dd>{spec.clarity}</dd>
-                            </div>
-                          )}
-                        </dl>
-                      </div>
-                    ))
-                  ) : (
-                    <dl className="pp-specs-table">
-                      <div className="pp-specs-row">
-                        <dt>{t.modal.specStones}</dt>
-                        <dd>{displayStone}</dd>
-                      </div>
-                      {displayFinish && (
-                        <div className="pp-specs-row">
-                          <dt>{t.modal.specDetails}</dt>
-                          <dd>{displayFinish}</dd>
-                        </div>
-                      )}
-                    </dl>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Accordion 2: Additional Characteristics */}
-            <div className="pp-accordion">
-              <button
-                type="button"
-                className="pp-accordion__head"
-                onClick={() => setSpecsOpen((prev) => !prev)}
-                aria-expanded={specsOpen}
-              >
-                <span>{t.productPage.extraSpecsTitle}</span>
-                <ChevronDown
-                  size={16}
-                  strokeWidth={1.6}
-                  className={`pp-accordion__chev ${specsOpen ? 'is-open' : ''}`}
-                />
-              </button>
-
-              {specsOpen && (
-                <div className="pp-accordion__body">
+              <div className="pp-spec-block__body">
+                {item.gemstoneSpecs && item.gemstoneSpecs.length > 0 ? (
+                  item.gemstoneSpecs.map((spec, idx) => (
+                    <div key={`${spec.stoneName}-${idx}`} className="pp-gem-group">
+                      <div className="pp-gem-group__name">{spec.stoneName}</div>
+                      <dl className="pp-specs-table">
+                        {spec.caratWeight && (
+                          <div className="pp-specs-row">
+                            <dt>{t.productPage.specCarat}</dt>
+                            <dd>{spec.caratWeight}</dd>
+                          </div>
+                        )}
+                        {spec.quantity && (
+                          <div className="pp-specs-row">
+                            <dt>{t.productPage.specQty}</dt>
+                            <dd>{spec.quantity}</dd>
+                          </div>
+                        )}
+                        {spec.cut && (
+                          <div className="pp-specs-row">
+                            <dt>{t.productPage.specCut}</dt>
+                            <dd>{spec.cut}</dd>
+                          </div>
+                        )}
+                        {spec.color && (
+                          <div className="pp-specs-row">
+                            <dt>{t.productPage.specColor}</dt>
+                            <dd>{spec.color}</dd>
+                          </div>
+                        )}
+                        {spec.clarity && (
+                          <div className="pp-specs-row">
+                            <dt>{t.productPage.specClarity}</dt>
+                            <dd>{spec.clarity}</dd>
+                          </div>
+                        )}
+                      </dl>
+                    </div>
+                  ))
+                ) : (
                   <dl className="pp-specs-table">
                     <div className="pp-specs-row">
-                      <dt>{t.modal.specMetal}</dt>
-                      <dd>{displayMetal}</dd>
+                      <dt>{t.modal.specStones}</dt>
+                      <dd>{displayStone}</dd>
                     </div>
-                    <div className="pp-specs-row">
-                      <dt>{t.catalog.assay}</dt>
-                      <dd>{displayAssay}</dd>
-                    </div>
-                    {item.weight && (
-                      <div className="pp-specs-row">
-                        <dt>{t.productPage.specWeight}</dt>
-                        <dd>{item.weight}</dd>
-                      </div>
-                    )}
-                    {item.size && (
-                      <div className="pp-specs-row">
-                        <dt>{t.productPage.specSize}</dt>
-                        <dd>{item.size}</dd>
-                      </div>
-                    )}
-                    {displayFinish && item.gemstoneSpecs && item.gemstoneSpecs.length > 0 && (
+                    {displayFinish && (
                       <div className="pp-specs-row">
                         <dt>{t.modal.specDetails}</dt>
                         <dd>{displayFinish}</dd>
                       </div>
                     )}
                   </dl>
-                </div>
-              )}
+                )}
+              </div>
+            </div>
+
+            {/* Static Block 2: Additional Characteristics (always visible, plain structured specs) */}
+            <div className="pp-spec-block">
+              <h2 className="pp-spec-block__title">
+                <span>{t.productPage.extraSpecsTitle}</span>
+              </h2>
+
+              <div className="pp-spec-block__body">
+                <dl className="pp-specs-table">
+                  <div className="pp-specs-row">
+                    <dt>{t.modal.specMetal}</dt>
+                    <dd>{displayMetal}</dd>
+                  </div>
+                  <div className="pp-specs-row">
+                    <dt>{t.catalog.assay}</dt>
+                    <dd>{displayAssay}</dd>
+                  </div>
+                  {item.weight && (
+                    <div className="pp-specs-row">
+                      <dt>{t.productPage.specWeight}</dt>
+                      <dd>{item.weight}</dd>
+                    </div>
+                  )}
+                  {item.size && (
+                    <div className="pp-specs-row">
+                      <dt>{t.productPage.specSize}</dt>
+                      <dd>{item.size}</dd>
+                    </div>
+                  )}
+                  {displayFinish && item.gemstoneSpecs && item.gemstoneSpecs.length > 0 && (
+                    <div className="pp-specs-row">
+                      <dt>{t.modal.specDetails}</dt>
+                      <dd>{displayFinish}</dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
             </div>
 
             {/* Accordion 3: Collection Description (collapsible at bottom-right) */}
