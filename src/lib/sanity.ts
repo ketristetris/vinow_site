@@ -1,5 +1,6 @@
 import type {
   AvailabilityStatus,
+  GemstoneSpec,
   JewelryItem,
 } from '../data/products';
 
@@ -65,13 +66,27 @@ const JEWELRY_GROQ_QUERY = `*[_type == "jewelryItem"] | order(orderRank asc, _cr
   metalEn,
   metalFilters,
   assay,
+  weight,
+  size,
   finish,
   finishEn,
   description,
   descriptionEn,
+  collectionDescription,
+  collectionDescriptionEn,
+  gemstoneSpecs[] {
+    stoneName,
+    caratWeight,
+    quantity,
+    cut,
+    color,
+    clarity
+  },
   "imageUrl": image.asset->url,
   "modelImageUrl": modelImage.asset->url,
-  "videoUrl": video.asset->url
+  "galleryUrls": gallery[].asset->url,
+  "videoUrl": video.asset->url,
+  "relatedIds": relatedItems[]->slug.current
 }`;
 
 const SITE_MEDIA_GROQ_QUERY = `*[_type == "siteMedia"] | order(_updatedAt desc)[0] {
@@ -121,13 +136,20 @@ interface SanityRawJewelryItem {
   metalEn?: string;
   metalFilters?: string[];
   assay?: string;
+  weight?: string;
+  size?: string;
   finish?: string;
   finishEn?: string;
   description?: string;
   descriptionEn?: string;
+  collectionDescription?: string;
+  collectionDescriptionEn?: string;
+  gemstoneSpecs?: GemstoneSpec[];
   imageUrl?: string;
   modelImageUrl?: string;
+  galleryUrls?: string[];
   videoUrl?: string;
+  relatedIds?: string[];
 }
 
 const DEFAULT_CATEGORY_LABELS: Record<string, { ru: string; en: string }> = {
@@ -178,13 +200,31 @@ function mapSanityItem(raw: SanityRawJewelryItem): JewelryItem | null {
     metalEn: raw.metalEn?.trim() || metal,
     metalFilters: metalFilters.length > 0 ? metalFilters : [metal],
     assay: raw.assay?.trim() || 'gold-585',
+    weight: raw.weight?.trim() || undefined,
+    size: raw.size?.trim() || undefined,
     finish: raw.finish?.trim() || '',
     finishEn: raw.finishEn?.trim() || raw.finish?.trim() || '',
     description: raw.description?.trim() || '',
     descriptionEn: raw.descriptionEn?.trim() || raw.description?.trim() || '',
+    collectionDescription: raw.collectionDescription?.trim() || undefined,
+    collectionDescriptionEn: raw.collectionDescriptionEn?.trim() || undefined,
+    gemstoneSpecs:
+      Array.isArray(raw.gemstoneSpecs) && raw.gemstoneSpecs.length > 0
+        ? raw.gemstoneSpecs.filter((g) => Boolean(g?.stoneName))
+        : undefined,
     image: formatSanitySquareImage(raw.imageUrl, false),
     modelImage: raw.modelImageUrl ? formatSanitySquareImage(raw.modelImageUrl, true) : undefined,
+    gallery:
+      Array.isArray(raw.galleryUrls) && raw.galleryUrls.length > 0
+        ? raw.galleryUrls
+            .filter((u): u is string => typeof u === 'string' && u.length > 0)
+            .map((u) => formatSanitySquareImage(u, false))
+        : undefined,
     video: raw.videoUrl || undefined,
+    relatedIds:
+      Array.isArray(raw.relatedIds) && raw.relatedIds.length > 0
+        ? raw.relatedIds.filter((id): id is string => typeof id === 'string' && id.length > 0)
+        : undefined,
   };
 }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type MouseEvent, useState } from 'react';
 import { Heart, Menu, Phone, X } from 'lucide-react';
 import { BOUTIQUE_INFO, JewelryBrand } from '../data/products';
 import { RB_MONOGRAM } from '../data/rbLogoPaths';
@@ -41,8 +41,11 @@ export function Navbar({
     { id: 'contacts', label: t.nav.contacts },
   ];
 
-  const handleNavClick = (id: SectionId) => {
-    onSelectSection?.(id);
+  const handleNavClick = (id: SectionId, event?: MouseEvent<HTMLAnchorElement>) => {
+    if (onSelectSection) {
+      event?.preventDefault();
+      onSelectSection(id);
+    }
     setMobileOpen(false);
   };
 
@@ -60,7 +63,7 @@ export function Navbar({
               href="#hero"
               className="rb-header-lockup__home"
               aria-label={t.brand.homeAria}
-              onClick={() => handleNavClick('hero')}
+              onClick={(e) => handleNavClick('hero', e)}
             >
               <span className="rb-header-lockup__text">{headerBrandText}</span>
             </a>
@@ -120,7 +123,7 @@ export function Navbar({
             <a
               key={item.id}
               href={`#${item.id}`}
-              onClick={() => handleNavClick(item.id)}
+              onClick={(e) => handleNavClick(item.id, e)}
               className={`navbar__link ${activeSection === item.id ? 'is-active' : ''}`}
             >
               {item.label}
@@ -133,7 +136,7 @@ export function Navbar({
             <a
               key={item.id}
               href={`#${item.id}`}
-              onClick={() => handleNavClick(item.id)}
+              onClick={(e) => handleNavClick(item.id, e)}
               className={`navbar__link ${activeSection === item.id ? 'is-active' : ''}`}
             >
               {item.label}
@@ -203,7 +206,7 @@ export function Navbar({
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                onClick={() => handleNavClick(item.id)}
+                onClick={(e) => handleNavClick(item.id, e)}
                 className={`navbar__mobile-link ${activeSection === item.id ? 'is-active' : ''}`}
               >
                 <span>{item.label}</span>
@@ -220,7 +223,7 @@ export function Navbar({
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                onClick={() => handleNavClick(item.id)}
+                onClick={(e) => handleNavClick(item.id, e)}
                 className={`navbar__mobile-link ${activeSection === item.id ? 'is-active' : ''}`}
               >
                 <span>{item.label}</span>

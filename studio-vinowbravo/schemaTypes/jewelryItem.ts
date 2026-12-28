@@ -1,4 +1,4 @@
-import {defineField, defineType} from 'sanity'
+import {defineArrayMember, defineField, defineType} from 'sanity'
 import {
   createFilterMultiInput,
   createFilterSelectInput,
@@ -180,6 +180,53 @@ export const jewelryItem = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'weight',
+      title: 'Вес изделия (например: 3 г)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'size',
+      title: 'Размер (например: 17,5)',
+      type: 'string',
+    }),
+    defineField({
+      name: 'gemstoneSpecs',
+      title: 'Характеристики камней (таблица на странице товара)',
+      type: 'array',
+      description: 'Добавьте один или несколько камней: вес в каратах, количество, огранка, цвет, чистота',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'gemstoneSpec',
+          title: 'Камень',
+          fields: [
+            defineField({
+              name: 'stoneName',
+              title: 'Название камня (например: Бриллиант, Голубой бриллиант)',
+              type: 'string',
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({name: 'caratWeight', title: 'Вес, карат (например: 2,00)', type: 'string'}),
+            defineField({name: 'quantity', title: 'Количество (например: 2)', type: 'string'}),
+            defineField({name: 'cut', title: 'Огранка (например: Круг-57)', type: 'string'}),
+            defineField({name: 'color', title: 'Цвет (например: 3)', type: 'string'}),
+            defineField({name: 'clarity', title: 'Чистота (например: 5)', type: 'string'}),
+          ],
+          preview: {
+            select: {title: 'stoneName', carat: 'caratWeight', qty: 'quantity'},
+            prepare({title, carat, qty}) {
+              return {
+                title: title || 'Камень',
+                subtitle: [carat ? `${carat} ct` : '', qty ? `${qty} шт.` : '']
+                  .filter(Boolean)
+                  .join(' · '),
+              }
+            },
+          },
+        }),
+      ],
+    }),
+    defineField({
       name: 'finish',
       title: 'Детали и закрепка (RU)',
       type: 'string',
@@ -191,15 +238,29 @@ export const jewelryItem = defineType({
     }),
     defineField({
       name: 'description',
-      title: 'Описание (RU)',
+      title: 'Описание изделия (RU)',
       type: 'text',
-      rows: 3,
+      rows: 4,
     }),
     defineField({
       name: 'descriptionEn',
-      title: 'Описание (EN)',
+      title: 'Описание изделия (EN)',
       type: 'text',
-      rows: 3,
+      rows: 4,
+    }),
+    defineField({
+      name: 'collectionDescription',
+      title: 'Описание коллекции (RU, необязательно)',
+      type: 'text',
+      rows: 4,
+      description:
+        'Если оставить пустым — на странице товара автоматически покажется фирменное описание коллекции (Salsa / Naviblue).',
+    }),
+    defineField({
+      name: 'collectionDescriptionEn',
+      title: 'Описание коллекции (EN, необязательно)',
+      type: 'text',
+      rows: 4,
     }),
     defineField({
       name: 'image',
@@ -210,18 +271,32 @@ export const jewelryItem = defineType({
     }),
     defineField({
       name: 'modelImage',
-      title: 'Фото на модели (показывается при наведении)',
+      title: 'Фото на модели (показывается при наведении и в карусели)',
       type: 'image',
       options: {hotspot: true},
+    }),
+    defineField({
+      name: 'gallery',
+      title: 'Дополнительные фото для карусели',
+      type: 'array',
+      of: [{type: 'image', options: {hotspot: true}}],
     }),
     defineField({
       name: 'video',
       title: 'Видео украшения (MP4 / WebM)',
       type: 'file',
-      description: 'Необязательно: если загрузить видео, в карточке украшения появится вкладка «Видео»',
+      description: 'Необязательно: если загрузить видео, оно появится в карусели на странице товара',
       options: {
         accept: 'video/mp4,video/webm,video/quicktime',
       },
+    }),
+    defineField({
+      name: 'relatedItems',
+      title: 'Дополните образ (связанные украшения из комплекта)',
+      type: 'array',
+      description:
+        'Выберите украшения-компаньоны из комплекта. Если не указывать — сайт сам подберёт похожие из той же коллекции.',
+      of: [{type: 'reference', to: [{type: 'jewelryItem'}]}],
     }),
   ],
   preview: {

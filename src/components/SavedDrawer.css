@@ -5,7 +5,7 @@
   background: rgba(16, 13, 12, 0.74);
   backdrop-filter: blur(6px);
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   animation: modalFade 200ms var(--ease-soft);
 }
 
@@ -16,13 +16,13 @@
   color: var(--ink-primary);
   display: flex;
   flex-direction: column;
-  box-shadow: -24px 0 60px rgba(0, 0, 0, 0.55);
+  box-shadow: 24px 0 60px rgba(0, 0, 0, 0.55);
   animation: drawerSlide 300ms var(--ease-luxury);
 }
 
 @keyframes drawerSlide {
   from {
-    transform: translateX(100%);
+    transform: translateX(-100%);
   }
   to {
     transform: translateX(0);

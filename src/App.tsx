@@ -10,8 +10,8 @@ import { LowerBackdrop } from './components/LowerBackdrop';
 import { MapSection } from './components/MapSection';
 import { ContactsSection } from './components/ContactsSection';
 
-const ItemModal = lazy(() =>
-  import('./components/ItemModal').then((m) => ({ default: m.ItemModal })),
+const ProductPage = lazy(() =>
+  import('./components/ProductPage').then((m) => ({ default: m.ProductPage })),
 );
 const SavedDrawer = lazy(() =>
   import('./components/SavedDrawer').then((m) => ({ default: m.SavedDrawer })),
@@ -30,12 +30,38 @@ function loadSavedIds(): Set<string> {
   }
 }
 
+function readProductIdFromUrl(): string | null {
+  try {
+    const id = new URLSearchParams(window.location.search).get('product');
+    return id ? id.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeProductIdToUrl(productId: string | null) {
+  try {
+    const url = new URL(window.location.href);
+    if (productId) {
+      url.searchParams.set('product', productId);
+      url.hash = '';
+    } else {
+      url.searchParams.delete('product');
+    }
+    window.history.pushState({ productId }, '', url.toString());
+  } catch {
+    // ignore history API errors
+  }
+}
+
 export default function App() {
   const { lang, t } = useLanguage();
   const { items: catalogItems, siteMedia, catalogFilters } = useJewelryCatalog();
   const [activeSection, setActiveSection] = useState<SectionId>('hero');
   const [scrolled, setScrolled] = useState(false);
-  const [selectedItem, setSelectedItem] = useState<JewelryItem | null>(null);
+  const [activeProductId, setActiveProductId] = useState<string | null>(() =>
+    readProductIdFromUrl(),
+  );
   const [savedIds, setSavedIds] = useState<Set<string>>(() => loadSavedIds());
   const [savedDrawerOpen, setSavedDrawerOpen] = useState(false);
   const [prefilledInquiry, setPrefilledInquiry] = useState('');
@@ -44,6 +70,12 @@ export default function App() {
     token: number;
   } | null>(null);
   const navLockRef = useRef<{ target: SectionId; until: number } | null>(null);
+  const pendingScrollTargetRef = useRef<SectionId | null>(null);
+
+  const activeProduct = useMemo(
+    () => (activeProductId ? catalogItems.find((item) => item.id === activeProductId) ?? null : null),
+    [activeProductId, catalogItems],
+  );
 
   const savedItems = useMemo(
     () => catalogItems.filter((item) => savedIds.has(item.id)),
@@ -61,6 +93,24 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const onPopState = () => {
+      setActiveProductId(readProductIdFromUrl());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (activeProduct) {
+      const name = lang === 'ru' ? activeProduct.name : activeProduct.nameEn;
+      const brandSuffix = lang === 'ru' ? 'ВИКТОРИЯ БРАВО' : 'VIKTORIA BRAVO';
+      document.title = `${name} — ${brandSuffix}`;
+    } else {
+      document.title = t.docTitle;
+    }
+  }, [activeProduct, lang, t.docTitle]);
+
+  useEffect(() => {
     try {
       window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(Array.from(savedIds)));
     } catch {
@@ -68,7 +118,28 @@ export default function App() {
     }
   }, [savedIds]);
 
+  // Execute any queued scroll-to-section once main landing view mounts back from a ProductPage
   useEffect(() => {
+    if (activeProduct) return;
+    const target = pendingScrollTargetRef.current;
+    if (!target) return;
+    pendingScrollTargetRef.current = null;
+    window.requestAnimationFrame(() => {
+      if (target === 'hero') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  }, [activeProduct]);
+
+  useEffect(() => {
+    if (activeProduct) {
+      setScrolled(true);
+      setActiveSection('catalog');
+      return;
+    }
+
     const ids: SectionId[] = ['hero', 'catalog', 'map', 'contacts'];
     let rafId = 0;
 
@@ -79,7 +150,6 @@ export default function App() {
       const heroThreshold = heroEl ? Math.max(120, heroEl.offsetHeight - 96) : 120;
       setScrolled(y >= heroThreshold);
 
-      // Respect deliberate click-navigation while smooth scrolling to target
       const lock = navLockRef.current;
       if (lock) {
         const targetEl = document.getElementById(lock.target);
@@ -104,7 +174,6 @@ export default function App() {
         return;
       }
 
-      // Use getBoundingClientRect().top (immune to position: relative wrappers like .lower-stage)
       const triggerY = Math.max(120, Math.min(window.innerHeight * 0.35, 300));
       let current: SectionId = 'hero';
       for (const id of ids) {
@@ -138,9 +207,10 @@ export default function App() {
       window.removeEventListener('wheel', releaseNavLock);
       window.removeEventListener('touchstart', releaseNavLock);
     };
-  }, []);
+  }, [activeProduct]);
 
   useEffect(() => {
+    if (activeProduct) return;
     const elements = document.querySelectorAll('.reveal');
     if (!('IntersectionObserver' in window)) {
       elements.forEach((el) => el.classList.add('is-visible'));
@@ -161,7 +231,7 @@ export default function App() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [activeProduct]);
 
   const toggleSave = useCallback((id: string) => {
     setSavedIds((prev) => {
@@ -175,48 +245,58 @@ export default function App() {
     });
   }, []);
 
-  const handleStepModal = useCallback(
-    (delta: -1 | 1) => {
-      if (!selectedItem || catalogItems.length === 0) return;
-      const idx = catalogItems.findIndex((item) => item.id === selectedItem.id);
-      if (idx === -1) return;
-      const nextIdx = (idx + delta + catalogItems.length) % catalogItems.length;
-      setSelectedItem(catalogItems[nextIdx]);
+  const openProductPage = useCallback((item: JewelryItem) => {
+    setSavedDrawerOpen(false);
+    setActiveProductId(item.id);
+    writeProductIdToUrl(item.id);
+  }, []);
+
+  const navigateHomeToSection = useCallback(
+    (id: SectionId) => {
+      navLockRef.current = { target: id, until: Date.now() + 850 };
+      setActiveSection(id);
+      if (activeProductId) {
+        pendingScrollTargetRef.current = id;
+        setActiveProductId(null);
+        writeProductIdToUrl(null);
+      } else if (id === 'hero') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }
     },
-    [selectedItem, catalogItems],
+    [activeProductId],
   );
 
-  const handleSelectNavSection = useCallback((id: SectionId) => {
-    navLockRef.current = { target: id, until: Date.now() + 850 };
-    setActiveSection(id);
-  }, []);
+  const handleSelectBrandFromHeader = useCallback(
+    (brand: JewelryBrand) => {
+      setBrandFilterRequest({ brand, token: Date.now() });
+      navigateHomeToSection('catalog');
+    },
+    [navigateHomeToSection],
+  );
 
-  const handleSelectBrandFromHeader = useCallback((brand: JewelryBrand) => {
-    setBrandFilterRequest({ brand, token: Date.now() });
-    navLockRef.current = { target: 'catalog', until: Date.now() + 850 };
-    setActiveSection('catalog');
-    const catalogEl = document.getElementById('catalog');
-    if (catalogEl) {
-      catalogEl.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, []);
-
-  const scrollToContactsWithInquiry = useCallback((text: string) => {
-    setPrefilledInquiry(text);
-    setSelectedItem(null);
-    setSavedDrawerOpen(false);
-    navLockRef.current = { target: 'contacts', until: Date.now() + 850 };
-    setActiveSection('contacts');
-    const contactsEl = document.getElementById('contacts');
-    if (contactsEl) {
-      contactsEl.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, []);
+  const scrollToContactsWithInquiry = useCallback(
+    (text: string) => {
+      setPrefilledInquiry(text);
+      setSavedDrawerOpen(false);
+      navigateHomeToSection('contacts');
+    },
+    [navigateHomeToSection],
+  );
 
   const handleInquireItem = useCallback(
     (item: JewelryItem) => {
       const displayName = lang === 'ru' ? item.name : item.nameEn;
       scrollToContactsWithInquiry(t.inquiries.singleItem(displayName, item.article));
+    },
+    [lang, t, scrollToContactsWithInquiry],
+  );
+
+  const handleInquireDelivery = useCallback(
+    (item: JewelryItem) => {
+      const displayName = lang === 'ru' ? item.name : item.nameEn;
+      scrollToContactsWithInquiry(t.productPage.deliveryInquiry(displayName, item.article));
     },
     [lang, t, scrollToContactsWithInquiry],
   );
@@ -244,63 +324,69 @@ export default function App() {
         scrolled={scrolled}
         savedCount={savedIds.size}
         onOpenSaved={() => setSavedDrawerOpen(true)}
-        onSelectSection={handleSelectNavSection}
+        onSelectSection={navigateHomeToSection}
         onSelectBrand={handleSelectBrandFromHeader}
       />
 
-      <main className="site-main">
-        <HeroSlide
-          heroVideoUrl={siteMedia?.heroVideo}
-          heroVideoIceUrl={siteMedia?.heroVideoIce}
-        />
-
-        <CatalogSection
-          items={catalogItems}
-          filterConfig={catalogFilters}
-          brandFilterRequest={brandFilterRequest}
-          catalogVideos={{
-            first: siteMedia?.catalogVideoFirst,
-            second: siteMedia?.catalogVideoSecond,
-            tiles: siteMedia?.catalogVideoTiles,
-          }}
-          savedIds={savedIds}
-          onToggleSave={toggleSave}
-          onSelectItem={setSelectedItem}
-          onInquireBoutique={handleInquireBoutique}
-        />
-
-        <div className="lower-stage">
-          <LowerBackdrop />
-
-          <MapSection />
-
-          <ContactsSection
-            prefilledInquiry={prefilledInquiry}
-            onClearInquiry={() => setPrefilledInquiry('')}
+      {activeProduct ? (
+        <main className="site-main">
+          <Suspense fallback={null}>
+            <ProductPage
+              item={activeProduct}
+              allItems={catalogItems}
+              savedIds={savedIds}
+              onToggleSave={toggleSave}
+              onSelectItem={openProductPage}
+              onBackToCatalog={() => navigateHomeToSection('catalog')}
+              onInquire={handleInquireItem}
+              onInquireDelivery={handleInquireDelivery}
+              onVisitBoutique={() => navigateHomeToSection('map')}
+            />
+          </Suspense>
+        </main>
+      ) : (
+        <main className="site-main">
+          <HeroSlide
+            heroVideoUrl={siteMedia?.heroVideo}
+            heroVideoIceUrl={siteMedia?.heroVideoIce}
           />
-        </div>
-      </main>
+
+          <CatalogSection
+            items={catalogItems}
+            filterConfig={catalogFilters}
+            brandFilterRequest={brandFilterRequest}
+            catalogVideos={{
+              first: siteMedia?.catalogVideoFirst,
+              second: siteMedia?.catalogVideoSecond,
+              tiles: siteMedia?.catalogVideoTiles,
+            }}
+            savedIds={savedIds}
+            onToggleSave={toggleSave}
+            onSelectItem={openProductPage}
+            onInquireBoutique={handleInquireBoutique}
+          />
+
+          <div className="lower-stage">
+            <LowerBackdrop />
+
+            <MapSection />
+
+            <ContactsSection
+              prefilledInquiry={prefilledInquiry}
+              onClearInquiry={() => setPrefilledInquiry('')}
+            />
+          </div>
+        </main>
+      )}
 
       <Suspense fallback={null}>
-        {selectedItem && (
-          <ItemModal
-            item={selectedItem}
-            isSaved={savedIds.has(selectedItem.id)}
-            onClose={() => setSelectedItem(null)}
-            onPrev={() => handleStepModal(-1)}
-            onNext={() => handleStepModal(1)}
-            onToggleSave={toggleSave}
-            onInquire={handleInquireItem}
-          />
-        )}
-
         {savedDrawerOpen && (
           <SavedDrawer
             open={savedDrawerOpen}
             items={savedItems}
             onClose={() => setSavedDrawerOpen(false)}
             onRemove={toggleSave}
-            onSelectItem={setSelectedItem}
+            onSelectItem={openProductPage}
             onBookSelection={handleBookSelection}
           />
         )}

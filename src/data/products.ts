@@ -8,6 +8,15 @@ export type StoneFilterId = string;
 export type MetalFilterId = string;
 export type AssayFilterId = string;
 
+export interface GemstoneSpec {
+  stoneName: string;
+  caratWeight?: string;
+  quantity?: string;
+  cut?: string;
+  color?: string;
+  clarity?: string;
+}
+
 export interface JewelryItem {
   id: string;
   article: string;
@@ -26,13 +35,20 @@ export interface JewelryItem {
   metalEn: string;
   metalFilters: MetalFilterId[];
   assay: AssayFilterId;
+  weight?: string;
+  size?: string;
   finish: string;
   finishEn: string;
   description: string;
   descriptionEn: string;
+  collectionDescription?: string;
+  collectionDescriptionEn?: string;
+  gemstoneSpecs?: GemstoneSpec[];
   image: string;
   modelImage?: string;
+  gallery?: string[];
   video?: string;
+  relatedIds?: string[];
 }
 
 export const BRANDS: JewelryBrand[] = ['ROBERTO BRAVO', 'VINOW'];

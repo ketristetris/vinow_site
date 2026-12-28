@@ -180,6 +180,32 @@ export interface Translations {
     save: string;
     fittingNote: (salon: string, complex: string, address: string) => string;
   };
+  productPage: {
+    backToCatalog: string;
+    descriptionTitle: string;
+    addToFavorites: string;
+    shareAria: string;
+    linkCopied: string;
+    collectionLabel: (name: string) => string;
+    modelArticle: string;
+    contactUsCta: string;
+    gemSpecsTitle: string;
+    specCarat: string;
+    specQty: string;
+    specCut: string;
+    specColor: string;
+    specClarity: string;
+    extraSpecsTitle: string;
+    specWeight: string;
+    specSize: string;
+    collectionStoryTitle: string;
+    completeLookTitle: string;
+    serviceBarAria: string;
+    serviceConsultation: string;
+    serviceDelivery: string;
+    serviceBoutique: string;
+    deliveryInquiry: (name: string, article: string) => string;
+  };
   saved: {
     dialogAria: string;
     title: (count: number) => string;
@@ -361,6 +387,33 @@ const DICTIONARY: Record<Language, Translations> = {
       save: 'Сохранить',
       fittingNote: (salon, complex, address) =>
         `Примерка доступна ежедневно: ${salon}, ${complex}, ${address}.`,
+    },
+    productPage: {
+      backToCatalog: 'Вернуться в каталог',
+      descriptionTitle: 'Описание изделия',
+      addToFavorites: 'Добавить в избранное',
+      shareAria: 'Скопировать ссылку на изделие',
+      linkCopied: 'Ссылка скопирована',
+      collectionLabel: (name) => `Коллекция ${name}`,
+      modelArticle: 'Модель (артикул)',
+      contactUsCta: 'Связаться с нами',
+      gemSpecsTitle: 'Характеристики камней',
+      specCarat: 'Вес, карат',
+      specQty: 'Количество',
+      specCut: 'Огранка',
+      specColor: 'Цвет',
+      specClarity: 'Чистота',
+      extraSpecsTitle: 'Дополнительные характеристики',
+      specWeight: 'Вес',
+      specSize: 'Размер',
+      collectionStoryTitle: 'Описание коллекции',
+      completeLookTitle: 'Дополните образ',
+      serviceBarAria: 'Сервисы бутика',
+      serviceConsultation: 'Персональная консультация',
+      serviceDelivery: 'Бережная доставка',
+      serviceBoutique: 'Посетить бутик',
+      deliveryInquiry: (name, article) =>
+        `Интересует бережная доставка изделия: ${name} (Арт. ${article})`,
     },
     saved: {
       dialogAria: 'Избранные изделия',
@@ -549,6 +602,33 @@ const DICTIONARY: Record<Language, Translations> = {
       save: 'Save',
       fittingNote: (salon, complex, address) =>
         `Private viewings available daily: ${salon}, ${complex}, ${address}.`,
+    },
+    productPage: {
+      backToCatalog: 'Back to Catalog',
+      descriptionTitle: 'About This Piece',
+      addToFavorites: 'Add to Favorites',
+      shareAria: 'Copy link to this piece',
+      linkCopied: 'Link copied',
+      collectionLabel: (name) => `${name} Collection`,
+      modelArticle: 'Model (Article)',
+      contactUsCta: 'Contact Us',
+      gemSpecsTitle: 'Gemstone Specifications',
+      specCarat: 'Weight, ct',
+      specQty: 'Quantity',
+      specCut: 'Cut',
+      specColor: 'Color',
+      specClarity: 'Clarity',
+      extraSpecsTitle: 'Additional Specifications',
+      specWeight: 'Weight',
+      specSize: 'Size',
+      collectionStoryTitle: 'About the Collection',
+      completeLookTitle: 'Complete the Look',
+      serviceBarAria: 'Boutique Services',
+      serviceConsultation: 'Personal Consultation',
+      serviceDelivery: 'Careful Delivery',
+      serviceBoutique: 'Visit Boutique',
+      deliveryInquiry: (name, article) =>
+        `Interested in careful delivery for: ${name} (Art. ${article})`,
     },
     saved: {
       dialogAria: 'Saved jewelry selection',
