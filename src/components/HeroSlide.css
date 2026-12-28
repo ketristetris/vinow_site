@@ -64,9 +64,11 @@
   font-family: var(--font-body);
   font-weight: 400;
   font-size: clamp(0.9rem, 1.2vw, 1.08rem);
-  line-height: 1.6;
+  line-height: 1.65;
   letter-spacing: 0.04em;
-  color: rgba(243, 237, 232, 0.88);
+  color: rgba(243, 237, 232, 0.9);
+  white-space: pre-line;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
   max-width: 52ch;
 }
 

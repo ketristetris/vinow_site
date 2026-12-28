@@ -272,7 +272,8 @@ const DICTIONARY: Record<Language, Translations> = {
     },
     hero: {
       aria: 'ROBERTO BRAVO — Главный экран',
-      subtitle: 'Уникальные ювелирные украшения ручной работы · Москва, ТЦ «Капитолий»',
+      subtitle:
+        'Официальный ювелирный салон ROBERTO BRAVO\nТЦ "КАПИТОЛИЙ", 1 этаж\nг. Москва, проспект Вернадского, 6',
       ctaPrimary: 'Смотреть коллекцию',
       ctaSecondary: 'Записаться на примерку',
     },
@@ -458,7 +459,8 @@ const DICTIONARY: Record<Language, Translations> = {
     },
     hero: {
       aria: 'ROBERTO BRAVO — Main Showcase',
-      subtitle: 'Unique Handcrafted Fine Jewelry · Moscow, Kapitoliy Mall',
+      subtitle:
+        'Official ROBERTO BRAVO Jewelry Boutique\nKapitoliy Mall, Floor 1\n6 Vernadskogo Ave, Moscow',
       ctaPrimary: 'Explore Collection',
       ctaSecondary: 'Book a Viewing',
     },

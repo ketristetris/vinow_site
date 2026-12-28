@@ -486,8 +486,8 @@ export const JEWELRY_ITEMS: JewelryItem[] = [
 
 export const BOUTIQUE_INFO = {
   brandName: 'ROBERTO BRAVO',
-  salonName: 'Ювелирный салон ROBERTO BRAVO',
-  salonNameEn: 'ROBERTO BRAVO Jewelry Boutique',
+  salonName: 'Официальный ювелирный салон ROBERTO BRAVO',
+  salonNameEn: 'Official ROBERTO BRAVO Jewelry Boutique',
   slogan: 'Уникальные ювелирные украшения ручной работы',
   sloganEn: 'Unique Handcrafted Fine Jewelry',
   established: 'ESTD 2024',
