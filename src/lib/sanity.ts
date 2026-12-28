@@ -1,6 +1,5 @@
 import type {
   AvailabilityStatus,
-  ExtraSpec,
   GemstoneSpec,
   JewelryItem,
 } from '../data/products';
@@ -71,18 +70,8 @@ const JEWELRY_GROQ_QUERY = `*[_type == "jewelryItem"] | order(orderRank asc, _cr
   assay,
   weight,
   size,
-  finish,
-  finishEn,
-  extraSpecs[] {
-    label,
-    value,
-    labelEn,
-    valueEn
-  },
   description,
   descriptionEn,
-  collectionDescription,
-  collectionDescriptionEn,
   gemstoneSpecs[] {
     stoneName,
     caratWeight,
@@ -95,7 +84,6 @@ const JEWELRY_GROQ_QUERY = `*[_type == "jewelryItem"] | order(orderRank asc, _cr
   "modelImageUrl": modelImage.asset->url,
   "galleryUrls": gallery[].asset->url,
   "videoUrl": video.asset->url,
-  "relatedIds": relatedItems[]->slug.current,
   relatedArticles
 }`;
 
@@ -148,19 +136,13 @@ interface SanityRawJewelryItem {
   assay?: string;
   weight?: string;
   size?: string;
-  finish?: string;
-  finishEn?: string;
-  extraSpecs?: ExtraSpec[];
   description?: string;
   descriptionEn?: string;
-  collectionDescription?: string;
-  collectionDescriptionEn?: string;
   gemstoneSpecs?: GemstoneSpec[];
   imageUrl?: string;
   modelImageUrl?: string;
   galleryUrls?: string[];
   videoUrl?: string;
-  relatedIds?: string[];
   relatedArticles?: string[];
 }
 
@@ -214,23 +196,10 @@ function mapSanityItem(raw: SanityRawJewelryItem): JewelryItem | null {
     assay: raw.assay?.trim() || 'gold-585',
     weight: raw.weight?.trim() || undefined,
     size: raw.size?.trim() || undefined,
-    finish: raw.finish?.trim() || '',
-    finishEn: raw.finishEn?.trim() || raw.finish?.trim() || '',
-    extraSpecs:
-      Array.isArray(raw.extraSpecs) && raw.extraSpecs.length > 0
-        ? raw.extraSpecs
-            .filter((s) => Boolean(s?.label?.trim() && s?.value?.trim()))
-            .map((s) => ({
-              label: s.label.trim(),
-              value: s.value.trim(),
-              labelEn: s.labelEn?.trim() || undefined,
-              valueEn: s.valueEn?.trim() || undefined,
-            }))
-        : undefined,
+    finish: '',
+    finishEn: '',
     description: raw.description?.trim() || '',
     descriptionEn: raw.descriptionEn?.trim() || raw.description?.trim() || '',
-    collectionDescription: raw.collectionDescription?.trim() || undefined,
-    collectionDescriptionEn: raw.collectionDescriptionEn?.trim() || undefined,
     gemstoneSpecs:
       Array.isArray(raw.gemstoneSpecs) && raw.gemstoneSpecs.length > 0
         ? raw.gemstoneSpecs.filter((g) => Boolean(g?.stoneName))
@@ -244,10 +213,6 @@ function mapSanityItem(raw: SanityRawJewelryItem): JewelryItem | null {
             .map((u) => formatSanitySquareImage(u, false))
         : undefined,
     video: raw.videoUrl || undefined,
-    relatedIds:
-      Array.isArray(raw.relatedIds) && raw.relatedIds.length > 0
-        ? raw.relatedIds.filter((id): id is string => typeof id === 'string' && id.length > 0)
-        : undefined,
     relatedArticles:
       Array.isArray(raw.relatedArticles) && raw.relatedArticles.length > 0
         ? raw.relatedArticles

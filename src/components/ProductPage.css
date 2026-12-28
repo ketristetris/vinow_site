@@ -515,6 +515,11 @@
   font-weight: 500;
 }
 
+.pp-specs-row dd.pp-specs-val--empty {
+  color: rgba(48, 41, 37, 0.34);
+  font-weight: 400;
+}
+
 .pp-collection-story {
   font-size: 0.86rem;
   line-height: 1.76;

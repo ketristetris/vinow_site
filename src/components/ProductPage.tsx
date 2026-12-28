@@ -2,12 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   ChevronDown,
   Gem,
   Heart,
   Play,
-  Share2,
 } from 'lucide-react';
 import { JewelryItem } from '../data/products';
 import type { SanityCatalogFiltersConfig } from '../lib/sanity';
@@ -34,36 +32,21 @@ interface MediaSlide {
   thumbSrc?: string;
 }
 
-const DEFAULT_COLLECTION_STORIES: Record<string, { ru: string[]; en: string[] }> = {
-  salsa: {
-    ru: [
-      'Коллекция Salsa от ROBERTO BRAVO – это настоящий танец страсти и грации, воплощенный в ювелирных украшениях. Здесь каждый бриллиант буквально оживает, играя в такт ритму ваших движений. Уникальная конструкция подвижных элементов позволяет камням свободно вращаться и переливаться, создавая эффект непрерывного танца света и тени.',
-      'Каждый элемент коллекции – будь то кольцо, серьги, колье или браслет – создан с особой тщательностью и вниманием к деталям. Они идеально подойдут как для вечернего выхода, так и для ежедневного ношения, добавляя вашему образу нотку роскоши и шарма. Погрузитесь в ритм жизни вместе с коллекцией Salsa от Roberto Bravo и почувствуйте, как ваши украшения начинают танцевать вместе с вами!',
-      'С каждым шагом она по-новому писала свою любовь... И трепещущие тела сошлись в танце.',
-    ],
-    en: [
-      'The Salsa collection by ROBERTO BRAVO is a true dance of passion and grace captured in fine jewelry. Every diamond comes alive, shimmering in rhythm with your every movement. Its signature mobile setting allows the stones to float and catch the light continuously.',
-      'Each piece — ring, earrings, necklace, or bangle — is crafted with meticulous attention to detail for both evening occasions and refined everyday wear.',
-      'With every step, she wrote her love story anew... and trembling silhouettes met in a dance.',
-    ],
-  },
-  naviblue: {
-    ru: [
-      'Коллекция Naviblue от ROBERTO BRAVO вдохновлена глубиной океана и лёгкостью порхающих бабочек. Насыщенные голубые бриллианты в графичной оправе из белого золота и чёрного родия создают завораживающий контраст света и цвета.',
-      'Каждое украшение коллекции создаётся вручную мастерами бренда, объединяя природную пластику линий с безупречной ювелирной закрепкой паве.',
-    ],
-    en: [
-      'The Naviblue collection by ROBERTO BRAVO draws inspiration from deep ocean blues and the effortless grace of butterflies. Vivid blue diamonds set in white gold and graphic black rhodium create a mesmerizing interplay of color and light.',
-      'Each piece is handcrafted by master jewelers, pairing organic silhouettes with intricate pavé craftsmanship.',
-    ],
-  },
-};
-
 function formatAssayDisplay(assay: string, lang: 'ru' | 'en', fallbackMap: Record<string, string>): string {
   if (assay === 'gold-585') return lang === 'ru' ? '585' : '585 (14k)';
   if (assay === 'gold-750') return lang === 'ru' ? '750' : '750 (18k)';
   if (assay === 'silver-925') return '925';
   return fallbackMap[assay] || assay;
+}
+
+const EMPTY_SPEC_RE = /^(?:0+|null|none|n\/a|нет|-|—)$/i;
+
+function formatSpecCell(raw?: string): { text: string; empty: boolean } {
+  const trimmed = raw?.trim() ?? '';
+  if (!trimmed || EMPTY_SPEC_RE.test(trimmed)) {
+    return { text: '—', empty: true };
+  }
+  return { text: trimmed, empty: false };
 }
 
 export function ProductPage({
@@ -79,7 +62,6 @@ export function ProductPage({
   const { lang, t } = useLanguage();
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
   const [collectionOpen, setCollectionOpen] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
 
   const isSaved = savedIds.has(item.id);
 
@@ -128,7 +110,6 @@ export function ProductPage({
   useEffect(() => {
     setActiveSlideIdx(0);
     setCollectionOpen(false);
-    setCopiedLink(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [item.id]);
 
@@ -139,70 +120,30 @@ export function ProductPage({
     setActiveSlideIdx((prev) => (prev + delta + slides.length) % slides.length);
   };
 
-  const handleCopyShareLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2200);
-    } catch {
-      // ignore clipboard restrictions
-    }
-  };
-
   const displayName = lang === 'ru' ? item.name : item.nameEn;
-  const displayCat = lang === 'ru' ? item.categoryLabel : item.categoryLabelEn;
   const displayMetal = lang === 'ru' ? item.metal : item.metalEn;
   const displayStone =
     lang === 'ru' ? item.stone : item.stoneEn || t.catalog.stones[item.stone] || item.stone;
-  const displayFinish = lang === 'ru' ? item.finish : item.finishEn;
   const displayDesc = lang === 'ru' ? item.description : item.descriptionEn;
   const displayAssay = formatAssayDisplay(item.assay, lang, t.catalog.assayFilters);
 
   const collectionStoryParagraphs = useMemo(() => {
-    const splitParagraphs = (text?: string) =>
-      text
-        ? text
-            .split(/\n+/)
-            .map((p) => p.trim())
-            .filter(Boolean)
-        : [];
-
-    // 1. Per-item custom override (if filled on the jewelry item itself)
-    const customItem =
-      lang === 'ru'
-        ? item.collectionDescription
-        : item.collectionDescriptionEn || item.collectionDescription;
-    if (customItem?.trim()) {
-      return splitParagraphs(customItem);
-    }
-
-    // 2. Centralized collection description from Sanity «Настройки фильтров каталога → Список коллекций»
     const key = item.collection.trim().toLowerCase();
     const matchedCollection = catalogFilters?.collections?.find((opt) => {
       const candidates = [opt.value, opt.labelRu, opt.labelEn].filter(Boolean);
       return candidates.some((c) => c!.trim().toLowerCase() === key);
     });
-    if (matchedCollection) {
-      const fromFilter =
-        lang === 'ru'
-          ? matchedCollection.descriptionRu
-          : matchedCollection.descriptionEn || matchedCollection.descriptionRu;
-      if (fromFilter?.trim()) {
-        return splitParagraphs(fromFilter);
-      }
-    }
-
-    // 3. Built-in fallback for preset collections until edited in Sanity
-    const preset = DEFAULT_COLLECTION_STORIES[key];
-    if (preset) return lang === 'ru' ? preset.ru : preset.en;
-    return [];
-  }, [
-    catalogFilters?.collections,
-    item.collection,
-    item.collectionDescription,
-    item.collectionDescriptionEn,
-    lang,
-  ]);
+    if (!matchedCollection) return [];
+    const fromSanity =
+      lang === 'ru'
+        ? matchedCollection.descriptionRu
+        : matchedCollection.descriptionEn || matchedCollection.descriptionRu;
+    if (!fromSanity?.trim()) return [];
+    return fromSanity
+      .split(/\n+/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+  }, [catalogFilters?.collections, item.collection, lang]);
 
   const relatedItems = useMemo(() => {
     const picked: JewelryItem[] = [];
@@ -237,22 +178,12 @@ export function ProductPage({
   return (
     <div className="pp-page">
       <div className="container pp-container">
-        {/* Top Back Link & Breadcrumbs */}
+        {/* Top Back Link */}
         <div className="pp-topbar">
           <button type="button" className="pp-back" onClick={onBackToCatalog}>
             <ArrowLeft size={15} strokeWidth={1.6} />
             <span>{t.productPage.backToCatalog}</span>
           </button>
-
-          <nav className="pp-crumbs" aria-label="Breadcrumb">
-            <button type="button" className="pp-crumbs__link" onClick={onBackToCatalog}>
-              {t.nav.catalog}
-            </button>
-            <span className="pp-crumbs__sep">/</span>
-            <span className="pp-crumbs__node">{item.collection}</span>
-            <span className="pp-crumbs__sep">/</span>
-            <span className="pp-crumbs__current">{displayCat}</span>
-          </nav>
         </div>
 
         {/* Main 2-Column Product Layout */}
@@ -381,7 +312,7 @@ export function ProductPage({
 
           {/* RIGHT COLUMN: Product Data, Stone Specs, Additional Specs & Collection Story */}
           <div className="pp-right">
-            {/* Status Row: In Stock / Preorder + Save to Favorites + Share */}
+            {/* Status Row: In Stock / Preorder + Save to Favorites */}
             <div className="pp-status-row">
               <div className="pp-badges">
                 <span
@@ -394,7 +325,6 @@ export function ProductPage({
                     {item.availability === 'in-stock' ? t.catalog.inStock : t.catalog.preorder}
                   </span>
                 </span>
-                <span className="pp-badge pp-badge--brand">{item.brand}</span>
               </div>
 
               <div className="pp-quick-actions">
@@ -407,31 +337,21 @@ export function ProductPage({
                   <Heart size={15} strokeWidth={1.6} fill={isSaved ? 'currentColor' : 'none'} />
                   <span>{isSaved ? t.modal.saved : t.productPage.addToFavorites}</span>
                 </button>
-
-                <button
-                  type="button"
-                  className="pp-share-btn"
-                  onClick={handleCopyShareLink}
-                  aria-label={t.productPage.shareAria}
-                  title={copiedLink ? t.productPage.linkCopied : t.productPage.shareAria}
-                >
-                  {copiedLink ? <Check size={15} strokeWidth={1.8} /> : <Share2 size={15} strokeWidth={1.6} />}
-                </button>
               </div>
             </div>
 
-            {/* Collection + Category + Title + Article */}
+            {/* Collection + Article + Product Name */}
             <div className="pp-head">
               <span className="pp-collection">
-                {t.productPage.collectionLabel(item.collection)} · {displayCat}
+                {t.productPage.collectionLabel(item.collection)}
               </span>
-              <h1 className="pp-title">{displayName}</h1>
               <p className="pp-article">
                 {t.productPage.modelArticle}: <strong>{item.article}</strong>
               </p>
+              <h1 className="pp-title">{displayName}</h1>
             </div>
 
-            {/* Static Block 1: Gemstone Characteristics (always visible, plain structured specs) */}
+            {/* Static Block 1: Gemstone Characteristics (always visible, all 5 core parameters shown) */}
             <div className="pp-spec-block">
               <h2 className="pp-spec-block__title">
                 <Gem size={16} strokeWidth={1.5} className="pp-accordion__icon" />
@@ -439,103 +359,108 @@ export function ProductPage({
               </h2>
 
               <div className="pp-spec-block__body">
-                {item.gemstoneSpecs && item.gemstoneSpecs.length > 0 ? (
-                  item.gemstoneSpecs.map((spec, idx) => (
+                {(item.gemstoneSpecs && item.gemstoneSpecs.length > 0
+                  ? item.gemstoneSpecs
+                  : [
+                      {
+                        stoneName: displayStone,
+                        caratWeight: undefined,
+                        quantity: undefined,
+                        cut: undefined,
+                        color: undefined,
+                        clarity: undefined,
+                      },
+                    ]
+                ).map((spec, idx) => {
+                  const caratCell = formatSpecCell(spec.caratWeight);
+                  const qtyCell = formatSpecCell(spec.quantity);
+                  const cutCell = formatSpecCell(spec.cut);
+                  const colorCell = formatSpecCell(spec.color);
+                  const clarityCell = formatSpecCell(spec.clarity);
+                  return (
                     <div key={`${spec.stoneName}-${idx}`} className="pp-gem-group">
-                      <div className="pp-gem-group__name">{spec.stoneName}</div>
+                      {spec.stoneName && (
+                        <div className="pp-gem-group__name">{spec.stoneName}</div>
+                      )}
                       <dl className="pp-specs-table">
-                        {spec.caratWeight && (
-                          <div className="pp-specs-row">
-                            <dt>{t.productPage.specCarat}</dt>
-                            <dd>{spec.caratWeight}</dd>
-                          </div>
-                        )}
-                        {spec.quantity && (
-                          <div className="pp-specs-row">
-                            <dt>{t.productPage.specQty}</dt>
-                            <dd>{spec.quantity}</dd>
-                          </div>
-                        )}
-                        {spec.cut && (
-                          <div className="pp-specs-row">
-                            <dt>{t.productPage.specCut}</dt>
-                            <dd>{spec.cut}</dd>
-                          </div>
-                        )}
-                        {spec.color && (
-                          <div className="pp-specs-row">
-                            <dt>{t.productPage.specColor}</dt>
-                            <dd>{spec.color}</dd>
-                          </div>
-                        )}
-                        {spec.clarity && (
-                          <div className="pp-specs-row">
-                            <dt>{t.productPage.specClarity}</dt>
-                            <dd>{spec.clarity}</dd>
-                          </div>
-                        )}
+                        <div className="pp-specs-row">
+                          <dt>{t.productPage.specCarat}</dt>
+                          <dd className={caratCell.empty ? 'pp-specs-val--empty' : undefined}>
+                            {caratCell.text}
+                          </dd>
+                        </div>
+                        <div className="pp-specs-row">
+                          <dt>{t.productPage.specQty}</dt>
+                          <dd className={qtyCell.empty ? 'pp-specs-val--empty' : undefined}>
+                            {qtyCell.text}
+                          </dd>
+                        </div>
+                        <div className="pp-specs-row">
+                          <dt>{t.productPage.specCut}</dt>
+                          <dd className={cutCell.empty ? 'pp-specs-val--empty' : undefined}>
+                            {cutCell.text}
+                          </dd>
+                        </div>
+                        <div className="pp-specs-row">
+                          <dt>{t.productPage.specColor}</dt>
+                          <dd className={colorCell.empty ? 'pp-specs-val--empty' : undefined}>
+                            {colorCell.text}
+                          </dd>
+                        </div>
+                        <div className="pp-specs-row">
+                          <dt>{t.productPage.specClarity}</dt>
+                          <dd className={clarityCell.empty ? 'pp-specs-val--empty' : undefined}>
+                            {clarityCell.text}
+                          </dd>
+                        </div>
                       </dl>
                     </div>
-                  ))
-                ) : (
-                  <dl className="pp-specs-table">
-                    <div className="pp-specs-row">
-                      <dt>{t.modal.specStones}</dt>
-                      <dd>{displayStone}</dd>
-                    </div>
-                    {displayFinish && (
-                      <div className="pp-specs-row">
-                        <dt>{t.modal.specDetails}</dt>
-                        <dd>{displayFinish}</dd>
-                      </div>
-                    )}
-                  </dl>
-                )}
+                  );
+                })}
               </div>
             </div>
 
-            {/* Static Block 2: Additional Characteristics (always visible, plain structured specs) */}
+            {/* Static Block 2: Additional Characteristics (metal, assay, weight, size always shown) */}
             <div className="pp-spec-block">
               <h2 className="pp-spec-block__title">
                 <span>{t.productPage.extraSpecsTitle}</span>
               </h2>
 
               <div className="pp-spec-block__body">
-                <dl className="pp-specs-table">
-                  <div className="pp-specs-row">
-                    <dt>{t.modal.specMetal}</dt>
-                    <dd>{displayMetal}</dd>
-                  </div>
-                  <div className="pp-specs-row">
-                    <dt>{t.catalog.assay}</dt>
-                    <dd>{displayAssay}</dd>
-                  </div>
-                  {item.weight && (
-                    <div className="pp-specs-row">
-                      <dt>{t.productPage.specWeight}</dt>
-                      <dd>{item.weight}</dd>
-                    </div>
-                  )}
-                  {item.size && (
-                    <div className="pp-specs-row">
-                      <dt>{t.productPage.specSize}</dt>
-                      <dd>{item.size}</dd>
-                    </div>
-                  )}
-                  {displayFinish && item.gemstoneSpecs && item.gemstoneSpecs.length > 0 && (
-                    <div className="pp-specs-row">
-                      <dt>{t.modal.specDetails}</dt>
-                      <dd>{displayFinish}</dd>
-                    </div>
-                  )}
-                  {item.extraSpecs &&
-                    item.extraSpecs.map((spec, idx) => (
-                      <div key={`${spec.label}-${idx}`} className="pp-specs-row">
-                        <dt>{lang === 'ru' ? spec.label : spec.labelEn || spec.label}</dt>
-                        <dd>{lang === 'ru' ? spec.value : spec.valueEn || spec.value}</dd>
+                {(() => {
+                  const metalCell = formatSpecCell(displayMetal);
+                  const assayCell = formatSpecCell(displayAssay);
+                  const weightCell = formatSpecCell(item.weight);
+                  const sizeCell = formatSpecCell(item.size);
+                  return (
+                    <dl className="pp-specs-table">
+                      <div className="pp-specs-row">
+                        <dt>{t.modal.specMetal}</dt>
+                        <dd className={metalCell.empty ? 'pp-specs-val--empty' : undefined}>
+                          {metalCell.text}
+                        </dd>
                       </div>
-                    ))}
-                </dl>
+                      <div className="pp-specs-row">
+                        <dt>{t.catalog.assay}</dt>
+                        <dd className={assayCell.empty ? 'pp-specs-val--empty' : undefined}>
+                          {assayCell.text}
+                        </dd>
+                      </div>
+                      <div className="pp-specs-row">
+                        <dt>{t.productPage.specWeight}</dt>
+                        <dd className={weightCell.empty ? 'pp-specs-val--empty' : undefined}>
+                          {weightCell.text}
+                        </dd>
+                      </div>
+                      <div className="pp-specs-row">
+                        <dt>{t.productPage.specSize}</dt>
+                        <dd className={sizeCell.empty ? 'pp-specs-val--empty' : undefined}>
+                          {sizeCell.text}
+                        </dd>
+                      </div>
+                    </dl>
+                  );
+                })()}
               </div>
             </div>
 

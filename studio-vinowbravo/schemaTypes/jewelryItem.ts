@@ -99,27 +99,15 @@ export const jewelryItem = defineType({
     }),
     defineField({
       name: 'name',
-      title: 'Название (RU)',
+      title: 'Наименование изделия (RU)',
       type: 'string',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'nameEn',
-      title: 'Название (EN)',
+      title: 'Наименование изделия (EN)',
       type: 'string',
       description: 'Если оставить пустым, в английской версии покажется русское название',
-    }),
-    defineField({
-      name: 'categoryLabel',
-      title: 'Тип изделия (RU)',
-      type: 'string',
-      description: 'Например: Кольцо, Серьги, Серьги-пусеты, Колье, Браслет, Брошь',
-    }),
-    defineField({
-      name: 'categoryLabelEn',
-      title: 'Тип изделия (EN)',
-      type: 'string',
-      description: 'Например: Ring, Earrings, Stud Earrings, Necklace, Bracelet, Brooch',
     }),
     defineField({
       name: 'stoneFilters',
@@ -183,17 +171,24 @@ export const jewelryItem = defineType({
       name: 'weight',
       title: 'Вес изделия (например: 3 г)',
       type: 'string',
+      description: 'Обязательное поле для блока «Дополнительные характеристики». Если значения нет — укажите «—» или «0».',
+      validation: (Rule) => Rule.required().error('Укажите вес изделия (или «—» / «0», если нет значения)'),
     }),
     defineField({
       name: 'size',
       title: 'Размер (например: 17,5)',
       type: 'string',
+      description: 'Обязательное поле для блока «Дополнительные характеристики». Если размера нет — укажите «—» или «0».',
+      validation: (Rule) => Rule.required().error('Укажите размер (или «—» / «0», если нет значения)'),
     }),
     defineField({
       name: 'gemstoneSpecs',
       title: 'Характеристики камней (таблица на странице товара)',
       type: 'array',
-      description: 'Добавьте один или несколько камней: вес в каратах, количество, огранка, цвет, чистота',
+      description:
+        'Обязательно заполните для каждого камня: вес в каратах, количество, огранка, цвет, чистота. Если параметра нет — укажите «—» или «0».',
+      validation: (Rule) =>
+        Rule.required().min(1).error('Добавьте хотя бы одну запись в «Характеристики камней»'),
       of: [
         defineArrayMember({
           type: 'object',
@@ -204,13 +199,43 @@ export const jewelryItem = defineType({
               name: 'stoneName',
               title: 'Название камня (например: Бриллиант, Голубой бриллиант)',
               type: 'string',
-              validation: (Rule) => Rule.required(),
+              validation: (Rule) => Rule.required().error('Укажите название камня'),
             }),
-            defineField({name: 'caratWeight', title: 'Вес, карат (например: 2,00)', type: 'string'}),
-            defineField({name: 'quantity', title: 'Количество (например: 2)', type: 'string'}),
-            defineField({name: 'cut', title: 'Огранка (например: Круг-57)', type: 'string'}),
-            defineField({name: 'color', title: 'Цвет (например: 3)', type: 'string'}),
-            defineField({name: 'clarity', title: 'Чистота (например: 5)', type: 'string'}),
+            defineField({
+              name: 'caratWeight',
+              title: 'Вес, карат (например: 2,00)',
+              type: 'string',
+              description: 'Если нет значения — укажите «—» или «0»',
+              validation: (Rule) => Rule.required().error('Укажите вес в каратах (или «—» / «0»)'),
+            }),
+            defineField({
+              name: 'quantity',
+              title: 'Количество (например: 2)',
+              type: 'string',
+              description: 'Если нет значения — укажите «—» или «0»',
+              validation: (Rule) => Rule.required().error('Укажите количество камней (или «—» / «0»)'),
+            }),
+            defineField({
+              name: 'cut',
+              title: 'Огранка (например: Круг-57)',
+              type: 'string',
+              description: 'Если нет значения — укажите «—» или «0»',
+              validation: (Rule) => Rule.required().error('Укажите огранку (или «—» / «0»)'),
+            }),
+            defineField({
+              name: 'color',
+              title: 'Цвет (например: 3)',
+              type: 'string',
+              description: 'Если нет значения — укажите «—» или «0»',
+              validation: (Rule) => Rule.required().error('Укажите цвет (или «—» / «0»)'),
+            }),
+            defineField({
+              name: 'clarity',
+              title: 'Чистота (например: 5)',
+              type: 'string',
+              description: 'Если нет значения — укажите «—» или «0»',
+              validation: (Rule) => Rule.required().error('Укажите чистоту (или «—» / «0»)'),
+            }),
           ],
           preview: {
             select: {title: 'stoneName', carat: 'caratWeight', qty: 'quantity'},
@@ -227,79 +252,16 @@ export const jewelryItem = defineType({
       ],
     }),
     defineField({
-      name: 'finish',
-      title: 'Детали и закрепка (RU)',
-      type: 'string',
-    }),
-    defineField({
-      name: 'finishEn',
-      title: 'Детали и закрепка (EN)',
-      type: 'string',
-    }),
-    defineField({
-      name: 'extraSpecs',
-      title: 'Дополнительные характеристики (произвольные строки)',
-      type: 'array',
-      description:
-        'Необязательно: добавьте любые дополнительные строки в таблицу «Дополнительные характеристики» (например: Покрытие — Чёрный родий, Замок — Английский, Длина — 45 см).',
-      of: [
-        defineArrayMember({
-          type: 'object',
-          name: 'extraSpec',
-          title: 'Характеристика',
-          fields: [
-            defineField({
-              name: 'label',
-              title: 'Параметр (RU, например: Покрытие)',
-              type: 'string',
-              validation: (Rule) => Rule.required(),
-            }),
-            defineField({
-              name: 'value',
-              title: 'Значение (RU, например: Чёрный родий)',
-              type: 'string',
-              validation: (Rule) => Rule.required(),
-            }),
-            defineField({
-              name: 'labelEn',
-              title: 'Параметр (EN, необязательно)',
-              type: 'string',
-            }),
-            defineField({
-              name: 'valueEn',
-              title: 'Значение (EN, необязательно)',
-              type: 'string',
-            }),
-          ],
-          preview: {
-            select: {title: 'label', subtitle: 'value'},
-          },
-        }),
-      ],
-    }),
-    defineField({
       name: 'description',
       title: 'Описание изделия (RU)',
       type: 'text',
       rows: 4,
+      description: 'Отображается под фотографией украшения на странице товара',
+      validation: (Rule) => Rule.required().error('Укажите описание изделия'),
     }),
     defineField({
       name: 'descriptionEn',
       title: 'Описание изделия (EN)',
-      type: 'text',
-      rows: 4,
-    }),
-    defineField({
-      name: 'collectionDescription',
-      title: 'Индивидуальное описание коллекции (RU, необязательно)',
-      type: 'text',
-      rows: 4,
-      description:
-        'Обычно описание коллекции задаётся один раз в «Настройки фильтров каталога → Список коллекций». Заполняйте здесь только если для этого украшения нужен отдельный текст.',
-    }),
-    defineField({
-      name: 'collectionDescriptionEn',
-      title: 'Описание коллекции (EN, необязательно)',
       type: 'text',
       rows: 4,
     }),
@@ -338,15 +300,7 @@ export const jewelryItem = defineType({
       of: [{type: 'string'}],
       options: {layout: 'tags'},
       description:
-        'Введите артикул подходящего украшения и нажмите Enter (можно добавить сколько угодно, например: AR314-WGBD-WD, BABL555-WD). Они сразу появятся в блоке «Дополните образ».',
-    }),
-    defineField({
-      name: 'relatedItems',
-      title: 'Дополните образ — выбор из списка карточек (альтернатива)',
-      type: 'array',
-      description:
-        'Если удобнее выбирать мышкой из каталога. Если оба поля пустые — блок «Дополните образ» на странице товара скрывается (случайные изделия не показываются).',
-      of: [{type: 'reference', to: [{type: 'jewelryItem'}]}],
+        'Введите артикул подходящего украшения и нажмите Enter (например: AR314-WGBD-WD, BABL555-WD). Если поле пустое — блок «Дополните образ» скрыт.',
     }),
   ],
   preview: {
