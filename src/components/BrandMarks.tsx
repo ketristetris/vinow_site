@@ -96,15 +96,15 @@ export function RobertoBravoLogo({
     );
   }
 
-  // Horizontal header lockup: VICTORIA BRAVO | [Butterfly-V] [RB Butterfly Monogram]
+  // Horizontal header lockup: VIKTORIA BRAVO | [Butterfly-V] [RB Butterfly Monogram]
   // Uses flex layout so the divider line is strictly equidistant from text and icons in every browser
   return (
     <span
       className={`rb-header-lockup ${tone === 'dark' ? 'rb-header-lockup--dark' : ''} ${className}`}
-      aria-label="VICTORIA BRAVO"
+      aria-label="VIKTORIA BRAVO"
     >
       <span className="rb-header-lockup__text" style={{ color: wordmarkFill }}>
-        VICTORIA BRAVO
+        VIKTORIA BRAVO
       </span>
       <span
         className="rb-header-lockup__divider"
