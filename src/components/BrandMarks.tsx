@@ -96,40 +96,39 @@ export function RobertoBravoLogo({
     );
   }
 
-  // Horizontal header lockup: VICTORIA BRAVO + subtle divider + Butterfly-V emblem + classic RB butterfly monogram
+  // Horizontal header lockup: VICTORIA BRAVO | [Butterfly-V] [RB Butterfly Monogram]
+  // Uses flex layout so the divider line is strictly equidistant from text and icons in every browser
   return (
-    <svg
-      viewBox="0 0 842 120"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
+    <span
+      className={`rb-header-lockup ${tone === 'dark' ? 'rb-header-lockup--dark' : ''} ${className}`}
       aria-label="VICTORIA BRAVO"
     >
-      <text
-        x="0"
-        y="76"
-        fill={wordmarkFill}
-        fontFamily="'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif"
-        fontSize="44"
-        fontWeight="400"
-        letterSpacing="8.2"
-      >
+      <span className="rb-header-lockup__text" style={{ color: wordmarkFill }}>
         VICTORIA BRAVO
-      </text>
-      <line
-        x1="576"
-        y1="24"
-        x2="576"
-        y2="96"
-        stroke={dividerStroke}
-        strokeWidth="2.2"
+      </span>
+      <span
+        className="rb-header-lockup__divider"
+        style={{ backgroundColor: dividerStroke }}
+        aria-hidden="true"
       />
-      <g transform="translate(604, 14.5) scale(0.78)">
-        <path d={VINOW_V_EMBLEM.d} fill={emblemFill} />
-      </g>
-      <g transform="translate(752, 8) scale(0.212)">
-        <path d={RB_MONOGRAM.d} fill={emblemFill} />
-      </g>
-    </svg>
+      <span className="rb-header-lockup__icons" aria-hidden="true">
+        <svg
+          viewBox={`0 0 ${VINOW_V_EMBLEM.width} ${VINOW_V_EMBLEM.height}`}
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="rb-header-lockup__icon rb-header-lockup__icon--v"
+        >
+          <path d={VINOW_V_EMBLEM.d} fill={emblemFill} />
+        </svg>
+        <svg
+          viewBox={`0 0 ${RB_MONOGRAM.width} ${RB_MONOGRAM.height}`}
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="rb-header-lockup__icon rb-header-lockup__icon--rb"
+        >
+          <path d={RB_MONOGRAM.d} fill={emblemFill} />
+        </svg>
+      </span>
+    </span>
   );
 }
