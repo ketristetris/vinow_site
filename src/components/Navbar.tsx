@@ -12,6 +12,7 @@ interface NavbarProps {
   scrolled: boolean;
   savedCount: number;
   onOpenSaved: () => void;
+  onSelectSection?: (id: SectionId) => void;
 }
 
 const LANGUAGES: { code: Language; label: string }[] = [
@@ -19,7 +20,13 @@ const LANGUAGES: { code: Language; label: string }[] = [
   { code: 'en', label: 'EN' },
 ];
 
-export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: NavbarProps) {
+export function Navbar({
+  activeSection,
+  scrolled,
+  savedCount,
+  onOpenSaved,
+  onSelectSection,
+}: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { lang, setLang, t } = useLanguage();
 
@@ -30,14 +37,20 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
     { id: 'contacts', label: t.nav.contacts },
   ];
 
-  const handleNavClick = () => {
+  const handleNavClick = (id: SectionId) => {
+    onSelectSection?.(id);
     setMobileOpen(false);
   };
 
   return (
     <header className={`navbar ${scrolled ? 'navbar--scrolled' : 'navbar--hero'}`}>
       <div className="container navbar__inner">
-        <a href="#hero" className="navbar__brand" aria-label={t.brand.homeAria}>
+        <a
+          href="#hero"
+          className="navbar__brand"
+          aria-label={t.brand.homeAria}
+          onClick={() => handleNavClick('hero')}
+        >
           <RobertoBravoLogo layout="horizontal" tone="light" className="navbar__logo" />
         </a>
 
@@ -46,6 +59,7 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
             <a
               key={item.id}
               href={`#${item.id}`}
+              onClick={() => handleNavClick(item.id)}
               className={`navbar__link ${activeSection === item.id ? 'is-active' : ''}`}
             >
               {item.label}
@@ -115,7 +129,7 @@ export function Navbar({ activeSection, scrolled, savedCount, onOpenSaved }: Nav
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                onClick={handleNavClick}
+                onClick={() => handleNavClick(item.id)}
                 className={`navbar__mobile-link ${activeSection === item.id ? 'is-active' : ''}`}
               >
                 <span>{item.label}</span>

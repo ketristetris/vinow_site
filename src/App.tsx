@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { JewelryItem } from './data/products';
 import { useJewelryCatalog } from './hooks/useJewelryCatalog';
 import { useLanguage } from './i18n/LanguageContext';
@@ -39,6 +39,7 @@ export default function App() {
   const [savedIds, setSavedIds] = useState<Set<string>>(() => loadSavedIds());
   const [savedDrawerOpen, setSavedDrawerOpen] = useState(false);
   const [prefilledInquiry, setPrefilledInquiry] = useState('');
+  const navLockRef = useRef<{ target: SectionId; until: number } | null>(null);
 
   const savedItems = useMemo(
     () => catalogItems.filter((item) => savedIds.has(item.id)),
@@ -64,30 +65,74 @@ export default function App() {
   }, [savedIds]);
 
   useEffect(() => {
-    const handleScroll = () => {
+    const ids: SectionId[] = ['hero', 'catalog', 'map', 'contacts'];
+    let rafId = 0;
+
+    const computeScrollState = () => {
+      rafId = 0;
       const y = window.scrollY;
       const heroEl = document.getElementById('hero');
       const heroThreshold = heroEl ? Math.max(120, heroEl.offsetHeight - 96) : 120;
       setScrolled(y >= heroThreshold);
 
-      const mid = y + window.innerHeight * 0.4;
-      const ids: SectionId[] = ['hero', 'catalog', 'map', 'contacts'];
+      // Respect deliberate click-navigation while smooth scrolling to target
+      const lock = navLockRef.current;
+      if (lock) {
+        const targetEl = document.getElementById(lock.target);
+        const arrived =
+          targetEl != null && Math.abs(targetEl.getBoundingClientRect().top) <= 120;
+        if (arrived || Date.now() >= lock.until) {
+          navLockRef.current = null;
+        } else {
+          setActiveSection(lock.target);
+          return;
+        }
+      }
+
+      if (y < 40) {
+        setActiveSection('hero');
+        return;
+      }
+
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll > 0 && y >= maxScroll - 24) {
+        setActiveSection('contacts');
+        return;
+      }
+
+      // Use getBoundingClientRect().top (immune to position: relative wrappers like .lower-stage)
+      const triggerY = Math.max(120, Math.min(window.innerHeight * 0.35, 300));
       let current: SectionId = 'hero';
       for (const id of ids) {
         const el = document.getElementById(id);
-        if (el && el.offsetTop <= mid) {
+        if (el && el.getBoundingClientRect().top <= triggerY) {
           current = id;
         }
       }
       setActiveSection(current);
     };
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(computeScrollState);
+      }
+    };
+
+    const releaseNavLock = () => {
+      navLockRef.current = null;
+    };
+
+    computeScrollState();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('wheel', releaseNavLock, { passive: true });
+    window.addEventListener('touchstart', releaseNavLock, { passive: true });
     return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('wheel', releaseNavLock);
+      window.removeEventListener('touchstart', releaseNavLock);
     };
   }, []);
 
@@ -137,10 +182,17 @@ export default function App() {
     [selectedItem, catalogItems],
   );
 
+  const handleSelectNavSection = useCallback((id: SectionId) => {
+    navLockRef.current = { target: id, until: Date.now() + 850 };
+    setActiveSection(id);
+  }, []);
+
   const scrollToContactsWithInquiry = useCallback((text: string) => {
     setPrefilledInquiry(text);
     setSelectedItem(null);
     setSavedDrawerOpen(false);
+    navLockRef.current = { target: 'contacts', until: Date.now() + 850 };
+    setActiveSection('contacts');
     const contactsEl = document.getElementById('contacts');
     if (contactsEl) {
       contactsEl.scrollIntoView({ behavior: 'smooth' });
@@ -178,6 +230,7 @@ export default function App() {
         scrolled={scrolled}
         savedCount={savedIds.size}
         onOpenSaved={() => setSavedDrawerOpen(true)}
+        onSelectSection={handleSelectNavSection}
       />
 
       <main className="site-main">
