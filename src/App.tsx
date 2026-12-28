@@ -134,21 +134,22 @@ export default function App() {
   }, [activeProduct]);
 
   useEffect(() => {
-    if (activeProduct) {
-      setScrolled(true);
-      setActiveSection('catalog');
-      return;
-    }
-
-    const ids: SectionId[] = ['hero', 'catalog', 'map', 'contacts'];
+    const ids: SectionId[] = activeProduct
+      ? ['catalog', 'contacts']
+      : ['hero', 'catalog', 'map', 'contacts'];
     let rafId = 0;
 
     const computeScrollState = () => {
       rafId = 0;
       const y = window.scrollY;
-      const heroEl = document.getElementById('hero');
-      const heroThreshold = heroEl ? Math.max(120, heroEl.offsetHeight - 96) : 120;
-      setScrolled(y >= heroThreshold);
+
+      if (activeProduct) {
+        setScrolled(true);
+      } else {
+        const heroEl = document.getElementById('hero');
+        const heroThreshold = heroEl ? Math.max(120, heroEl.offsetHeight - 96) : 120;
+        setScrolled(y >= heroThreshold);
+      }
 
       const lock = navLockRef.current;
       if (lock) {
@@ -161,6 +162,22 @@ export default function App() {
           setActiveSection(lock.target);
           return;
         }
+      }
+
+      if (activeProduct) {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (maxScroll > 0 && y >= maxScroll - 24) {
+          setActiveSection('contacts');
+          return;
+        }
+        const contactsEl = document.getElementById('contacts');
+        const triggerY = Math.max(120, Math.min(window.innerHeight * 0.4, 340));
+        if (contactsEl && contactsEl.getBoundingClientRect().top <= triggerY) {
+          setActiveSection('contacts');
+        } else {
+          setActiveSection('catalog');
+        }
+        return;
       }
 
       if (y < 40) {
@@ -210,7 +227,6 @@ export default function App() {
   }, [activeProduct]);
 
   useEffect(() => {
-    if (activeProduct) return;
     const elements = document.querySelectorAll('.reveal');
     if (!('IntersectionObserver' in window)) {
       elements.forEach((el) => el.classList.add('is-visible'));
@@ -231,7 +247,7 @@ export default function App() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [activeProduct]);
+  }, [activeProduct?.id]);
 
   const toggleSave = useCallback((id: string) => {
     setSavedIds((prev) => {
@@ -256,6 +272,11 @@ export default function App() {
       navLockRef.current = { target: id, until: Date.now() + 850 };
       setActiveSection(id);
       if (activeProductId) {
+        // Contacts slide lives right inside the product page — scroll directly to it without leaving the item
+        if (id === 'contacts') {
+          document.getElementById('contacts')?.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
         pendingScrollTargetRef.current = id;
         setActiveProductId(null);
         writeProductIdToUrl(null);
@@ -326,6 +347,7 @@ export default function App() {
             <ProductPage
               item={activeProduct}
               allItems={catalogItems}
+              catalogFilters={catalogFilters}
               savedIds={savedIds}
               onToggleSave={toggleSave}
               onSelectItem={openProductPage}
@@ -333,6 +355,16 @@ export default function App() {
               onInquire={handleInquireItem}
             />
           </Suspense>
+
+          <div className="lower-stage">
+            <LowerBackdrop />
+
+            <ContactsSection
+              prefilledInquiry={prefilledInquiry}
+              onClearInquiry={() => setPrefilledInquiry('')}
+              onLogoClick={() => navigateHomeToSection('hero')}
+            />
+          </div>
         </main>
       ) : (
         <main className="site-main">
@@ -364,6 +396,7 @@ export default function App() {
             <ContactsSection
               prefilledInquiry={prefilledInquiry}
               onClearInquiry={() => setPrefilledInquiry('')}
+              onLogoClick={() => navigateHomeToSection('hero')}
             />
           </div>
         </main>

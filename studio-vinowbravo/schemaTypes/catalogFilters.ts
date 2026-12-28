@@ -1,6 +1,7 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 
-function createFilterOptionMember(withColor = false) {
+function createFilterOptionMember(options: {withColor?: boolean; withDescription?: boolean} = {}) {
+  const {withColor = false, withDescription = false} = options
   return defineArrayMember({
     type: 'object',
     fields: [
@@ -32,6 +33,25 @@ function createFilterOptionMember(withColor = false) {
               type: 'string',
               description:
                 'Например: #1E7B53 для изумруда, #9E1B32 для рубина, #1E4D8C для сапфира',
+            }),
+          ]
+        : []),
+      ...(withDescription
+        ? [
+            defineField({
+              name: 'descriptionRu',
+              title: 'Описание коллекции (RU)',
+              type: 'text',
+              rows: 5,
+              description:
+                'Текст, который автоматически показывается в блоке «Описание коллекции» на странице каждого украшения из этой коллекции (разделяйте абзацы пустой строкой).',
+            }),
+            defineField({
+              name: 'descriptionEn',
+              title: 'Описание коллекции (EN, необязательно)',
+              type: 'text',
+              rows: 5,
+              description: 'Описание коллекции для английской версии сайта.',
             }),
           ]
         : []),
@@ -98,42 +118,43 @@ export const catalogFilters = defineType({
       title: 'Список брендов',
       type: 'array',
       description: 'Если список пуст — используются стандартные бренды и значения из товаров',
-      of: [createFilterOptionMember(false)],
+      of: [createFilterOptionMember()],
     }),
     defineField({
       name: 'collections',
-      title: 'Список коллекций',
+      title: 'Список коллекций (и их описания)',
       type: 'array',
-      description: 'Можно добавить любые коллекции (например: Salsa, Naviblue, White Dreams)',
-      of: [createFilterOptionMember(false)],
+      description:
+        'Добавляйте любые коллекции (например: Salsa, Naviblue, White Dreams) и заполняйте внутри каждой «Описание коллекции» — оно автоматически появится в карточках всех украшений этой коллекции.',
+      of: [createFilterOptionMember({withDescription: true})],
     }),
     defineField({
       name: 'categories',
       title: 'Список категорий',
       type: 'array',
       description: 'Стандартные коды: rings, earrings, necklaces, bracelets — или добавьте свои (brooches, pendants и т.д.)',
-      of: [createFilterOptionMember(false)],
+      of: [createFilterOptionMember()],
     }),
     defineField({
       name: 'stones',
       title: 'Список камней и вставок',
       type: 'array',
       description: 'Добавляйте любые вставки: изумруд, сапфир, рубин, жемчуг, эмаль, топаз и др.',
-      of: [createFilterOptionMember(true)],
+      of: [createFilterOptionMember({withColor: true})],
     }),
     defineField({
       name: 'metals',
       title: 'Список металлов',
       type: 'array',
       description: 'Например: Белое золото, Розовое золото, Жёлтое золото, Платина, Серебро',
-      of: [createFilterOptionMember(true)],
+      of: [createFilterOptionMember({withColor: true})],
     }),
     defineField({
       name: 'assays',
       title: 'Список проб',
       type: 'array',
       description: 'Например: Золото 585, Золото 750, Платина 950, Серебро 925',
-      of: [createFilterOptionMember(false)],
+      of: [createFilterOptionMember()],
     }),
   ],
   preview: {

@@ -1,5 +1,6 @@
 import type {
   AvailabilityStatus,
+  ExtraSpec,
   GemstoneSpec,
   JewelryItem,
 } from '../data/products';
@@ -30,6 +31,8 @@ export interface SanityFilterOption {
   labelRu: string;
   labelEn?: string;
   swatchColor?: string;
+  descriptionRu?: string;
+  descriptionEn?: string;
 }
 
 export interface SanityCatalogFiltersConfig {
@@ -70,6 +73,12 @@ const JEWELRY_GROQ_QUERY = `*[_type == "jewelryItem"] | order(orderRank asc, _cr
   size,
   finish,
   finishEn,
+  extraSpecs[] {
+    label,
+    value,
+    labelEn,
+    valueEn
+  },
   description,
   descriptionEn,
   collectionDescription,
@@ -111,7 +120,7 @@ const CATALOG_FILTERS_GROQ_QUERY = `*[_type == "catalogFilters"] | order(_update
   showMetal,
   showAssay,
   brands[] { value, labelRu, labelEn },
-  collections[] { value, labelRu, labelEn },
+  collections[] { value, labelRu, labelEn, descriptionRu, descriptionEn },
   categories[] { value, labelRu, labelEn },
   stones[] { value, labelRu, labelEn, swatchColor },
   metals[] { value, labelRu, labelEn, swatchColor },
@@ -141,6 +150,7 @@ interface SanityRawJewelryItem {
   size?: string;
   finish?: string;
   finishEn?: string;
+  extraSpecs?: ExtraSpec[];
   description?: string;
   descriptionEn?: string;
   collectionDescription?: string;
@@ -206,6 +216,17 @@ function mapSanityItem(raw: SanityRawJewelryItem): JewelryItem | null {
     size: raw.size?.trim() || undefined,
     finish: raw.finish?.trim() || '',
     finishEn: raw.finishEn?.trim() || raw.finish?.trim() || '',
+    extraSpecs:
+      Array.isArray(raw.extraSpecs) && raw.extraSpecs.length > 0
+        ? raw.extraSpecs
+            .filter((s) => Boolean(s?.label?.trim() && s?.value?.trim()))
+            .map((s) => ({
+              label: s.label.trim(),
+              value: s.value.trim(),
+              labelEn: s.labelEn?.trim() || undefined,
+              valueEn: s.valueEn?.trim() || undefined,
+            }))
+        : undefined,
     description: raw.description?.trim() || '',
     descriptionEn: raw.descriptionEn?.trim() || raw.description?.trim() || '',
     collectionDescription: raw.collectionDescription?.trim() || undefined,

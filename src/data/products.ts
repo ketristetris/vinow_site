@@ -17,6 +17,13 @@ export interface GemstoneSpec {
   clarity?: string;
 }
 
+export interface ExtraSpec {
+  label: string;
+  value: string;
+  labelEn?: string;
+  valueEn?: string;
+}
+
 export interface JewelryItem {
   id: string;
   article: string;
@@ -39,6 +46,7 @@ export interface JewelryItem {
   size?: string;
   finish: string;
   finishEn: string;
+  extraSpecs?: ExtraSpec[];
   description: string;
   descriptionEn: string;
   collectionDescription?: string;

@@ -237,6 +237,47 @@ export const jewelryItem = defineType({
       type: 'string',
     }),
     defineField({
+      name: 'extraSpecs',
+      title: 'Дополнительные характеристики (произвольные строки)',
+      type: 'array',
+      description:
+        'Необязательно: добавьте любые дополнительные строки в таблицу «Дополнительные характеристики» (например: Покрытие — Чёрный родий, Замок — Английский, Длина — 45 см).',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'extraSpec',
+          title: 'Характеристика',
+          fields: [
+            defineField({
+              name: 'label',
+              title: 'Параметр (RU, например: Покрытие)',
+              type: 'string',
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({
+              name: 'value',
+              title: 'Значение (RU, например: Чёрный родий)',
+              type: 'string',
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({
+              name: 'labelEn',
+              title: 'Параметр (EN, необязательно)',
+              type: 'string',
+            }),
+            defineField({
+              name: 'valueEn',
+              title: 'Значение (EN, необязательно)',
+              type: 'string',
+            }),
+          ],
+          preview: {
+            select: {title: 'label', subtitle: 'value'},
+          },
+        }),
+      ],
+    }),
+    defineField({
       name: 'description',
       title: 'Описание изделия (RU)',
       type: 'text',
@@ -250,11 +291,11 @@ export const jewelryItem = defineType({
     }),
     defineField({
       name: 'collectionDescription',
-      title: 'Описание коллекции (RU, необязательно)',
+      title: 'Индивидуальное описание коллекции (RU, необязательно)',
       type: 'text',
       rows: 4,
       description:
-        'Если оставить пустым — на странице товара автоматически покажется фирменное описание коллекции (Salsa / Naviblue).',
+        'Обычно описание коллекции задаётся один раз в «Настройки фильтров каталога → Список коллекций». Заполняйте здесь только если для этого украшения нужен отдельный текст.',
     }),
     defineField({
       name: 'collectionDescriptionEn',

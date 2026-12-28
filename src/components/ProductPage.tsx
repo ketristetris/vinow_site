@@ -9,13 +9,15 @@ import {
   Play,
   Share2,
 } from 'lucide-react';
-import { BOUTIQUE_INFO, JewelryItem } from '../data/products';
+import { JewelryItem } from '../data/products';
+import type { SanityCatalogFiltersConfig } from '../lib/sanity';
 import { useLanguage } from '../i18n/LanguageContext';
 import './ProductPage.css';
 
 interface ProductPageProps {
   item: JewelryItem;
   allItems: JewelryItem[];
+  catalogFilters?: SanityCatalogFiltersConfig | null;
   savedIds: Set<string>;
   onToggleSave: (id: string) => void;
   onSelectItem: (item: JewelryItem) => void;
@@ -67,6 +69,7 @@ function formatAssayDisplay(assay: string, lang: 'ru' | 'en', fallbackMap: Recor
 export function ProductPage({
   item,
   allItems,
+  catalogFilters,
   savedIds,
   onToggleSave,
   onSelectItem,
@@ -156,21 +159,50 @@ export function ProductPage({
   const displayAssay = formatAssayDisplay(item.assay, lang, t.catalog.assayFilters);
 
   const collectionStoryParagraphs = useMemo(() => {
-    const custom =
+    const splitParagraphs = (text?: string) =>
+      text
+        ? text
+            .split(/\n+/)
+            .map((p) => p.trim())
+            .filter(Boolean)
+        : [];
+
+    // 1. Per-item custom override (if filled on the jewelry item itself)
+    const customItem =
       lang === 'ru'
         ? item.collectionDescription
         : item.collectionDescriptionEn || item.collectionDescription;
-    if (custom) {
-      return custom
-        .split(/\n+/)
-        .map((p) => p.trim())
-        .filter(Boolean);
+    if (customItem?.trim()) {
+      return splitParagraphs(customItem);
     }
+
+    // 2. Centralized collection description from Sanity «Настройки фильтров каталога → Список коллекций»
     const key = item.collection.trim().toLowerCase();
+    const matchedCollection = catalogFilters?.collections?.find((opt) => {
+      const candidates = [opt.value, opt.labelRu, opt.labelEn].filter(Boolean);
+      return candidates.some((c) => c!.trim().toLowerCase() === key);
+    });
+    if (matchedCollection) {
+      const fromFilter =
+        lang === 'ru'
+          ? matchedCollection.descriptionRu
+          : matchedCollection.descriptionEn || matchedCollection.descriptionRu;
+      if (fromFilter?.trim()) {
+        return splitParagraphs(fromFilter);
+      }
+    }
+
+    // 3. Built-in fallback for preset collections until edited in Sanity
     const preset = DEFAULT_COLLECTION_STORIES[key];
     if (preset) return lang === 'ru' ? preset.ru : preset.en;
     return [];
-  }, [item.collection, item.collectionDescription, item.collectionDescriptionEn, lang]);
+  }, [
+    catalogFilters?.collections,
+    item.collection,
+    item.collectionDescription,
+    item.collectionDescriptionEn,
+    lang,
+  ]);
 
   const relatedItems = useMemo(() => {
     const picked: JewelryItem[] = [];
@@ -333,9 +365,21 @@ export function ProductPage({
                 <p className="pp-desc__text">{displayDesc}</p>
               </div>
             )}
+
+            {/* Primary CTA: Contact Us (placed in left column to balance column heights) */}
+            <div className="pp-cta-block">
+              <button
+                type="button"
+                className="btn btn--primary pp-cta"
+                onClick={() => onInquire(item)}
+              >
+                <span>{t.productPage.contactUsCta}</span>
+                <ArrowRight size={15} strokeWidth={1.65} />
+              </button>
+            </div>
           </div>
 
-          {/* RIGHT COLUMN: Product Data, CTA, Stone Specs, Additional Specs & Collection Story */}
+          {/* RIGHT COLUMN: Product Data, Stone Specs, Additional Specs & Collection Story */}
           <div className="pp-right">
             {/* Status Row: In Stock / Preorder + Save to Favorites + Share */}
             <div className="pp-status-row">
@@ -385,18 +429,6 @@ export function ProductPage({
               <p className="pp-article">
                 {t.productPage.modelArticle}: <strong>{item.article}</strong>
               </p>
-            </div>
-
-            {/* Primary CTA: Contact Us */}
-            <div className="pp-cta-block">
-              <button
-                type="button"
-                className="btn btn--primary pp-cta"
-                onClick={() => onInquire(item)}
-              >
-                <span>{t.productPage.contactUsCta}</span>
-                <ArrowRight size={15} strokeWidth={1.65} />
-              </button>
             </div>
 
             {/* Static Block 1: Gemstone Characteristics (always visible, plain structured specs) */}
@@ -496,6 +528,13 @@ export function ProductPage({
                       <dd>{displayFinish}</dd>
                     </div>
                   )}
+                  {item.extraSpecs &&
+                    item.extraSpecs.map((spec, idx) => (
+                      <div key={`${spec.label}-${idx}`} className="pp-specs-row">
+                        <dt>{lang === 'ru' ? spec.label : spec.labelEn || spec.label}</dt>
+                        <dd>{lang === 'ru' ? spec.value : spec.valueEn || spec.value}</dd>
+                      </div>
+                    ))}
                 </dl>
               </div>
             </div>
@@ -632,27 +671,6 @@ export function ProductPage({
             </div>
           </section>
         )}
-        {/* Clean Legal Documents Footer */}
-        <footer className="pp-footer" aria-label={t.contacts.legalAria}>
-          <ul className="pp-footer__legal">
-            {t.contacts.legalDocs.map((doc) => (
-              <li key={doc.href}>
-                <a
-                  href={doc.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pp-footer__link"
-                >
-                  {doc.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p className="pp-footer__copy">
-            © {new Date().getFullYear()} {lang === 'ru' ? 'ВИКТОРИЯ БРАВО' : 'VIKTORIA BRAVO'} ·{' '}
-            {t.contacts.footerCraft} · {lang === 'ru' ? BOUTIQUE_INFO.complex : BOUTIQUE_INFO.complexEn}
-          </p>
-        </footer>
       </div>
     </div>
   );

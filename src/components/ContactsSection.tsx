@@ -9,11 +9,13 @@ import './ContactsSection.css';
 interface ContactsSectionProps {
   prefilledInquiry: string;
   onClearInquiry: () => void;
+  onLogoClick?: () => void;
 }
 
 export function ContactsSection({
   prefilledInquiry,
   onClearInquiry,
+  onLogoClick,
 }: ContactsSectionProps) {
   const { lang, t } = useLanguage();
   const [name, setName] = useState('');
@@ -252,12 +254,24 @@ export function ContactsSection({
         {/* Footer — Main Row first, Centered Legal Documents Row underneath */}
         <footer className="contacts__footer">
           <div className="contacts__footer-inner">
-            <a href="#hero" className="contacts__footer-wordmark" aria-label="VINOW BRAVO">
+            <a
+              href="#hero"
+              className="contacts__footer-wordmark"
+              aria-label={lang === 'ru' ? 'ВИКТОРИЯ БРАВО' : 'VIKTORIA BRAVO'}
+              onClick={
+                onLogoClick
+                  ? (e) => {
+                      e.preventDefault();
+                      onLogoClick();
+                    }
+                  : undefined
+              }
+            >
               <RobertoBravoLogo layout="wordmark" tone="light" className="contacts__footer-logo" />
             </a>
 
             <div className="contacts__footer-copy">
-              <span>© {new Date().getFullYear()} VINOW BRAVO</span>
+              <span>© {new Date().getFullYear()} {lang === 'ru' ? 'ВИКТОРИЯ БРАВО' : 'VIKTORIA BRAVO'}</span>
               <span className="contacts__footer-dot">·</span>
               <span>{t.contacts.footerCraft}</span>
               <span className="contacts__footer-dot">·</span>

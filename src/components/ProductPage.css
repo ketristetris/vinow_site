@@ -1,9 +1,8 @@
 .pp-page {
-  min-height: 100svh;
   background-color: #ffffff;
   color: var(--ink-dark);
   padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 1.25rem);
-  padding-bottom: 3rem;
+  padding-bottom: clamp(3rem, 5vw, 4.5rem);
 }
 
 .pp-container {
@@ -372,7 +371,7 @@
 }
 
 .pp-cta-block {
-  padding-top: 0.15rem;
+  padding-top: 0.35rem;
 }
 
 .pp-cta {
