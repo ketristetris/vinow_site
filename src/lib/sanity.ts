@@ -224,30 +224,35 @@ function mapSanityItem(raw: SanityRawJewelryItem): JewelryItem | null {
 }
 
 function buildSanityEndpoint(groq: string): string {
-  return `https://${SANITY_PROJECT_ID}.apicdn.sanity.io/v${SANITY_API_VERSION}/data/query/${SANITY_DATASET}?query=${encodeURIComponent(
+  return `https://${SANITY_PROJECT_ID}.api.sanity.io/v${SANITY_API_VERSION}/data/query/${SANITY_DATASET}?perspective=published&query=${encodeURIComponent(
     groq,
   )}`;
 }
 
 export async function fetchSanityJewelryItems(
   signal?: AbortSignal,
-): Promise<JewelryItem[] | null> {
-  if (!SANITY_PROJECT_ID || !SANITY_DATASET) return null;
+): Promise<JewelryItem[]> {
+  if (!SANITY_PROJECT_ID || !SANITY_DATASET) {
+    throw new Error('Sanity project configuration is missing');
+  }
 
-  const res = await fetch(buildSanityEndpoint(JEWELRY_GROQ_QUERY), { signal });
-  if (!res.ok) return null;
+  const res = await fetch(buildSanityEndpoint(JEWELRY_GROQ_QUERY), {
+    signal,
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    throw new Error(`Sanity jewelry query failed: HTTP ${res.status}`);
+  }
 
   const json = (await res.json()) as { result?: SanityRawJewelryItem[] };
-  if (!Array.isArray(json.result) || json.result.length === 0) return null;
+  if (!Array.isArray(json.result)) return [];
 
   const sorted = [...json.result].sort(
     (a, b) => (a.orderRank ?? 999) - (b.orderRank ?? 999),
   );
-  const mapped = sorted
+  return sorted
     .map(mapSanityItem)
     .filter((item): item is JewelryItem => item !== null);
-
-  return mapped.length > 0 ? mapped : null;
 }
 
 export async function fetchSanitySiteMedia(
@@ -255,7 +260,10 @@ export async function fetchSanitySiteMedia(
 ): Promise<SanitySiteMedia | null> {
   if (!SANITY_PROJECT_ID || !SANITY_DATASET) return null;
 
-  const res = await fetch(buildSanityEndpoint(SITE_MEDIA_GROQ_QUERY), { signal });
+  const res = await fetch(buildSanityEndpoint(SITE_MEDIA_GROQ_QUERY), {
+    signal,
+    cache: 'no-store',
+  });
   if (!res.ok) return null;
 
   const json = (await res.json()) as { result?: SanitySiteMedia | null };
@@ -267,7 +275,10 @@ export async function fetchSanityCatalogFilters(
 ): Promise<SanityCatalogFiltersConfig | null> {
   if (!SANITY_PROJECT_ID || !SANITY_DATASET) return null;
 
-  const res = await fetch(buildSanityEndpoint(CATALOG_FILTERS_GROQ_QUERY), { signal });
+  const res = await fetch(buildSanityEndpoint(CATALOG_FILTERS_GROQ_QUERY), {
+    signal,
+    cache: 'no-store',
+  });
   if (!res.ok) return null;
 
   const json = (await res.json()) as { result?: SanityCatalogFiltersConfig | null };

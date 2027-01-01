@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { JEWELRY_ITEMS, JewelryItem } from '../data/products';
+import { useCallback, useEffect, useState } from 'react';
+import type { JewelryItem } from '../data/products';
 import {
   SanityCatalogFiltersConfig,
   SanitySiteMedia,
@@ -9,47 +9,59 @@ import {
 } from '../lib/sanity';
 
 /**
- * Loads live jewelry items, site videos, and filter settings from Sanity CMS (srjgdlm7 / production).
- * Starts immediately with local JEWELRY_ITEMS so the catalog renders with zero flash
- * and safely falls back when Sanity is empty or offline.
+ * Loads live jewelry items, site videos, and filter settings strictly from Sanity CMS (srjgdlm7 / production).
+ * Never substitutes hardcoded local placeholder items.
  */
 export function useJewelryCatalog(): {
   items: JewelryItem[];
   siteMedia: SanitySiteMedia | null;
   catalogFilters: SanityCatalogFiltersConfig | null;
-  source: 'local' | 'sanity';
+  loading: boolean;
+  error: boolean;
+  reload: () => void;
 } {
-  const [items, setItems] = useState<JewelryItem[]>(JEWELRY_ITEMS);
+  const [items, setItems] = useState<JewelryItem[]>([]);
   const [siteMedia, setSiteMedia] = useState<SanitySiteMedia | null>(null);
   const [catalogFilters, setCatalogFilters] = useState<SanityCatalogFiltersConfig | null>(null);
-  const [source, setSource] = useState<'local' | 'sanity'>('local');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadToken, setReloadToken] = useState(0);
+
+  const reload = useCallback(() => {
+    setReloadToken((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
+    setLoading(true);
+    setError(false);
 
     Promise.allSettled([
       fetchSanityJewelryItems(controller.signal),
       fetchSanitySiteMedia(controller.signal),
       fetchSanityCatalogFilters(controller.signal),
     ]).then(([itemsResult, mediaResult, filtersResult]) => {
-      if (
-        itemsResult.status === 'fulfilled' &&
-        itemsResult.value &&
-        itemsResult.value.length > 0
-      ) {
+      if (controller.signal.aborted) return;
+
+      if (itemsResult.status === 'fulfilled') {
         setItems(itemsResult.value);
-        setSource('sanity');
+        setError(false);
+      } else {
+        setItems([]);
+        setError(true);
       }
+
       if (mediaResult.status === 'fulfilled' && mediaResult.value) {
         setSiteMedia(mediaResult.value);
       }
       if (filtersResult.status === 'fulfilled' && filtersResult.value) {
         setCatalogFilters(filtersResult.value);
       }
+      setLoading(false);
     });
 
     return () => controller.abort();
-  }, []);
+  }, [reloadToken]);
 
-  return { items, siteMedia, catalogFilters, source };
+  return { items, siteMedia, catalogFilters, loading, error, reload };
 }

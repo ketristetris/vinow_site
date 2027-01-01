@@ -40,6 +40,9 @@ interface ResolvedFilterOption {
 
 interface CatalogSectionProps {
   items: JewelryItem[];
+  loading?: boolean;
+  loadError?: boolean;
+  onRetry?: () => void;
   filterConfig?: SanityCatalogFiltersConfig | null;
   brandFilterRequest?: { brand: JewelryBrand; token: number } | null;
   catalogVideos?: {
@@ -383,6 +386,9 @@ function CatalogCard({ item, isSaved, onToggleSave, onSelectItem }: CatalogCardP
 
 export function CatalogSection({
   items,
+  loading = false,
+  loadError = false,
+  onRetry,
   filterConfig,
   brandFilterRequest,
   catalogVideos,
@@ -1219,12 +1225,45 @@ export function CatalogSection({
 
       {/* Light Gallery 4-Column Square Grid */}
       <div className="rb-catalog__stage">
-        {shownItems.length === 0 ? (
+        {loading && items.length === 0 ? (
+          <div className="rb-grid" aria-busy="true">
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <div key={idx} className="rb-card rb-card--skeleton" aria-hidden="true">
+                <div className="rb-card__media-wrap rb-skeleton-shimmer" />
+                <div className="rb-card__body">
+                  <span className="rb-skeleton-line rb-skeleton-line--sm rb-skeleton-shimmer" />
+                  <span className="rb-skeleton-line rb-skeleton-line--lg rb-skeleton-shimmer" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : loadError && items.length === 0 ? (
           <div className="rb-empty">
-            <p className="rb-empty__title">{t.catalog.emptyTitle}</p>
-            <button type="button" className="btn btn--outline" onClick={resetFilters}>
-              {t.catalog.resetFilters}
-            </button>
+            <p className="rb-empty__title">
+              {lang === 'ru'
+                ? 'Не удалось загрузить каталог из Sanity'
+                : 'Unable to load catalog from Sanity'}
+            </p>
+            {onRetry && (
+              <button type="button" className="btn btn--outline" onClick={onRetry}>
+                {lang === 'ru' ? 'Повторить попытку' : 'Retry'}
+              </button>
+            )}
+          </div>
+        ) : shownItems.length === 0 ? (
+          <div className="rb-empty">
+            <p className="rb-empty__title">
+              {items.length === 0
+                ? lang === 'ru'
+                  ? 'В каталоге пока нет опубликованных украшений'
+                  : 'No published jewelry pieces yet'
+                : t.catalog.emptyTitle}
+            </p>
+            {items.length > 0 && (
+              <button type="button" className="btn btn--outline" onClick={resetFilters}>
+                {t.catalog.resetFilters}
+              </button>
+            )}
           </div>
         ) : (
           <div className="rb-grid">

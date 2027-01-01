@@ -900,6 +900,46 @@
   color: var(--rb-olive-deep);
 }
 
+/* Loading Skeleton Cards (shown briefly while fetching live Sanity catalog) */
+.rb-card--skeleton {
+  pointer-events: none;
+}
+
+.rb-card--skeleton .rb-card__media-wrap {
+  aspect-ratio: 1 / 1;
+}
+
+.rb-skeleton-line {
+  display: block;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.rb-skeleton-line--sm {
+  width: 42%;
+  margin-bottom: 0.6rem;
+}
+
+.rb-skeleton-line--lg {
+  width: 78%;
+  height: 16px;
+}
+
+.rb-skeleton-shimmer {
+  background: linear-gradient(90deg, #f3efe9 25%, #faf7f3 50%, #f3efe9 75%);
+  background-size: 200% 100%;
+  animation: rbSkeletonPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes rbSkeletonPulse {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 /* Empty Filter State */
 .rb-empty {
   padding: 5.5rem 1.5rem;

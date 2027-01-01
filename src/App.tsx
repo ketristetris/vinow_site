@@ -56,7 +56,14 @@ function writeProductIdToUrl(productId: string | null) {
 
 export default function App() {
   const { lang, t } = useLanguage();
-  const { items: catalogItems, siteMedia, catalogFilters } = useJewelryCatalog();
+  const {
+    items: catalogItems,
+    siteMedia,
+    catalogFilters,
+    loading: catalogLoading,
+    error: catalogError,
+    reload: reloadCatalog,
+  } = useJewelryCatalog();
   const [activeSection, setActiveSection] = useState<SectionId>('hero');
   const [scrolled, setScrolled] = useState(false);
   const [activeProductId, setActiveProductId] = useState<string | null>(() =>
@@ -366,6 +373,8 @@ export default function App() {
             />
           </div>
         </main>
+      ) : activeProductId && catalogLoading ? (
+        <main className="site-main" style={{ minHeight: '100svh', backgroundColor: '#ffffff' }} />
       ) : (
         <main className="site-main">
           <HeroSlide
@@ -375,6 +384,9 @@ export default function App() {
 
           <CatalogSection
             items={catalogItems}
+            loading={catalogLoading}
+            loadError={catalogError}
+            onRetry={reloadCatalog}
             filterConfig={catalogFilters}
             brandFilterRequest={brandFilterRequest}
             catalogVideos={{
